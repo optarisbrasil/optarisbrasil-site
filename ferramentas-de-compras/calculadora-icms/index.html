@@ -94,10 +94,10 @@
       </div>
 
       <div class="row" style="margin-top:8px">
-        <div><label for="cbs">CBS (%)</label><input id="cbs" inputmode="decimal" value="8,7"></div>
+        <div><label for="cbs">CBS (%)</label><input id="cbs" inputmode="decimal" value="11,2"></div>
         <div><label for="ibs">IBS (%)</label><input id="ibs" inputmode="decimal" value="0,1"></div>
       </div>
-      <div class="info warn">A alíquota de referência da CBS para 2027 ainda não foi fixada. 8,7% é premissa de simulação; o IBS fica em 0,1% (0,05% estadual + 0,05% municipal) de 2027 a 2028.</div>
+      <div class="info warn">Premissas de simulação, editáveis: a CBS de 11,2% parte da referência de 11,3% calculada pelo TCU (Acórdão 2933/2026), menos 0,1 ponto, ainda a ser fixada pelo Senado; o IBS fica em 0,1% (0,05% estadual + 0,05% municipal) em 2027 e 2028 (LC 214/2025). Mude os valores para simular outros cenários.</div>
 
       <div class="lbl" id="regraLbl">Regra para a base do ICMS</div>
       <div class="seg" role="radiogroup" aria-labelledby="regraLbl">
@@ -111,7 +111,7 @@
 
   <section class="card" style="margin-top:21px">
     <h2>Por que isso importa para compras</h2>
-    <p class="sub">Com IBS e CBS dentro da base, o ICMS cresce junto com eles. Numa compra de R$ 1.000 a 18%, o ICMS sobe de R$ 219,51 para R$ 238,83 (8,8% a mais). Multiplicado pelo volume do ano, isso muda preço de tabela, margem e a conta de qual fornecedor sai mais barato.</p>
+    <p class="sub">Com IBS e CBS dentro da base, o ICMS cresce junto com eles. Numa compra de R$ 1.000 a 18%, o ICMS sobe de R$ 219,51 para R$ 244,32 (11,3% a mais, com CBS de 11,2% e IBS de 0,1%). Multiplicado pelo volume do ano, isso muda preço de tabela, margem e a conta de qual fornecedor sai mais barato.</p>
     <div class="info">O tema está em disputa. Sefaz-SP (Respostas às Consultas 32.303/2025 e 33.083/2026) e Sefa-PR (Consulta 48/2026) entendem que IBS e CBS integram a base do ICMS a partir de 2027. Em outubro de 2026, a 2ª Vara da Fazenda Pública de Santos afastou essa inclusão para uma empresa em mandado de segurança. Em 2026, os dois não entram na base. Confirme a regra vigente para a sua operação e o seu estado.</div>
     <div class="cta">
       <h3>Quer essa conta em cada cotação, automaticamente?</h3>
@@ -153,6 +153,7 @@
     h+='<div class="cmp"><div class="box"><small>Sem IBS/CBS na base</small><strong>'+brl(icmsSem)+'</strong></div><div class="box alert"><small>Com IBS/CBS na base</small><strong>'+brl(icmsCom)+'</strong><em>+'+brl(dif)+' ('+n(difP,1)+'%)</em></div></div>';
     h+='<div class="box big" style="margin-top:8px"><small>Total da nota (mercadoria + ICMS + IBS + CBS)</small><strong>'+brl(nota)+'</strong></div>';
     h+='<div class="xl"><b>Dica para o Excel</b> — com a alíquota na célula A1 (ex.: 18%) e o total antes do ICMS em B1:<code>Fator: =1-A1</code><code>Base: =B1/(1-A1)</code><code>ICMS: =ARRED(B1/(1-A1)*A1;2)</code></div>';
+    h+='<div class="info warn" style="margin-top:8px"><b>Premissas e índices desta simulação</b><br>Valor da mercadoria '+brl(V)+' · ICMS '+n(a*100,2)+'% · CBS '+n(c*100,2)+'% · IBS '+n(i*100,2)+'% · '+(com?'IBS e CBS na base do ICMS (entendimento da Sefaz-SP e da Sefa-PR)':'sem IBS e CBS na base (regra de 2026)')+'<br>Referências: CBS de 2027 calculada pelo TCU em 11,3% (Acórdão 2933/2026), a ser fixada pelo Senado, menos 0,1 ponto; IBS de 0,1% em 2027 e 2028 (LC 214/2025).<br><b>Mera simulação.</b> Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista.</div>';
     res.innerHTML=h;
     if(!usou){usou=true;try{if(window.gtag)gtag('event','calculadora_icms',{page_path:location.pathname});}catch(e){}}
   }

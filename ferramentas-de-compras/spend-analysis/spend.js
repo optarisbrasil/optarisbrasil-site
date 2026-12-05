@@ -164,6 +164,9 @@ function render(a){
   res.appendChild(tabela(['Classe','Fornecedores','Gasto','% do gasto'], ['A','B','C'].map(function(x){ var c=r.abc[x]; return ['Classe '+x, c.fornecedores.toLocaleString('pt-BR'), F.brl(c.gasto), F.pct(c.participacao,1)]; }), [1,2,3]));
   res.appendChild(tabela(['#','Fornecedor','Categoria principal','Gasto','%','Acumulado','Classe'], a.fornecedores.slice(0,15).map(function(f){ return [String(f.posicao), f.nome, f.categoriaPrincipal, F.brl(f.gasto), F.pct(f.participacao,1), F.pct(f.acumulado,1), f.classe]; }), [3,4,5]));
   if(a.fornecedores.length>15) res.appendChild(el('p','Mostrando 15 de '+a.fornecedores.length.toLocaleString('pt-BR')+' fornecedores. O relatório completo traz todos, com a categoria de cada linha.','muted'));
+  F.blocoPremissas(res, [['Linhas analisadas', String(r.linhas)], ['Descrições classificadas', r.descricoesClassificadas+' de '+r.descricoesUnicas], ['Gasto total', F.brl(r.gastoTotal)], ['Classificação de categorias', 'feita por IA (Vertex AI) a partir da descrição de cada linha'], ['Curva ABC', 'por gasto acumulado: A até 80%, B até 95%, C o restante']],
+    'Totais, curva ABC e concentração são calculados sem IA, a partir do arquivo enviado. As categorias são sugestões do agente de IA e podem conter erros.',
+    'Resultado de simulação para estudo do gasto. Não é dado oficial nem auditoria: confira as categorias antes de usar em decisões.');
   var pr=el('button','Imprimir ou salvar em PDF','btn sec noprint'); pr.type='button'; pr.style.maxWidth='280px'; pr.addEventListener('click',function(){ window.print(); }); res.appendChild(pr);
   F.captura(res,{ ferramenta:FERRAMENTA, titulo:'Baixe o relatório completo', botao:'Baixar o relatório (Excel)',
     texto:'Todas as linhas com categoria e subcategoria, a curva ABC completa e o resumo por categoria, para abrir no Excel e montar o plano de categorias.',

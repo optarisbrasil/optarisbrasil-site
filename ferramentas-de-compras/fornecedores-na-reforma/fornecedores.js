@@ -176,8 +176,7 @@ function render(a){
     d.appendChild(tabela(['Linha','Fornecedor','Código','Motivo'], errs.slice(0,50).map(function(i){ return {cel:[String(i.linha), i.fornecedor, i.codigo||'—', i.erro]}; }), []));
     res.appendChild(d);
   }
-  var pm=a.premissas, nota=el('p','Premissas de 2027: CBS '+F.pct(pm.cbs,2)+', IBS '+F.pct(pm.ibsUF+pm.ibsMun,2)+'; parcela do Simples '+F.pct(pm.simplesBens,2)+' (produtos) e '+F.pct(pm.simplesServicos,2)+' (serviços). Motor da Receita '+(a.motor? a.motor.versaoApp+' (base '+a.motor.versaoDb+')':'')+'.','muted');
-  nota.style.marginTop='16px'; res.appendChild(nota);
+  F.blocoPremissas(res, F.linhasPremissas(a.premissas, [['Destino', a.uf||''], ['Comprador toma crédito', a.compradorTomaCredito===false?'Não':'Sim'], ['Motor da Receita', a.motor? a.motor.versaoApp+' (base '+a.motor.versaoDb+')' : 'não informado']]));
   var pr=el('button','Imprimir ou salvar em PDF','btn sec noprint'); pr.type='button'; pr.style.maxWidth='280px'; pr.addEventListener('click',function(){ window.print(); }); res.appendChild(pr);
 
   if(estado.total>LIMITE) res.appendChild(el('div','Analisamos as '+LIMITE+' primeiras de '+estado.total.toLocaleString('pt-BR')+' linhas. Para analisar o arquivo inteiro, deixe seu e-mail abaixo e mande o arquivo para comercial@optarisbrasil.com: nossa equipe processa e devolve o resultado.','info warn'));

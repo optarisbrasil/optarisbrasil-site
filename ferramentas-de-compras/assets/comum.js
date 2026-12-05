@@ -115,8 +115,37 @@ F.mapear = function(linhas, mapa, ordemPadrao){
   return {colunas:cols, linhas:dados, cabecalho: cabIdx>-1? linhas[cabIdx] : null, linhaInicial: cabIdx+2};
 };
 
+// ---- Premissas e aviso de simulação (05/12/2026): toda saída mostra as premissas usadas e deixa claro que é simulação
+F.AVISO = 'Simulação para estudo e planejamento. Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista. As alíquotas de 2027 em diante são premissas e podem ser alteradas na própria ferramenta.';
+F.FONTE_2027 = 'Referências: CBS de 2027 calculada pelo TCU em 11,3% (Acórdão 2933/2026), a ser fixada pelo Senado, menos 0,1 ponto em 2027 e 2028; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). Cálculo pelo motor de código aberto da Receita Federal.';
+F.metaCSV = null; // [[rótulo, valor], ...] da última simulação, anexado aos arquivos exportados
+F.linhasPremissas = function(pm, extra){
+  var l=[];
+  if(pm){
+    if(pm.cbs!=null) l.push(['CBS (2027)', F.pct(pm.cbs,2)]);
+    if(pm.ibsUF!=null) l.push(['IBS estadual (2027)', F.pct(pm.ibsUF,2)]);
+    if(pm.ibsMun!=null) l.push(['IBS municipal (2027)', F.pct(pm.ibsMun,2)]);
+    if(pm.simplesBens!=null) l.push(['Parcela de CBS no Simples, produtos', F.pct(pm.simplesBens,2)]);
+    if(pm.simplesServicos!=null) l.push(['Parcela de CBS no Simples, serviços', F.pct(pm.simplesServicos,2)]);
+    if(pm.mei!=null) l.push(['MEI', F.pct(pm.mei,2)]);
+  }
+  return l.concat(extra||[]);
+};
+F.blocoPremissas = function(cont, linhas, fonte, aviso){
+  F.metaCSV = linhas; F.avisoAtual = aviso || F.AVISO;
+  var b=F.el('div',null,'info warn premissas'); b.style.marginTop='16px';
+  b.appendChild(F.el('strong','Premissas e índices desta simulação'));
+  if(linhas && linhas.length){ var ul=F.el('ul'); ul.style.margin='8px 0'; linhas.forEach(function(x){ ul.appendChild(F.el('li', x[0]+': '+x[1])); }); b.appendChild(ul); }
+  b.appendChild(F.el('p', fonte===undefined ? F.FONTE_2027 : fonte));
+  var av=F.el('p'); av.appendChild(F.el('b','Mera simulação. ')); av.appendChild(document.createTextNode(F.avisoAtual)); b.appendChild(av);
+  cont.appendChild(b); return b;
+};
+
 // ---- Exportar (CSV para Excel em português: separador ; e BOM)
 F.baixarCSV = function(nome, linhas){
+  linhas = linhas.slice();
+  if(F.metaCSV && F.metaCSV.length){ linhas.push([]); linhas.push(['Premissas e índices desta simulação']); F.metaCSV.forEach(function(x){ linhas.push([x[0], x[1]]); }); }
+  linhas.push([]); linhas.push(['Aviso', 'Mera simulação. '+(F.avisoAtual||F.AVISO)]);
   var csv = '﻿'+linhas.map(function(l){ return l.map(function(c){ if(c==null) return ''; if(typeof c==='number') return String(c).replace('.',','); var s=String(c); return /[;"\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s; }).join(';'); }).join('\r\n');
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=nome; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
 };

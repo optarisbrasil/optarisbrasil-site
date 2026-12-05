@@ -104,7 +104,7 @@ $('go').addEventListener('click', function(){
   btn.disabled = true; btn.textContent = 'Buscando fornecedores…'; res.hidden = true;
   var itens = iniciarPassos();
   ultima = { uf: uf, destino: m.value || (m.options[1] ? m.options[1].value : ''), valor: $('valor').value.trim() };
-  F.post('/fornecedores', { produto: prod, uf: uf, municipio: m.value ? m.options[m.selectedIndex].text : '', destino: ultima.destino, valor: ultima.valor, tipos: { fabricantes: $('t-fab').checked, distribuidores: $('t-dis').checked }, incluirMicro: $('t-mic').checked })
+  F.post('/fornecedores', { premissas: premissas(), produto: prod, uf: uf, municipio: m.value ? m.options[m.selectedIndex].text : '', destino: ultima.destino, valor: ultima.valor, tipos: { fabricantes: $('t-fab').checked, distribuidores: $('t-dis').checked }, incluirMicro: $('t-mic').checked })
     .then(function(d){
       dados = d; convite = false; sel = {}; d.fornecedores.forEach(function(f){ sel[f.cnpj] = true; });
       F.evento('ferramenta_analise', {ferramenta: FERRAMENTA}); try{ if (window.fbq) fbq('trackCustom', 'FerramentaAnalise', {ferramenta: FERRAMENTA}); }catch(e){}
@@ -219,6 +219,9 @@ function render(){
   F.cta(res, 'Do convite ao mapa de propostas, sem planilha', 'No Vendor Management, o fornecedor entra pelo portal, envia os documentos de homologação e a proposta, e as respostas chegam ranqueadas no mapa de propostas.', FERRAMENTA);
 }
 
+// ---- Premissas editáveis (05/12/2026)
+function premissas(){ try{ return F.lerPremissas({cbs:'pcbs',ibsUF:'pibs',ibsMun:'pmun',simplesBens:'psb',simplesServicos:'pss',mei:'pmei'}); }catch(e){ return null; } } // inválidas: o servidor usa as padrão
+
 // ---- Efeito de CBS e IBS no custo, por regime do fornecedor
 function efeito(res, d){
   var c = d.custo || {}, b = el('div', null, 'efeito');
@@ -230,6 +233,7 @@ function efeito(res, d){
     if (d.ncmConfirmado) b.appendChild(el('p', 'O NCM foi sugerido pelo agente e confirmado por você. Confira o código na nota fiscal ou no cadastro do item antes de decidir.', 'muted'));
     if ((c.possivelReducao || []).length) b.appendChild(el('p', 'Atenção: este item pode ter alíquota reduzida, conforme a classificação tributária da operação (' + c.possivelReducao.map(function(x){ return x.descricao; }).join('; ') + '). O cálculo acima usa a tributação integral.'));
     var n = el('p'); n.appendChild(document.createTextNode('Cálculo pelo motor de código aberto da Receita Federal, com alíquotas de referência de 2027. Quando as propostas chegarem, compare pelo custo líquido no ')); var a = el('a', 'Comparador de cotações'); a.href = '/ferramentas-de-compras/comparador-de-cotacoes/'; n.appendChild(a); n.appendChild(document.createTextNode('.')); n.className = 'muted'; b.appendChild(n);
+    F.blocoPremissas(b, F.linhasPremissas(c.premissas, [['Destino', (d.regiao && d.regiao.municipio) || ''], ['Valor da compra', F.brl(c.valor)], ['Motor da Receita', c.motor ? c.motor.versaoApp + ' (base ' + c.motor.versaoDb + ')' : 'não informado']]));
   } else if (c.estado === 'sugestao') {
     b.id = 'efeito';
     b.appendChild(el('h3', c.sugestoes.length === 1 ? 'Este é o NCM do item?' : 'Qual é o NCM do item?'));
@@ -240,7 +244,7 @@ function efeito(res, d){
       bt.addEventListener('click', function(){
         if (bt.disabled) return; aviso.hidden = true;
         var todos = acts.querySelectorAll('button'); todos.forEach(function(x){ x.disabled = true; }); bt.textContent = 'Calculando…';
-        F.post('/fornecedores/custo', { codigo: sg.codigo, uf: ultima.uf, destino: ultima.destino, valor: ultima.valor })
+        F.post('/fornecedores/custo', { premissas: premissas(), codigo: sg.codigo, uf: ultima.uf, destino: ultima.destino, valor: ultima.valor })
           .then(function(r){ d.custo = r.custo; d.codigo = r.codigo; d.ncmConfirmado = true; F.evento('ferramenta_ncm_confirmado', {ferramenta: FERRAMENTA}); render(); var e = $('efeito'); if (e) rolar(e, 'center'); })
           .catch(function(e){ todos.forEach(function(x){ x.disabled = false; }); bt.textContent = sg.rotulo + ' · ' + sg.descricao; aviso.textContent = e.message || 'Não foi possível calcular agora.'; aviso.hidden = false; });
       });

@@ -76,6 +76,20 @@
       <label><input type="checkbox" id="t-mic"> Incluir microempresas</label>
     </div>
     <div class="acts"><button class="link" type="button" id="exemploProd">Preencher com exemplo de produto</button><button class="link" type="button" id="exemploServ">Preencher com exemplo de serviço</button></div>
+    <details>
+      <summary>Premissas de 2027 (editáveis)</summary>
+      <div class="info warn">Premissas de simulação para o efeito de CBS e IBS no custo: a CBS parte da referência de 11,3% calculada pelo TCU (Acórdão 2933/2026), menos 0,1 ponto, ainda a ser fixada pelo Senado, e o IBS é o de 2027 da LC 214/2025. Mude os valores para simular outros cenários.</div>
+      <div class="row3">
+        <div><label for="pcbs">CBS (%)</label><input id="pcbs" inputmode="decimal" value="11,2"></div>
+        <div><label for="pibs">IBS estadual (%)</label><input id="pibs" inputmode="decimal" value="0,05"></div>
+        <div><label for="pmun">IBS municipal (%)</label><input id="pmun" inputmode="decimal" value="0,05"></div>
+      </div>
+      <div class="row3">
+        <div><label for="psb">Simples, produtos (%)</label><input id="psb" inputmode="decimal" value="0,62"></div>
+        <div><label for="pss">Simples, serviços (%)</label><input id="pss" inputmode="decimal" value="0,94"></div>
+        <div><label for="pmei">MEI (%)</label><input id="pmei" inputmode="decimal" value="0"></div>
+      </div>
+    </details>
     <button class="btn" id="go" type="button">Buscar fornecedores</button>
     <p class="hint">A busca usa a base aberta do CNPJ, publicada pela Receita Federal. O texto é enviado a um modelo de IA do Google Cloud (Vertex AI) só para identificar a atividade de quem fornece, e nada fica guardado.</p>
   </section>
@@ -86,8 +100,8 @@
 <div class="legal">Dados cadastrais públicos da Receita Federal (base aberta do CNPJ, atualizada todo mês); a atividade é a declarada pela empresa. As consultas de sanções (CEIS, CNEP, CEPIM e acordos de leniência, do Portal da Transparência) e da lista suja do trabalho escravo (Cadastro de Empregadores do Ministério do Trabalho) usam bases públicas oficiais, nas datas mostradas em cada resultado. O resultado não substitui a análise do comprador: a lista é um ponto de partida e a homologação do fornecedor continua sendo da sua empresa. O convite para a cotação é simulado: nenhum e-mail é enviado às empresas listadas. O texto da busca vai a um modelo de IA do Google Cloud (Vertex AI) só para identificar a atividade de quem fornece. Se você pedir a lista em Excel, guardamos seu e-mail, cargo e um resumo, conforme a <a href="https://br.deyel.com/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</div>
 <footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="/gestao-de-compras-e-fornecedores/#ferramentas">Ferramentas gratuitas</a></footer>
 <script src="/ferramentas-de-compras/assets/config.js"></script>
-<script src="/ferramentas-de-compras/assets/comum.js?v=20261120b"></script>
-<script src="busca.js?v=9" defer></script>
+<script src="/ferramentas-de-compras/assets/comum.js?v=20261205"></script>
+<script src="busca.js?v=20261205" defer></script>
 <script src="/linkedin-insight.js"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://px.ads.linkedin.com/collect/?pid=11434825&fmt=gif"></noscript>
 </body>

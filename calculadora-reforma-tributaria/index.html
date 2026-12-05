@@ -176,7 +176,7 @@ details p{font-size:13.5px;margin:8px 0}
     <div class="hint">Na dúvida, mantenha a regra geral. Para trocar, clique no campo e digite uma palavra (como saúde, educação ou isenção) ou o código: a lista está em ordem alfabética. Itens com redução ou isenção (como cesta básica) têm enquadramento próprio, e o motor valida se o código informado combina com ele.</div>
 
     <div id="prem" hidden>
-      <div class="info warn">A partir de 2027 as alíquotas precisam ser informadas. Os valores abaixo são <b>premissas de simulação</b> (as do exemplo da Receita), e não alíquotas definitivas: a CBS de 2027 ainda depende de definição.</div>
+      <div class="info warn">A partir de 2027 as alíquotas precisam ser informadas. Os valores abaixo são <b>premissas de simulação</b> e não alíquotas definitivas: a CBS parte da referência de 11,3% calculada pelo TCU (Acórdão 2933/2026), menos 0,1 ponto, ainda a ser fixada pelo Senado. Mude os valores para simular outros cenários.</div>
       <div class="row3">
         <div><label for="pcbs">CBS (%)</label><input id="pcbs" inputmode="decimal" value="11,2"></div>
         <div><label for="pibs">IBS estadual (%)</label><input id="pibs" inputmode="decimal" value="0,05"></div>
@@ -223,7 +223,7 @@ function personal(em){ var d=(em.split('@')[1]||'').toLowerCase().trim(), label=
 var utm=(function(){ try{ var q=new URLSearchParams(location.search), o={}, any=false; ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ var v=q.get(k); if(v){ o[k]=v.slice(0,120); any=true; } }); if(any){ sessionStorage.setItem('ob_utm',JSON.stringify(o)); return o; } var s=sessionStorage.getItem('ob_utm'); return s?JSON.parse(s):{}; }catch(e){ return {}; } })();
 function dBR(d){ var p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
 function simLink(s){ var q=['t='+s.tipo,'c='+s.cod,'v='+s.valor,'d='+s.data,'uf='+s.uf,'m='+s.mun,'e='+(s.enq==='000|000001'?'geral':s.enq.replace('|','-'))]; if(s.prem) q.push('pc='+s.prem[0],'pu='+s.prem[1],'pm='+s.prem[2]); return BASE_URL+'?'+q.join('&')+'&utm_medium=email&utm_campaign=calculadora-cbs-ibs'; }
-function simResumo(s){ var k=s.enq.split('|')[1]; return ((s.tipo==='ncm'?'produto NCM ':'serviço NBS ')+s.cod+', '+BRL.format(s.valor)+', '+(k==='000001'?'regime geral':'enquadramento '+k)+', '+s.munNome+'/'+s.uf+', operação em '+dBR(s.data)+'.').replace(/\u00a0/g,' '); }
+function simResumo(s){ var k=s.enq.split('|')[1]; return ((s.tipo==='ncm'?'produto NCM ':'serviço NBS ')+s.cod+', '+BRL.format(s.valor)+', '+(k==='000001'?'regime geral':'enquadramento '+k)+', '+s.munNome+'/'+s.uf+', operação em '+dBR(s.data)+'.'+(s.prem?' Premissas: CBS '+s.prem[0]+'%, IBS estadual '+s.prem[1]+'%, IBS municipal '+s.prem[2]+'%.':'')+' Mera simulação: não é dado oficial.').replace(/\u00a0/g,' '); }
 
 // memória do motor vem crua ("R$ 12000.00000000", "0.900000%"): formata no padrão brasileiro
 function fmtMemoria(t){ return String(t)
@@ -445,6 +445,17 @@ function render(j,valor,data){
   out.appendChild(dt);
   out.appendChild(el('div','Em regra, empresas no regime regular recuperam como crédito a CBS e o IBS pagos nas compras. Confirme o seu caso com o contador.','info'));
   if(data<'2027-01-01') out.appendChild(el('div','Data em 2026 (fase de testes): o motor aplica as alíquotas de referência do período.','info'));
+  // 05/12/2026: premissas e aviso de simulação em todo resultado
+  var pq=el('div',null,'info warn'); pq.appendChild(el('b','Premissas e índices desta simulação'));
+  var ul=el('ul'); ul.style.margin='6px 0';
+  [['Data do fato gerador', data.split('-').reverse().join('/')], ['Destino', ($('uf')&&$('uf').value||'')+($('mun')&&$('mun').selectedIndex>=0&&$('mun').value?' · '+$('mun').options[$('mun').selectedIndex].text:'')]]
+    .concat(data>='2027-01-01'?[['CBS', $('pcbs').value+'%'],['IBS estadual', $('pibs').value+'%'],['IBS municipal', $('pmun').value+'%']]:[['Alíquotas','de referência do período (2026: CBS 0,9% e IBS 0,1%)']])
+    .concat([['Motor da Receita', ($('ver')&&$('ver').textContent)||'—']])
+    .forEach(function(x){ ul.appendChild(el('li', x[0]+': '+x[1])); });
+  pq.appendChild(ul);
+  pq.appendChild(el('p','Referências: CBS de 2027 calculada pelo TCU em 11,3% (Acórdão 2933/2026), a ser fixada pelo Senado, menos 0,1 ponto em 2027 e 2028; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). As alíquotas de 2027 em diante podem ser alteradas em "Premissas".'));
+  var av=el('p'); av.appendChild(el('b','Mera simulação. ')); av.appendChild(document.createTextNode('Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista.')); pq.appendChild(av);
+  out.appendChild(pq);
   var pr=el('button','Imprimir ou salvar em PDF','noprint'); pr.type='button'; pr.style.cssText='margin-top:14px;background:none;border:1px solid #b6cfe8;border-radius:6px;padding:9px 14px;cursor:pointer;font-family:inherit;color:#02132d'; pr.addEventListener('click',function(){ window.print(); }); out.appendChild(pr);
   if(!state.reopened) capture(out, state.sim);
   var cta=el('div',null,'cta'); cta.appendChild(el('h3','Compras com controle do pedido ao pagamento'));
