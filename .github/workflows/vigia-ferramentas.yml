@@ -273,7 +273,12 @@ jobs:
               # Versão instalada x versão publicada pela Receita (06/12/2026). Defasagem é ATENÇÃO, não falha: a rotina do
               # Claude abre um cartão e avisa o Paulo.
               instalado = ((out.get("saude") or {}).get("motor") or {}).get("versao")
-              mr, avisos = comparar_motor(instalado, *f_receita.result(), datetime.date.today())
+              motivo_rec, receita = f_receita.result()
+              try:
+                  mr, avisos = comparar_motor(instalado, receita, motivo_rec, datetime.date.today())
+              except Exception as e:  # a comparação nunca derruba a vigia
+                  mr, avisos = {"defasado": None, "erro": ("%s: %s" % (type(e).__name__, e))[:160]}, [
+                      "Comparação da versão do motor com a da Receita não rodou (%s)." % type(e).__name__]
               out["motorReceita"] = mr
               atencoes.extend(avisos)
 
