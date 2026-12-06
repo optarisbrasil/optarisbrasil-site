@@ -176,7 +176,7 @@ function render(a){
     d.appendChild(tabela(['Linha','Fornecedor','Código','Motivo'], errs.slice(0,50).map(function(i){ return {cel:[String(i.linha), i.fornecedor, i.codigo||'—', i.erro]}; }), []));
     res.appendChild(d);
   }
-  F.blocoPremissas(res, F.linhasPremissas(a.premissas, [['Destino', a.uf||''], ['Comprador toma crédito', a.compradorTomaCredito===false?'Não':'Sim'], ['Motor da Receita', a.motor? a.motor.versaoApp+' (base '+a.motor.versaoDb+')' : 'não informado']]));
+  F.blocoPremissas(res, F.linhasPremissas(a.premissas, [['Destino', a.uf||''], ['Comprador toma crédito', a.compradorTomaCredito===false?'Não':'Sim'], F.linhaMotor(a.motor)]));
   var pr=el('button','Imprimir ou salvar em PDF','btn sec noprint'); pr.type='button'; pr.style.maxWidth='280px'; pr.addEventListener('click',function(){ window.print(); }); res.appendChild(pr);
 
   if(estado.total>LIMITE) res.appendChild(el('div','Analisamos as '+LIMITE+' primeiras de '+estado.total.toLocaleString('pt-BR')+' linhas. Para analisar o arquivo inteiro, deixe seu e-mail abaixo e mande o arquivo para comercial@optarisbrasil.com: nossa equipe processa e devolve o resultado.','info warn'));

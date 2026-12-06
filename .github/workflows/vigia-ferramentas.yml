@@ -41,6 +41,8 @@ jobs:
           SITE = "https://www.optarisbrasil.com"
           FERR = "https://ferramentas-compras-sadpik5z4a-rj.a.run.app/api/ferramentas"
           CALC = "https://calculadora-rtc-proxy-ocqi7adrrq-rj.a.run.app/api/calculadora"
+          # Versão do motor publicada pela Receita (06/12/2026): o primeiro "## [x.y.z] - AAAA-MM-DD" do CHANGELOG
+          RECEITA = "https://raw.githubusercontent.com/ReceitaFederal/calculadora-rtc-regime-regular/main/CHANGELOG.md"
           UA = "optaris-vigia-ferramentas/1.0 (monitor interno; GitHub Actions)"
           ESPERA = 30  # segundos entre a primeira e a segunda tentativa
 
@@ -147,14 +149,78 @@ jobs:
               return motivo, (json.loads(txt) if motivo is None else None)
 
 
+          def ver_receita():
+              """Última versão do motor publicada pela Receita. Devolve (motivo, {"versao", "data"})."""
+              achado = {}
+              def avaliar(st, txt, err):
+                  if st != 200:
+                      return err or ("HTTP %s" % st)
+                  m = re.search(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})", txt, re.M)
+                  if not m:
+                      return "CHANGELOG sem o número da versão"
+                  achado.update(versao=m.group(1), data=m.group(2))
+                  return None
+              motivo = duas_tentativas(RECEITA, 20, avaliar)[0]
+              return motivo, (achado or None)
+
+
+          def dbr(s):
+              """AAAA-MM-DD ou data-hora ISO (UTC) -> dd/mm/aaaa no horário de Brasília."""
+              if not s:
+                  return "?"
+              try:
+                  if len(s) == 10:
+                      return datetime.date.fromisoformat(s).strftime("%d/%m/%Y")
+                  d = datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) - datetime.timedelta(hours=3)
+                  return d.strftime("%d/%m/%Y")
+              except Exception:
+                  return s
+
+
+          def comparar_motor(instalado, receita, motivo_receita, hoje):
+              """Compara a versão instalada (saúde do serviço) com a publicada pela Receita."""
+              inst = instalado or {}
+              out = {"instalada": inst.get("versaoApp"), "tabela": inst.get("versaoDb"),
+                     "tabelaData": inst.get("dataVersaoDb"), "instaladaEm": inst.get("instaladoEm"),
+                     "receita": (receita or {}).get("versao"), "receitaData": (receita or {}).get("data"),
+                     "defasado": None, "diasDefasagem": None, "erro": motivo_receita[:160] if motivo_receita else None}
+              avisos = []
+              if motivo_receita or not receita:
+                  avisos.append("Não consegui ler no GitHub a última versão do motor publicada pela Receita (%s). A "
+                                "comparação com a versão instalada fica para a próxima leitura." % (motivo_receita or "sem dado")[:120])
+                  return out, avisos
+              if not out["instalada"]:
+                  return out, avisos  # sem a versão instalada (motor fora do ar): a falha do motor já foi registrada
+              def tupla(v):
+                  try:
+                      return tuple(int(x) for x in str(v).split("."))
+                  except Exception:
+                      return ()
+              out["defasado"] = tupla(out["receita"]) > tupla(out["instalada"])
+              if out["defasado"]:
+                  try:
+                      out["diasDefasagem"] = (hoje - datetime.date.fromisoformat(out["receitaData"])).days
+                  except Exception:
+                      pass
+                  avisos.append("Motor da Receita desatualizado: a Receita publicou a versão %s em %s (há %s dias); no nosso "
+                                "sistema está a %s (tabela %s), %s. Efeito: as ferramentas e a calculadora calculam "
+                                "com as regras anteriores, e a versão antiga aparece para o visitante."
+                                % (out["receita"], dbr(out["receitaData"]), out["diasDefasagem"], out["instalada"],
+                                   out["tabela"], ("instalada em " + dbr(out["instaladaEm"])) if out["instaladaEm"] else "sem data de instalação registrada"))
+              if not out["instaladaEm"]:
+                  avisos.append("Data de instalação do motor não registrada: as páginas mostram \"data de instalação não "
+                                "registrada\". Correção: no Cloud Shell, na raiz do calculadora-rtc, bash registrar-instalacao.sh.")
+              return out, avisos
+
+
           def main():
               falhas, atencoes = [], []
               out = {"v": 1, "em": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
               # Tudo ao mesmo tempo: no pior caso (tudo fora do ar) a execução termina em cerca de 4 minutos.
-              with ThreadPoolExecutor(max_workers=len(PAGINAS) + 2) as pool:
+              with ThreadPoolExecutor(max_workers=len(PAGINAS) + 3) as pool:
                   f_pag = [pool.submit(ver_pagina, caminho, textos) for _, caminho, _, textos in PAGINAS]
-                  f_proxy, f_saude = pool.submit(ver_proxy), pool.submit(ver_saude)
+                  f_proxy, f_saude, f_receita = pool.submit(ver_proxy), pool.submit(ver_saude), pool.submit(ver_receita)
 
               ruins = []
               for (pid, caminho, nome, textos), f in zip(PAGINAS, f_pag):
@@ -203,6 +269,13 @@ jobs:
                       falhas.append("Base de fornecedores desatualizada: %s dias (limite %s), referência %s. A carga mensal "
                                     "(carga-cnpj) não rodou." % (b.get("idadeDias"), b.get("limiteDias"), b.get("referencia")))
                   out["saude"]["ok"] = not any(f.startswith(("Motor", "Agentes", "Base")) for f in falhas)
+
+              # Versão instalada x versão publicada pela Receita (06/12/2026). Defasagem é ATENÇÃO, não falha: a rotina do
+              # Claude abre um cartão e avisa o Paulo.
+              instalado = ((out.get("saude") or {}).get("motor") or {}).get("versao")
+              mr, avisos = comparar_motor(instalado, *f_receita.result(), datetime.date.today())
+              out["motorReceita"] = mr
+              atencoes.extend(avisos)
 
               out["falhas"], out["atencoes"] = falhas, atencoes
               out["status"] = "falha" if falhas else ("atencao" if atencoes else "ok")

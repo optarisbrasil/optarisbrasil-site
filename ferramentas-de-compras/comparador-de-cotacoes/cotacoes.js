@@ -144,7 +144,7 @@ function render(a){
   });
   w2.appendChild(t2); res.appendChild(w2);
   if(r.compraDividida!=null && r.economiaCompraDividida>0.005) res.appendChild(el('div','Comprando cada item da proposta com melhor custo real (em verde), o total cai para '+F.brl(r.compraDividida)+', '+F.brl(r.economiaCompraDividida)+' a menos que a melhor proposta inteira. Vale considerar o frete e o pedido mínimo de cada fornecedor.','info ok'));
-  F.blocoPremissas(res, F.linhasPremissas(a.premissas, [['Destino', a.uf], ['Comprador toma crédito', a.compradorTomaCredito===false?'Não':'Sim'], ['Motor da Receita', a.motor? a.motor.versaoApp+' (base '+a.motor.versaoDb+')' : 'não informado']]));
+  F.blocoPremissas(res, F.linhasPremissas(a.premissas, [['Destino', a.uf], ['Comprador toma crédito', a.compradorTomaCredito===false?'Não':'Sim'], F.linhaMotor(a.motor)]));
   var pr=el('button','Imprimir ou salvar em PDF','btn sec noprint'); pr.type='button'; pr.style.maxWidth='280px'; pr.addEventListener('click',function(){ window.print(); }); res.appendChild(pr);
 
   F.captura(res,{ ferramenta:FERRAMENTA, titulo:'Baixe o mapa comparativo', botao:'Baixar o mapa (Excel)',

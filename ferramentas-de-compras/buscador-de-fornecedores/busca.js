@@ -233,7 +233,7 @@ function efeito(res, d){
     if (d.ncmConfirmado) b.appendChild(el('p', 'O NCM foi sugerido pelo agente e confirmado por você. Confira o código na nota fiscal ou no cadastro do item antes de decidir.', 'muted'));
     if ((c.possivelReducao || []).length) b.appendChild(el('p', 'Atenção: este item pode ter alíquota reduzida, conforme a classificação tributária da operação (' + c.possivelReducao.map(function(x){ return x.descricao; }).join('; ') + '). O cálculo acima usa a tributação integral.'));
     var n = el('p'); n.appendChild(document.createTextNode('Cálculo pelo motor de código aberto da Receita Federal, com alíquotas de referência de 2027. Quando as propostas chegarem, compare pelo custo líquido no ')); var a = el('a', 'Comparador de cotações'); a.href = '/ferramentas-de-compras/comparador-de-cotacoes/'; n.appendChild(a); n.appendChild(document.createTextNode('.')); n.className = 'muted'; b.appendChild(n);
-    F.blocoPremissas(b, F.linhasPremissas(c.premissas, [['Destino', (d.regiao && d.regiao.municipio) || ''], ['Valor da compra', F.brl(c.valor)], ['Motor da Receita', c.motor ? c.motor.versaoApp + ' (base ' + c.motor.versaoDb + ')' : 'não informado']]));
+    F.blocoPremissas(b, F.linhasPremissas(c.premissas, [['Destino', (d.regiao && d.regiao.municipio) || ''], ['Valor da compra', F.brl(c.valor)], F.linhaMotor(c.motor)]));
   } else if (c.estado === 'sugestao') {
     b.id = 'efeito';
     b.appendChild(el('h3', c.sugestoes.length === 1 ? 'Este é o NCM do item?' : 'Qual é o NCM do item?'));

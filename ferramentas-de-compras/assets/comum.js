@@ -115,6 +115,22 @@ F.mapear = function(linhas, mapa, ordemPadrao){
   return {colunas:cols, linhas:dados, cabecalho: cabIdx>-1? linhas[cabIdx] : null, linhaInicial: cabIdx+2};
 };
 
+// ---- Versão do motor (06/12/2026): toda saída que usa o motor mostra a versão, a tabela da Receita com a data
+// dela e a data em que essa versão foi instalada no nosso sistema. Se estiver defasado, fica visível.
+F.dataBR = function(s){
+  if(!s) return '';
+  var m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); if(m) return m[3]+'/'+m[2]+'/'+m[1];
+  var d=new Date(s); if(isNaN(d)) return String(s);
+  try{ return d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}); }catch(e){ return d.toLocaleDateString('pt-BR'); }
+};
+F.ROTULO_MOTOR = 'Motor de cálculo da Receita Federal';
+F.textoMotor = function(m){
+  if(!m || !m.versaoApp) return 'versão não informada';
+  var t='versão '+m.versaoApp+(m.versaoDb? ' · tabela '+m.versaoDb+(m.dataVersaoDb? ', de '+F.dataBR(m.dataVersaoDb) : '') : '');
+  return t+(m.instaladoEm? ' · instalado em '+F.dataBR(m.instaladoEm) : ' · data de instalação não registrada');
+};
+F.linhaMotor = function(m){ return [F.ROTULO_MOTOR, F.textoMotor(m)]; };
+
 // ---- Premissas e aviso de simulação (05/12/2026): toda saída mostra as premissas usadas e deixa claro que é simulação
 F.AVISO = 'Simulação para estudo e planejamento. Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista. As alíquotas de 2027 em diante são premissas e podem ser alteradas na própria ferramenta.';
 F.FONTE_2027 = 'Referências: CBS de 2027 calculada pelo TCU em 11,3% (Acórdão 2933/2026), a ser fixada pelo Senado, menos 0,1 ponto em 2027 e 2028; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). Cálculo pelo motor de código aberto da Receita Federal.';
