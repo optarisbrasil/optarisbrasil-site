@@ -1,0 +1,30 @@
+# Leitura única e temporária (investigação da versão do motor, 06/12/2026). Só dois GET; o ramo é apagado em seguida.
+name: Diagnóstico da versão do motor
+on:
+  push:
+    branches: [diag-versao-motor]
+permissions: {}
+jobs:
+  diag:
+    name: diag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ler versões no ar
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          UA = {"User-Agent": "optaris-vigia-ferramentas/1.0 (diagnostico)"}
+          def ler(url):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                      return {"http": r.status, "json": json.loads(r.read().decode("utf-8", "replace"))}
+              except Exception as e:
+                  return {"erro": ("%s: %s" % (type(e).__name__, e))[:200]}
+          out = {
+              "ferramentas_versao": ler("https://ferramentas-compras-sadpik5z4a-rj.a.run.app/api/ferramentas/versao"),
+              "calculadora_versao": ler("https://calculadora-rtc-proxy-ocqi7adrrq-rj.a.run.app/api/calculadora/dados-abertos/versao"),
+          }
+          t = json.dumps(out, ensure_ascii=True, separators=(",", ":"))
+          print("::notice title=diag-versao-motor::" + t.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
+          PY
