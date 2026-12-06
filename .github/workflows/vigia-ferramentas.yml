@@ -30,12 +30,13 @@ jobs:
   vigia:
     name: vigia
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     steps:
       - name: Verificar páginas, calculadora e serviço das ferramentas
         run: |
           python3 - <<'PY'
           import datetime, html, json, re, sys, time, urllib.error, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
 
           SITE = "https://www.optarisbrasil.com"
           FERR = "https://ferramentas-compras-sadpik5z4a-rj.a.run.app/api/ferramentas"
@@ -128,7 +129,7 @@ jobs:
                   if not isinstance(ufs, list) or len([u for u in ufs if isinstance(u, dict) and u.get("sigla")]) < 27:
                       return "lista de UFs incompleta"
                   return None
-              return duas_tentativas(CALC + "/dados-abertos/ufs", 60, avaliar)[0]
+              return duas_tentativas(CALC + "/dados-abertos/ufs", 45, avaliar)[0]
 
 
           def ver_saude():
@@ -142,7 +143,7 @@ jobs:
                   if not isinstance(j, dict) or not ("motor" in j or "ia" in j or "base" in j):
                       return ("resposta sem os blocos de saúde: " + str(j.get("erro") if isinstance(j, dict) else ""))[:160]
                   return None
-              motivo, st, txt = duas_tentativas(FERR + "/saude", 120, avaliar)
+              motivo, st, txt = duas_tentativas(FERR + "/saude", 90, avaliar)
               return motivo, (json.loads(txt) if motivo is None else None)
 
 
@@ -150,22 +151,27 @@ jobs:
               falhas, atencoes = [], []
               out = {"v": 1, "em": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
+              # Tudo ao mesmo tempo: no pior caso (tudo fora do ar) a execução termina em cerca de 4 minutos.
+              with ThreadPoolExecutor(max_workers=len(PAGINAS) + 2) as pool:
+                  f_pag = [pool.submit(ver_pagina, caminho, textos) for _, caminho, _, textos in PAGINAS]
+                  f_proxy, f_saude = pool.submit(ver_proxy), pool.submit(ver_saude)
+
               ruins = []
-              for pid, caminho, nome, textos in PAGINAS:
-                  motivo = ver_pagina(caminho, textos)
+              for (pid, caminho, nome, textos), f in zip(PAGINAS, f_pag):
+                  motivo = f.result()
                   if motivo:
                       ruins.append({"id": pid, "nome": nome, "url": SITE + caminho, "motivo": motivo[:160]})
                       falhas.append("Página fora do ar ou sem o conteúdo: %s (%s)" % (nome, motivo[:120]))
               out["paginas"] = {"total": len(PAGINAS), "noAr": len(PAGINAS) - len(ruins), "falhas": ruins}
 
-              motivo = ver_proxy()
+              motivo = f_proxy.result()
               out["calculadora"] = {"ok": motivo is None}
               if motivo:
                   out["calculadora"]["erro"] = motivo[:160]
                   falhas.append("Calculadora de CBS e IBS sem resposta do motor (%s). Efeito: a lista de UF não carrega e a "
                                 "calculadora não calcula." % motivo[:120])
 
-              motivo, j = ver_saude()
+              motivo, j = f_saude.result()
               if motivo:
                   out["saude"] = {"ok": False, "erro": motivo[:160]}
                   falhas.append("Serviço das ferramentas não respondeu o teste de saúde (%s). Efeito: param todas as "
