@@ -113,7 +113,7 @@ $('go').addEventListener('click', function(){
   var toma = document.querySelector('input[name=cred]:checked').value==='1';
   var corpo = { data:'2027-01-01', uf:$('uf').value, municipio:$('mun').value, compradorTomaCredito:toma, premissas:premissas,
     itens: estado.itens.slice(0,LIMITE).map(function(i){ return {linha:i.linha, fornecedor:i.fornecedor, cnpj:i.cnpj, regime:i.regime, codigo:i.codigo, descricao:i.descricao, valor:i.valor>0?i.valor:0, cClassTrib:i.cClassTrib}; }) };
-  btn.disabled=true; btn.textContent='Analisando…';
+  btn.disabled=true; btn.textContent='Analisando…'; estado.comparar=null;
   F.post('/carteira', corpo).then(function(a){ estado.analise=a; render(a); F.evento('ferramenta_analise',{ferramenta:FERRAMENTA,linhas:a.resumo.itens}); if(window.fbq) fbq('trackCustom','FerramentaAnalise',{ferramenta:FERRAMENTA}); })
     .catch(function(e){ erro(e.status===429 ? 'Muitas análises seguidas. Aguarde um minuto e tente de novo.' : (e.message||'Não foi possível analisar agora.')); })
     .then(function(){ btn.disabled=false; btn.textContent='Analisar meus fornecedores'; });
@@ -185,7 +185,7 @@ function render(a){
 
   if(estado.total>LIMITE) res.appendChild(el('div','Analisamos as '+LIMITE+' primeiras de '+estado.total.toLocaleString('pt-BR')+' linhas. Para analisar o arquivo inteiro, deixe seu e-mail abaixo e mande o arquivo para comercial@optarisbrasil.com: nossa equipe processa e devolve o resultado.','info warn'));
   F.captura(res, { ferramenta:FERRAMENTA, titulo:'Baixe o relatório completo', botao:'Baixar o relatório (Excel)',
-    texto:'Todos os fornecedores e todas as linhas, com crédito recuperável, crédito perdido e desconto para empatar, e a projeção do custo líquido de 2026 a 2033 no cenário escolhido, prontos para abrir no Excel e levar à negociação e à área tributária.',
+    texto:'Todos os fornecedores e todas as linhas, com crédito recuperável, crédito perdido e desconto para empatar, e a projeção do custo líquido de 2026 a 2033 no cenário escolhido, prontos para abrir no Excel. O e-mail também libera o relatório da projeção para a área tributária, em PDF.',
     resumo:function(){ return FERRAMENTA+': '+r.itens+' linhas'+(estado.total>LIMITE?' (arquivo com '+estado.total+')':'')+', '+r.fornecedores+' fornecedores, '+F.brl0(r.gastoCalculado)+' analisados; crédito recuperável '+F.brl0(r.creditoRecuperavel)+'; crédito perdido com Simples/MEI '+F.brl0(r.creditoPerdido)+' ('+F.pct(r.participacaoSimplesOuMei,1)+' do valor). Destino '+a.uf+'.'; },
     depois:baixar });
   F.cta(res,'O regime de cada fornecedor no cadastro, o custo real em cada cotação','No Vendor Management, a homologação guarda o regime tributário do fornecedor e o mapa de propostas compara cotações pelo custo depois do crédito, com critérios de peso, rodadas e compra dividida.', FERRAMENTA);
@@ -193,6 +193,7 @@ function render(a){
 }
 
 function baixar(){
+  estado.liberado=true;
   var a=estado.analise; if(!a) return;
   var d=new Date().toISOString().slice(0,10);
   F.baixarCSV('fornecedores-na-reforma-'+d+'-fornecedores.csv', [['Fornecedor','CNPJ','Regime','Valor pago (R$)','Crédito recuperável (R$)','Crédito perdido (R$)','Desconto para empatar (%)','Crédito perdido se for do Simples (R$)','Linhas']].concat(
@@ -240,16 +241,24 @@ function seg(nome, rot, opcoes){
 function radio(nome){ var r=document.querySelector('input[name='+nome+']:checked'); return r? r.value==='1' : true; }
 function sinal(v, fmt){ return (v>0?'+':v<0?'−':'')+fmt(Math.abs(v)); }
 
+// ---- Projetos salvos (06/12/2026): ficam neste navegador. Histórico da empresa, com usuários e aprovação, é o Vendor.
+var CHAVE_PROJ='ob_projetos_fornecedores', MAX_PROJ=10;
+function lerProjetos(){ try{ var l=JSON.parse(localStorage.getItem(CHAVE_PROJ)||'[]'); return Array.isArray(l)? l : []; }catch(e){ return []; } }
+function gravarProjetos(l){ try{ localStorage.setItem(CHAVE_PROJ, JSON.stringify(l)); return true; }catch(e){ return false; } }
+function dataHora(iso){ try{ return new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}); }catch(e){ return iso; } }
+
 function renderProjecao(res, a){
   if(!P){ return; }
   var box=el('div',null,'proj'); box.id='proj'; box.style.marginTop='34px';
   var h=el('h3','Projeção do custo líquido, 2026 a 2033'); box.appendChild(h);
-  box.appendChild(el('p','Quanto as compras desta lista vão custar para a sua empresa em cada ano da transição, depois dos créditos. Escolha um cenário, ajuste as alíquotas ano a ano e as premissas, e leve o resultado para a área tributária.','muted'));
+  box.appendChild(el('p','Quanto as compras desta lista vão custar para a sua empresa em cada ano da transição, depois dos créditos. Escolha um cenário, ajuste as alíquotas ano a ano e as premissas, salve o projeto e leve o relatório para a área tributária.','muted'));
 
   var semUF = estado.itens.slice(0,LIMITE).filter(function(i){ return !/^[A-Z]{2}$/.test(i.uf||''); }).length;
   if(semUF) box.appendChild(el('div', semUF+' linha(s) sem a UF do fornecedor: foram tratadas como compras dentro do seu estado. Para ver o efeito do ICMS interestadual e dos incentivos, inclua a coluna "UF do fornecedor" na planilha.','info warn'));
 
-  var ctr=el('div',null,'row');
+  var wn=el('div'), ln=el('label','Nome do projeto (opcional)'); ln.htmlFor='pjNome'; var inome=document.createElement('input'); inome.id='pjNome'; inome.maxLength=80; inome.placeholder='Ex.: Embalagens 2027, planta de Campinas'; wn.appendChild(ln); wn.appendChild(inome); box.appendChild(wn);
+
+  var ctr=el('div',null,'row'); ctr.style.marginTop='13px';
   var wc=el('div'), lc=el('label','Cenário de alíquotas'); lc.htmlFor='pjCen'; var sc=document.createElement('select'); sc.id='pjCen';
   Object.keys(P.CENARIOS).forEach(function(k){ sc.appendChild(new Option(P.CENARIOS[k].nome, k)); });
   wc.appendChild(lc); wc.appendChild(sc); ctr.appendChild(wc);
@@ -283,10 +292,19 @@ function renderProjecao(res, a){
   box.appendChild(dp);
 
   var out=el('div'); out.id='pjOut'; box.appendChild(out);
+
+  // Ações: relatório, salvar, projetos salvos
+  var acoes=el('div',null,'noprint'); acoes.style.cssText='display:flex;gap:13px;flex-wrap:wrap;margin-top:21px';
+  var bRel=el('button','Relatório para a área tributária (PDF)','btn'); bRel.type='button'; bRel.style.maxWidth='340px';
+  var bSal=el('button','Salvar este projeto','btn sec'); bSal.type='button'; bSal.style.maxWidth='240px';
+  acoes.appendChild(bRel); acoes.appendChild(bSal); box.appendChild(acoes);
+  var aviso=el('div'); aviso.setAttribute('role','status'); aviso.className='noprint'; box.appendChild(aviso);
+  var salvos=el('div',null,'noprint'); salvos.id='pjSalvos'; box.appendChild(salvos);
   res.appendChild(box);
 
   var entrada={}; estado.itens.forEach(function(i){ entrada[i.linha]=i; });
   var nominal = (a.premissas.cbs||0)+(a.premissas.ibsUF||0)+(a.premissas.ibsMun||0);
+  var CAMPOS=['pjIcms','pjIss','pjPis','pjBen','pjSicms','pjSibs'];
   function preencher(){ P.anosDoCenario(sc.value, a.premissas).forEach(function(y){ ['fracao','cbs','ibs'].forEach(function(k){ $('pj_'+k+'_'+y.ano).value=String(y[k]).replace('.',','); }); }); }
   var tm=null, eventoEnviado=false;
   function calcular(){
@@ -297,19 +315,102 @@ function renderProjecao(res, a){
       icmsInterno:n('pjIcms'), iss:n('pjIss'), pisCofins:n('pjPis'), beneficioIcms:n('pjBen'), simplesIcms:n('pjSicms'), simplesIbs:n('pjSibs'),
       simplesBens:a.premissas.simplesBens, simplesServicos:a.premissas.simplesServicos, mei:a.premissas.mei, nominal2027:nominal, anos:anos };
     out.textContent='';
-    if(erro){ out.appendChild(el('div',erro,'info err')); return; }
+    if(erro){ out.appendChild(el('div',erro,'info err')); estado.projecao=null; return; }
     var itens=a.itens.map(function(i){ var e=entrada[i.linha]||{}; return { linha:i.linha, fornecedor:i.fornecedor, regime:i.regime, regimeTexto:e.regime||'', tipo:i.tipo, valor:i.valor, ufFornecedor:/^[A-Z]{2}$/.test(e.uf||'')?e.uf:'', aliquotaEfetiva:i.aliquotaEfetiva, estado:i.estado }; });
     var r=P.projetar(itens, cfg);
-    estado.projecao={ r:r, cfg:cfg, nomeCenario:P.CENARIOS[sc.value].nome };
-    desenhar(out, r, cfg, P.CENARIOS[sc.value]);
+    var base=P.anosDoCenario(sc.value, a.premissas);
+    var editado=anos.some(function(y,i){ return Math.abs(y.fracao-base[i].fracao)>1e-6 || Math.abs(y.cbs-base[i].cbs)>1e-6 || Math.abs(y.ibs-base[i].ibs)>1e-6; });
+    var cen=P.CENARIOS[sc.value];
+    var nomeCen=cen.nome+(editado?' (alíquotas editadas)':'');
+    estado.projecao={ r:r, cfg:cfg, itens:itens, cenario:sc.value, editado:editado, nomeCenario:nomeCen, analise:a };
+    desenhar(out, r, cfg, cen, nomeCen);
     if(!eventoEnviado){ eventoEnviado=true; F.evento('ferramenta_projecao',{ferramenta:FERRAMENTA}); }
   }
   function agendar(){ clearTimeout(tm); tm=setTimeout(calcular, 250); }
+  function valores(){
+    var c={}; CAMPOS.forEach(function(id){ c[id]=$(id).value; });
+    return { nome:inome.value.trim(), cenario:sc.value, anos:P.ANOS.map(function(ano){ return { ano:ano, fracao:$('pj_fracao_'+ano).value, cbs:$('pj_cbs_'+ano).value, ibs:$('pj_ibs_'+ano).value }; }), campos:c, radios:{ pjCi: radio('pjCi'), pjCp: radio('pjCp') } };
+  }
+  function aplicar(v){
+    if(!v) return;
+    inome.value=v.nome||''; if(P.CENARIOS[v.cenario]) sc.value=v.cenario; preencher();
+    (v.anos||[]).forEach(function(y){ ['fracao','cbs','ibs'].forEach(function(k){ var i=$('pj_'+k+'_'+y.ano); if(i && y[k]!=null && !i.disabled) i.value=y[k]; }); });
+    Object.keys(v.campos||{}).forEach(function(id){ if($(id)) $(id).value=v.campos[id]; });
+    Object.keys(v.radios||{}).forEach(function(nm){ var r=document.querySelector('input[name='+nm+'][value="'+(v.radios[nm]?'1':'0')+'"]'); if(r) r.checked=true; });
+    calcular();
+  }
+  estado.pjApi={ aplicar:aplicar, calcular:calcular, valores:valores };
+  function avisar(txt, cls){ aviso.textContent=''; if(txt) aviso.appendChild(el('div',txt,'info '+(cls||''))); }
+
+  bRel.addEventListener('click', function(){
+    if(!estado.projecao) return avisar('Revise as premissas da projeção antes de gerar o relatório.','err');
+    if(!estado.liberado){
+      avisar('Para liberar o relatório, informe o e-mail corporativo no quadro "Baixe o relatório completo", logo abaixo. Depois é só clicar aqui de novo.','warn');
+      var cap=document.querySelector('#res .cap'); if(cap) cap.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    avisar(''); imprimirRelatorio(valores().nome); F.evento('ferramenta_relatorio_projecao',{ferramenta:FERRAMENTA});
+  });
+  bSal.addEventListener('click', function(){
+    if(!estado.projecao) return avisar('Revise as premissas da projeção antes de salvar.','err');
+    var l=lerProjetos();
+    if(l.length>=MAX_PROJ) return avisar('Este navegador já guarda '+MAX_PROJ+' projetos. Exclua um projeto antigo na lista abaixo para salvar este.','warn');
+    var v=valores(), pj=estado.projecao;
+    var nome=v.nome || ('Projeto de '+new Date().toLocaleDateString('pt-BR')+' · '+a.uf);
+    var reg={ id:String(Date.now()), nome:nome, salvoEm:new Date().toISOString(), cenarioNome:pj.nomeCenario,
+      entrada: estado.itens.slice(0,LIMITE).map(function(i){ return { linha:i.linha, fornecedor:i.fornecedor, cnpj:i.cnpj, regime:i.regime, codigo:i.codigo, descricao:i.descricao, valor:i.valor, cClassTrib:i.cClassTrib, uf:i.uf }; }),
+      analise:a, projecao:v, resumo:{ liquido: pj.r.anos.map(function(x){ return x.liquido; }), pago: pj.r.anos.map(function(x){ return x.pago; }) } };
+    l.unshift(reg);
+    if(!gravarProjetos(l)) return avisar('Não foi possível salvar neste navegador (espaço cheio ou navegação anônima). Exclua um projeto antigo e tente de novo.','err');
+    avisar('Projeto "'+nome+'" salvo neste navegador. Para guardar o histórico da empresa, com vários usuários e aprovação, use o Vendor.','ok');
+    listarSalvos(); F.evento('ferramenta_projeto_salvo',{ferramenta:FERRAMENTA});
+  });
+
   sc.addEventListener('change', function(){ preencher(); calcular(); F.evento('ferramenta_projecao_cenario',{ferramenta:FERRAMENTA,cenario:sc.value}); });
   rest.addEventListener('click', function(){ preencher(); calcular(); });
-  box.addEventListener('input', function(e){ if(e.target.tagName==='INPUT') agendar(); });
-  box.addEventListener('change', function(e){ if(e.target.type==='radio') calcular(); });
-  preencher(); calcular();
+  box.addEventListener('input', function(e){ if(e.target.tagName==='INPUT' && e.target.id!=='pjNome') agendar(); });
+  box.addEventListener('change', function(e){ if(e.target.type==='radio' && /^pjC/.test(e.target.name)) calcular(); });
+  preencher(); calcular(); listarSalvos();
+}
+
+function listarSalvos(){
+  var c=$('pjSalvos'); if(!c) return; c.textContent='';
+  var l=lerProjetos(); if(!l.length) return;
+  var h=el('h3','Projetos salvos neste navegador'); h.style.marginTop='34px'; c.appendChild(h);
+  c.appendChild(el('p','Abra um projeto para revisá-lo ou compare-o com a projeção atual. Eles ficam só neste navegador; limpar os dados do navegador apaga a lista.','muted'));
+  var w=el('div',null,'tbl'), t=el('table'), hr=el('tr');
+  ['Projeto','Salvo em','Custo líquido 2026','2033','',''].forEach(function(x,i){ var th=el('th',x); if(i===2||i===3) th.className='n'; hr.appendChild(th); }); t.appendChild(hr);
+  l.forEach(function(p){
+    var tr=el('tr'), liq=(p.resumo&&p.resumo.liquido)||[];
+    tr.appendChild(el('td',p.nome)); tr.appendChild(el('td',dataHora(p.salvoEm)));
+    var a1=el('td',liq.length?F.brl0(liq[0]):'—'); a1.className='n'; tr.appendChild(a1);
+    var a2=el('td',liq.length?F.brl0(liq[liq.length-1]):'—'); a2.className='n'; tr.appendChild(a2);
+    var td=el('td'); td.style.whiteSpace='nowrap';
+    var bA=el('button','Abrir','link'); bA.type='button'; bA.addEventListener('click',function(){ abrirProjeto(p); });
+    var bC=el('button','Comparar','link'); bC.type='button'; bC.style.marginLeft='13px'; bC.addEventListener('click',function(){ estado.comparar=p; if(estado.pjApi) estado.pjApi.calcular(); var o=$('pjComp'); if(o) o.scrollIntoView({behavior:'smooth',block:'center'}); F.evento('ferramenta_projeto_comparado',{ferramenta:FERRAMENTA}); });
+    td.appendChild(bA); td.appendChild(bC); tr.appendChild(td);
+    var tdx=el('td'), bX=el('button','Excluir','link'); bX.type='button';
+    bX.addEventListener('click',function(){
+      if(bX.getAttribute('data-ok')!=='1'){ bX.setAttribute('data-ok','1'); bX.textContent='Confirmar exclusão'; return; }
+      gravarProjetos(lerProjetos().filter(function(x){ return x.id!==p.id; }));
+      if(estado.comparar && estado.comparar.id===p.id){ estado.comparar=null; if(estado.pjApi) estado.pjApi.calcular(); }
+      listarSalvos();
+    });
+    tdx.appendChild(bX); tr.appendChild(tdx); t.appendChild(tr);
+  });
+  w.appendChild(t); c.appendChild(w);
+}
+
+function abrirProjeto(p){
+  if(!p || !p.analise || !p.entrada) return;
+  estado.itens=p.entrada; estado.total=p.entrada.length; estado.origem='do projeto salvo'; estado.analise=p.analise; estado.comparar=null;
+  var pm=p.analise.premissas||{}; [['pcbs','cbs'],['pibs','ibsUF'],['pmun','ibsMun'],['psb','simplesBens'],['pss','simplesServicos'],['pmei','mei']].forEach(function(x){ if(pm[x[1]]!=null && $(x[0])) $(x[0]).value=String(pm[x[1]]).replace('.',','); });
+  var cr=document.querySelector('input[name=cred][value="'+(p.analise.compradorTomaCredito===false?'0':'1')+'"]'); if(cr) cr.checked=true;
+  var lt=$('leitura'); lt.textContent=''; lt.appendChild(el('div','Projeto "'+p.nome+'" aberto (salvo em '+dataHora(p.salvoEm)+'): '+p.entrada.length+' linhas, destino '+p.analise.uf+'. Para recalcular com a sua planilha atual, carregue-a de novo.','info ok'));
+  $('go').disabled=false;
+  render(p.analise);
+  if(estado.pjApi) estado.pjApi.aplicar(p.projecao);
+  F.evento('ferramenta_projeto_aberto',{ferramenta:FERRAMENTA});
 }
 
 function grafico(r){
@@ -336,39 +437,62 @@ function grafico(r){
 }
 
 function a_presumido(){ return estado.itens.slice(0,LIMITE).filter(function(i){ return /presumido/i.test(i.regime||''); }).length; }
-function desenhar(out, r, cfg, cen){
-  var A=r.anos, L0=A[0].liquido, L1=A[1].liquido, L7=A[A.length-1].liquido;
-  if(!r.usados){ out.appendChild(el('div','Nenhuma linha calculada para projetar.','info err')); return; }
-  var lead=el('p',null,'lead');
-  lead.appendChild(document.createTextNode('No cenário "'+cen.nome+'", o custo líquido destas compras sai de '+F.brl0(L0)+' em 2026 para '+F.brl0(L1)+' em 2027 ('+sinal(A[1].variacao,function(v){ return F.pct(v,1); })+') e '));
-  lead.appendChild(el('b',F.brl0(L7)+' em 2033 ('+sinal(A[A.length-1].variacao,function(v){ return F.pct(v,1); })+')'));
-  lead.appendChild(document.createTextNode(', com os mesmos volumes e a receita dos fornecedores preservada.'));
-  out.appendChild(lead);
-  // Para quem toma crédito integral, a alíquota muda o desembolso (o crédito volta depois), não o custo líquido.
-  if(cfg.tomaCredito){
-    out.appendChild(el('p','O preço pago, antes dos créditos, vai de '+F.brl0(A[0].pago)+' em 2026 para '+F.brl0(A[A.length-1].pago)+' em 2033: é o desembolso, que pesa no caixa até o crédito ser usado. Nas compras do regime regular com crédito integral, o cenário de alíquota muda esse desembolso, não o custo líquido; o custo muda onde o crédito é parcial ou não existe (Simples, ICMS e ISS sem crédito, incentivos).','muted'));
-  }
-  // O que mais pesa: grupos com mudança relevante
-  var motivos=r.grupos.filter(function(g){ return Math.abs(g.delta)>=Math.max(1, L0*0.002) || Math.abs(g.liquido[1]-g.liquido[0])>=Math.max(1,L0*0.002); })
-    .sort(function(x,y){ return Math.abs(y.delta)-Math.abs(x.delta); });
-  if(motivos.length){
-    var ul=el('ul'); ul.style.margin='8px 0 13px';
-    motivos.forEach(function(g){
+function pctS(v){ return sinal(v,function(x){ return F.pct(x,1); }); }
+function textoLead(r, nomeCen){
+  var A=r.anos;
+  return 'No cenário "'+nomeCen+'", o custo líquido destas compras sai de '+F.brl0(A[0].liquido)+' em 2026 para '+F.brl0(A[1].liquido)+' em 2027 ('+pctS(A[1].variacao)+') e '+F.brl0(A[A.length-1].liquido)+' em 2033 ('+pctS(A[A.length-1].variacao)+'), com os mesmos volumes e a receita dos fornecedores preservada.';
+}
+function textoDesembolso(r){
+  var A=r.anos;
+  return 'O preço pago, antes dos créditos, vai de '+F.brl0(A[0].pago)+' em 2026 para '+F.brl0(A[A.length-1].pago)+' em 2033: é o desembolso, que pesa no caixa até o crédito ser usado. Nas compras do regime regular com crédito integral, o cenário de alíquota muda esse desembolso, não o custo líquido; o custo muda onde o crédito é parcial ou não existe (Simples, ICMS e ISS sem crédito, incentivos).';
+}
+function textosMotivos(r, cfg){
+  var L0=r.anos[0].liquido, lim=Math.max(1, L0*0.002), out=[];
+  r.grupos.filter(function(g){ return Math.abs(g.delta)>=lim || Math.abs(g.liquido[1]-g.liquido[0])>=lim; })
+    .sort(function(x,y){ return Math.abs(y.delta)-Math.abs(x.delta); })
+    .forEach(function(g){
       var d27=g.liquido[1]-g.liquido[0], txt;
       if(g.grupo==='simples') txt='Simples e MEI: '+sinal(d27,F.brl0)+' já em 2027, porque o crédito de PIS/Cofins de hoje (9,25%) dá lugar ao crédito pequeno do Simples. Em 2033: '+sinal(g.delta,F.brl0)+'.';
       else if(g.grupo==='servicos') txt='Serviços: '+sinal(g.delta,F.brl0)+' até 2033, com o fim do ISS, que hoje não gera crédito, e a CBS e o IBS creditáveis.';
       else if(g.grupo==='bensOutroEstado') txt='Produtos de outros estados: '+sinal(g.delta,F.brl0)+' até 2033'+(cfg.beneficioIcms>0?', incluindo a perda do incentivo de ICMS em 2033':'')+(cfg.creditoIcms?'':', com o DIFAL deixando de existir junto com o ICMS')+'.';
       else txt='Produtos do seu estado: '+sinal(g.delta,F.brl0)+' até 2033.';
-      if(g.grupo!=='simples' && Math.abs(d27)>=Math.max(1,L0*0.002)) txt+=' Em 2027: '+sinal(d27,F.brl0)+', com a troca do PIS/Cofins pela CBS.';
-      ul.appendChild(el('li',txt));
+      if(g.grupo!=='simples' && Math.abs(d27)>=lim) txt+=' Em 2027: '+sinal(d27,F.brl0)+', com a troca do PIS/Cofins pela CBS.';
+      out.push(txt);
     });
-    out.appendChild(ul);
-  }
-  var presumido=a_presumido();
-  if(presumido && cfg.creditoPisCofins) out.appendChild(el('div',presumido+' linha(s) de fornecedores do Lucro Presumido: hoje eles embutem 3,65% de PIS/Cofins no preço, mas sua empresa toma 9,25% de crédito. Com a CBS, o crédito passa a ser só o tributo cobrado, e o custo líquido dessas compras sobe a partir de 2027. Vale incluir isso na negociação.','info warn'));
+  var pres=a_presumido();
+  if(pres && cfg.creditoPisCofins) out.push(pres+' linha(s) de fornecedores do Lucro Presumido: hoje eles embutem 3,65% de PIS/Cofins no preço, mas sua empresa toma 9,25% de crédito. Com a CBS, o crédito passa a ser só o tributo cobrado, e o custo líquido dessas compras sobe a partir de 2027. Vale incluir isso na negociação.');
+  return out;
+}
+function premissasProjecao(r, cfg, cen, nomeCen){
+  var lp=[['Cenário', nomeCen], ['Alíquotas ano a ano (ICMS/ISS % do atual · CBS · IBS)', cfg.anos.map(function(y){ return y.ano+': '+y.fracao+'% · '+(y.ano===2026?'—':String(y.cbs).replace('.',',')+'% · '+String(y.ibs).replace('.',',')+'%'); }).join('; ')],
+    ['ICMS interno do destino', F.pct(cfg.icmsInterno,1)+' (interestadual 7% ou 12% pela origem)'], ['ISS dos serviços', F.pct(cfg.iss,1)], ['PIS/Cofins nos preços do regime regular', F.pct(cfg.pisCofins,2)+' (3,65% nas linhas do Lucro Presumido)'],
+    ['Crédito de ICMS', cfg.creditoIcms?'Sim':'Não (com DIFAL nas compras de outro estado)'], ['Crédito de PIS/Cofins em 2026', cfg.creditoPisCofins?'Sim, 9,25%':'Não'], ['Incentivo de ICMS de fornecedores de outro estado', cfg.beneficioIcms>0? F.pct(cfg.beneficioIcms,0)+' do ICMS, perdido em 2033':'não considerado'],
+    ['Simples Nacional', 'preço mantido; crédito de ICMS '+F.pct(cfg.simplesIcms,1)+'; parcela de IBS em 2033 '+F.pct(cfg.simplesIbs,1)],
+    ['Linhas na projeção', r.usados+(r.ignorados?' ('+r.ignorados+' sem cálculo, fora da projeção)':'')]];
+  var fonte=cen.fonte+' Fornecedores do regime regular mantêm a receita líquida e repassam ao preço só a troca de tributos; fornecedores do Simples mantêm o preço. Reduções de alíquota de cada item vêm do motor da Receita. Não inclui IPI, Imposto Seletivo, importação, substituição tributária nem regimes específicos.';
+  return { lp:lp, fonte:fonte };
+}
+
+function desenhar(out, r, cfg, cen, nomeCen){
+  var A=r.anos;
+  if(!r.usados){ out.appendChild(el('div','Nenhuma linha calculada para projetar.','info err')); return; }
+  var lead=el('p',null,'lead'); lead.textContent=textoLead(r, nomeCen); out.appendChild(lead);
+  if(cfg.tomaCredito) out.appendChild(el('p',textoDesembolso(r),'muted'));
+  var mot=textosMotivos(r, cfg);
+  if(mot.length){ var ul=el('ul'); ul.style.margin='8px 0 13px'; mot.forEach(function(t){ ul.appendChild(el('li',t)); }); out.appendChild(ul); }
   out.appendChild(grafico(r));
-  var tbl=tabela(['Ano','Preço pago','Créditos','Custo líquido','Sobre 2026'], A.map(function(x){ return {cel:[String(x.ano), F.brl0(x.pago), F.brl0(x.credito), F.brl0(x.liquido), x.ano===2026?'—':(x.variacao>0?'+':'')+F.pct(x.variacao,1)]}; }), [1,2,3,4]);
-  out.appendChild(tbl);
+  out.appendChild(tabela(['Ano','Preço pago','Créditos','Custo líquido','Sobre 2026'], A.map(function(x){ return {cel:[String(x.ano), F.brl0(x.pago), F.brl0(x.credito), F.brl0(x.liquido), x.ano===2026?'—':(x.variacao>0?'+':'')+F.pct(x.variacao,1)]}; }), [1,2,3,4]));
+
+  // Comparação com um projeto salvo
+  var cp=estado.comparar;
+  if(cp && cp.resumo && cp.resumo.liquido){
+    var wc=el('div'); wc.id='pjComp';
+    var hc=el('h3','Comparação com "'+cp.nome+'"'); hc.style.marginTop='21px'; wc.appendChild(hc);
+    wc.appendChild(el('p','Salvo em '+dataHora(cp.salvoEm)+(cp.cenarioNome?', no cenário "'+cp.cenarioNome+'"':'')+'. Custo líquido por ano.','muted'));
+    wc.appendChild(tabela(['Ano','Projeção atual','Projeto salvo','Diferença'], A.map(function(x,i){ var s=cp.resumo.liquido[i]; return {cel:[String(x.ano), F.brl0(x.liquido), s!=null?F.brl0(s):'—', s!=null? sinal(x.liquido-s,F.brl0):'—']}; }), [1,2,3]));
+    var bf=el('button','Fechar a comparação','link noprint'); bf.type='button'; bf.addEventListener('click',function(){ estado.comparar=null; if(estado.pjApi) estado.pjApi.calcular(); }); wc.appendChild(bf);
+    out.appendChild(wc);
+  }
 
   var fs=r.fornecedores.filter(function(f){ return Math.abs(f.delta)>=1; }).slice(0,12);
   if(fs.length){
@@ -383,13 +507,87 @@ function desenhar(out, r, cfg, cen){
       r.ufs.map(function(u){ return {cel:[u.uf+(u.uf===cfg.ufDestino?' (seu estado)':''), F.brl0(u.liquido[0]), F.brl0(u.liquido[3]), F.brl0(u.liquido[6]), F.brl0(u.liquido[7]), (u.variacao>0?'+':'')+F.pct(u.variacao,1)]}; }), [1,2,3,4,5]));
   }
   // Premissas e aviso: as da análise e as da projeção vão juntas para os arquivos exportados
-  var lp=[['Cenário', cen.nome], ['Alíquotas ano a ano (ICMS/ISS % do atual · CBS · IBS)', cfg.anos.map(function(y){ return y.ano+': '+y.fracao+'% · '+(y.ano===2026?'—':String(y.cbs).replace('.',',')+'% · '+String(y.ibs).replace('.',',')+'%'); }).join('; ')],
-    ['ICMS interno do destino', F.pct(cfg.icmsInterno,1)+' (interestadual 7% ou 12% pela origem)'], ['ISS dos serviços', F.pct(cfg.iss,1)], ['PIS/Cofins nos preços do regime regular', F.pct(cfg.pisCofins,2)+' (3,65% nas linhas do Lucro Presumido)'],
-    ['Crédito de ICMS', cfg.creditoIcms?'Sim':'Não (com DIFAL nas compras de outro estado)'], ['Crédito de PIS/Cofins em 2026', cfg.creditoPisCofins?'Sim, 9,25%':'Não'], ['Incentivo de ICMS de fornecedores de outro estado', cfg.beneficioIcms>0? F.pct(cfg.beneficioIcms,0)+' do ICMS, perdido em 2033':'não considerado'],
-    ['Simples Nacional', 'preço mantido; crédito de ICMS '+F.pct(cfg.simplesIcms,1)+'; parcela de IBS em 2033 '+F.pct(cfg.simplesIbs,1)],
-    ['Linhas na projeção', r.usados+(r.ignorados?' ('+r.ignorados+' sem cálculo, fora da projeção)':'')]];
-  var fonte=cen.fonte+' Fornecedores do regime regular mantêm a receita líquida e repassam ao preço só a troca de tributos; fornecedores do Simples mantêm o preço. Reduções de alíquota de cada item vêm do motor da Receita. Não inclui IPI, Imposto Seletivo, importação, substituição tributária nem regimes específicos.';
-  F.blocoPremissas(out, lp, fonte);
-  F.metaCSV=(estado.premissasAnalise||[]).concat(lp);
+  var pp=premissasProjecao(r, cfg, cen, nomeCen);
+  F.blocoPremissas(out, pp.lp, pp.fonte);
+  F.metaCSV=(estado.premissasAnalise||[]).concat(pp.lp);
 }
+
+// ---- Relatório para a área tributária (06/12/2026): uma página de impressão própria, salva em PDF pelo navegador.
+// Cenários lado a lado, o detalhe do cenário escolhido, premissas, versão do motor e o aviso de mera simulação.
+function estiloRelatorio(){
+  if($('relatorioCss')) return;
+  var s=document.createElement('style'); s.id='relatorioCss';
+  s.textContent='#relatorio{display:none}'+
+    '@media print{body.imprimir-relatorio>*{display:none!important}body.imprimir-relatorio>#relatorio{display:block!important}@page{margin:16mm 13mm}}'+
+    '#relatorio{font-family:Roboto,Arial,sans-serif;color:#02132d;font-size:12px;line-height:1.5}'+
+    '#relatorio h1{font-family:Lato,Arial,sans-serif;font-size:26px;margin:0 0 8px}#relatorio h2{font-family:Lato,Arial,sans-serif;font-size:16px;margin:21px 0 8px;border-bottom:2px solid #02132d;padding-bottom:3px}'+
+    '#relatorio .meta{color:#5b6675;margin:0 0 13px}#relatorio p{margin:0 0 8px}#relatorio ul{margin:0 0 8px;padding-left:18px}'+
+    '#relatorio table{width:100%;border-collapse:collapse;margin:0 0 8px;page-break-inside:avoid}#relatorio th,#relatorio td{border-bottom:1px solid #d9e0ea;padding:4px 8px;text-align:left;vertical-align:top}'+
+    '#relatorio th{background:#f4f7fb;font-size:11px;text-transform:uppercase;letter-spacing:.03em}#relatorio .n{text-align:right;white-space:nowrap}'+
+    '#relatorio .aviso{border:1px solid #e8c48a;background:#fff8ec;padding:8px 13px;margin-top:13px}#relatorio .rod{margin-top:21px;color:#5b6675;font-size:11px;border-top:1px solid #d9e0ea;padding-top:8px}';
+  document.head.appendChild(s);
+}
+function tabelaSimples(cab, linhas, nums){
+  var t=el('table'), h=el('tr'); cab.forEach(function(x,i){ var th=el('th',x); if(nums.indexOf(i)>-1) th.className='n'; h.appendChild(th); }); t.appendChild(h);
+  linhas.forEach(function(l){ var tr=el('tr'); l.forEach(function(x,i){ var td=el('td',x); if(nums.indexOf(i)>-1) td.className='n'; tr.appendChild(td); }); t.appendChild(tr); });
+  return t;
+}
+function imprimirRelatorio(nomeProjeto){
+  var pj=estado.projecao; if(!pj) return;
+  estiloRelatorio();
+  var r=pj.r, cfg=pj.cfg, a=pj.analise, cen=P.CENARIOS[pj.cenario];
+  var div=$('relatorio'); if(!div){ div=el('div'); div.id='relatorio'; document.body.appendChild(div); }
+  div.textContent='';
+  div.appendChild(el('h1','Projeção do custo das compras na Reforma Tributária, 2026 a 2033'));
+  var mun=$('mun') && $('mun').selectedIndex>=0 && $('mun').value ? $('mun').options[$('mun').selectedIndex].text : '';
+  div.appendChild(el('p',(nomeProjeto? 'Projeto: '+nomeProjeto+' · ' : '')+'Emitido em '+new Date().toLocaleDateString('pt-BR')+' · Destino: '+a.uf+(mun?' ('+mun+')':'')+' · '+r.usados+' linhas, '+F.brl0(r.valorUsado)+' em compras por ano','meta'));
+
+  div.appendChild(el('h2','Resumo'));
+  div.appendChild(el('p',textoLead(r, pj.nomeCenario)));
+  if(cfg.tomaCredito) div.appendChild(el('p',textoDesembolso(r)));
+  var mot=textosMotivos(r, cfg); if(mot.length){ var ul=el('ul'); mot.forEach(function(t){ ul.appendChild(el('li',t)); }); div.appendChild(ul); }
+
+  // Cenários lado a lado: o mesmo cálculo com a tabela de cada cenário (e a editada, se houver)
+  div.appendChild(el('h2','Custo líquido por cenário'));
+  var cols=[], series=[];
+  Object.keys(P.CENARIOS).forEach(function(k){
+    var c2={}; Object.keys(cfg).forEach(function(x){ c2[x]=cfg[x]; }); c2.anos=P.anosDoCenario(k, a.premissas);
+    cols.push(P.CENARIOS[k].nome); series.push(P.projetar(pj.itens, c2).anos);
+  });
+  if(pj.editado){ cols.push(pj.nomeCenario); series.push(r.anos); }
+  var linhas=P.ANOS.map(function(ano,i){ return [String(ano)].concat(series.map(function(s){ return F.brl0(s[i].liquido)+(i? ' ('+pctS(s[i].variacao)+')':''); })); });
+  div.appendChild(tabelaSimples(['Ano'].concat(cols), linhas, cols.map(function(_,i){ return i+1; })));
+  div.appendChild(el('p','Entre parênteses, a variação sobre 2026. Para compras do regime regular com crédito integral, o cenário muda o preço pago, não o custo líquido.','meta'));
+
+  div.appendChild(el('h2','Detalhe do cenário: '+pj.nomeCenario));
+  div.appendChild(tabelaSimples(['Ano','ICMS/ISS (% do atual)','CBS','IBS','Preço pago','Créditos','Custo líquido','Sobre 2026'],
+    r.anos.map(function(x,i){ var y=cfg.anos[i]; return [String(x.ano), y.fracao+'%', x.ano===2026?'—':F.pct(y.cbs,2), x.ano===2026?'—':F.pct(y.ibs,2), F.brl0(x.pago), F.brl0(x.credito), F.brl0(x.liquido), x.ano===2026?'—':pctS(x.variacao)]; }), [1,2,3,4,5,6,7]));
+
+  var fs=r.fornecedores.slice(0,25);
+  if(fs.length){
+    div.appendChild(el('h2','Fornecedores (maiores mudanças até 2033)'));
+    div.appendChild(tabelaSimples(['Fornecedor','Regime','UF','2026','2027','2029','2033','Variação'],
+      fs.map(function(f){ return [f.nome, F.REGIMES[f.regime]||f.regime, f.uf, F.brl0(f.liquido[0]), F.brl0(f.liquido[1]), F.brl0(f.liquido[3]), F.brl0(f.liquido[7]), pctS(f.variacao)]; }), [3,4,5,6,7]));
+    if(r.fornecedores.length>fs.length) div.appendChild(el('p','Mais '+(r.fornecedores.length-fs.length)+' fornecedores no arquivo CSV da projeção.','meta'));
+  }
+  if(r.ufs.length>1){
+    div.appendChild(el('h2','Por estado do fornecedor'));
+    div.appendChild(tabelaSimples(['UF','2026','2027','2029','2032','2033','Variação'],
+      r.ufs.map(function(u){ return [u.uf+(u.uf===cfg.ufDestino?' (destino)':''), F.brl0(u.liquido[0]), F.brl0(u.liquido[1]), F.brl0(u.liquido[3]), F.brl0(u.liquido[6]), F.brl0(u.liquido[7]), pctS(u.variacao)]; }), [1,2,3,4,5,6]));
+  }
+
+  div.appendChild(el('h2','Premissas e índices'));
+  var pp=premissasProjecao(r, cfg, cen, pj.nomeCenario);
+  var lista=(estado.premissasAnalise||[]).concat(pp.lp);
+  div.appendChild(tabelaSimples(['Premissa','Valor'], lista.map(function(x){ return [x[0], x[1]]; }), []));
+  div.appendChild(el('p',pp.fonte));
+  var av=el('div',null,'aviso'); av.appendChild(el('b','Mera simulação. ')); av.appendChild(document.createTextNode(F.AVISO)); div.appendChild(av);
+  div.appendChild(el('div','Gerado na ferramenta gratuita "Seus fornecedores na Reforma" (optarisbrasil.com/ferramentas-de-compras). '+F.ROTULO_MOTOR+': '+F.textoMotor(a.motor)+'. Optaris do Brasil S.A. · 56 anos · 3 continentes · 10 países.','rod'));
+
+  document.body.classList.add('imprimir-relatorio');
+  var limpar=function(){ document.body.classList.remove('imprimir-relatorio'); window.removeEventListener('afterprint', limpar); };
+  window.addEventListener('afterprint', limpar);
+  setTimeout(function(){ window.print(); }, 50);
+}
+
 })();
