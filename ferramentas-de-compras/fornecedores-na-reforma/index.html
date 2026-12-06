@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seus fornecedores na Reforma Tributária: quanto crédito você perde | Optaris do Brasil</title>
-<meta name="description" content="Suba a lista do que você compra e veja, fornecedor por fornecedor, quanto crédito de CBS e IBS sua empresa recupera em 2027 e quanto perde comprando do Simples Nacional. Cálculo com o motor da Receita Federal.">
+<meta name="description" content="Suba a lista do que você compra e veja, fornecedor por fornecedor, quanto crédito de CBS e IBS sua empresa recupera em 2027, quanto perde comprando do Simples Nacional e como o custo líquido muda de 2026 a 2033, em cenários e por estado. Cálculo com o motor da Receita Federal.">
 <link rel="canonical" href="https://www.optarisbrasil.com/ferramentas-de-compras/fornecedores-na-reforma/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Seus fornecedores na Reforma Tributária">
@@ -52,14 +52,14 @@
 <section class="hero"><div class="in">
   <span class="kicker">Teste o Vendor com os seus dados</span>
   <h1>Seus fornecedores na Reforma Tributária</h1>
-  <p>Suba a lista do que você compra e veja, fornecedor por fornecedor, quanto crédito de CBS e IBS sua empresa recupera a partir de 2027 e quanto deixa na mesa ao comprar de fornecedores do Simples Nacional. O cálculo usa o motor de código aberto da Receita Federal.</p>
+  <p>Suba a lista do que você compra e veja, fornecedor por fornecedor, quanto crédito de CBS e IBS sua empresa recupera a partir de 2027 e quanto deixa na mesa ao comprar de fornecedores do Simples Nacional. Depois, projete o custo líquido de 2026 a 2033 em cenários de alíquota, por estado do fornecedor, para planejar as compras com a área tributária. O cálculo usa o motor de código aberto da Receita Federal.</p>
 </div></section>
 
 <main class="page">
   <div class="steps" id="entrada">
     <section class="card">
       <h2>1. Sua lista de compras</h2>
-      <p class="sub">Uma linha por item ou por fornecedor: nome do fornecedor, regime tributário dele, NCM (produto) ou NBS (serviço) e o valor pago no período, por exemplo nos últimos 12 meses.</p>
+      <p class="sub">Uma linha por item ou por fornecedor: nome do fornecedor, regime tributário dele, NCM (produto) ou NBS (serviço) e o valor pago no período, por exemplo nos últimos 12 meses. Opcional: a UF do fornecedor, para projetar o efeito do ICMS interestadual até 2033.</p>
       <label class="drop" id="drop" for="arq">
         <input type="file" id="arq" accept=".xlsx,.csv,.txt">
         <strong>Escolha ou arraste a planilha</strong>
@@ -114,7 +114,8 @@
 <script src="../assets/read-excel-file.min.js" defer></script>
 <script src="../assets/config.js"></script>
 <script src="../assets/comum.js?v=20261206"></script>
-<script src="fornecedores.js?v=20261206" defer></script>
+<script src="projecao.js?v=20261206b" defer></script>
+<script src="fornecedores.js?v=20261206b" defer></script>
 <script src="/linkedin-insight.js"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://px.ads.linkedin.com/collect/?pid=11434825&fmt=gif"></noscript>
 </body>
