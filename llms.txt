@@ -117,6 +117,10 @@ Página: https://www.optarisbrasil.com/parceiros/
 Página: https://www.optarisbrasil.com/midia/
 Reúne 71 publicações em 52 veículos desde outubro de 2025, com link para a fonte original. Destaques: entrevista do CEO da Optaris à Exame (27/07/2026, "Gerar código com IA não basta"), entrevista ao vivo na Times Brasil | CNBC (programa Real Time, 11/11/2025; cinco trechos em vídeo na página), artigos do CEO da Optaris no IT Forum ("O paradoxo de Frankenstein", "Por que a inovação fracassa mesmo quando faz sentido") e seis trechos da entrevista ao Vozes Vistage (episódio completo: https://www.youtube.com/watch?v=p6Dzfvz-nu0).
 
+## Vídeos da Deyel Brasil
+Página: https://www.optarisbrasil.com/videos/
+Todos os vídeos do canal Deyel Brasil numa página: compras do pedido ao pagamento (inclui a demo completa do Deyel Vendor Management, 17 min), ferramentas de compras grátis (CBS/IBS, Simples, curva ABC, RFQ, buscador de fornecedores), a Plataforma de Automação Deyel em 9 minutos e o institucional da Optaris.
+
 ## Publicações (newsletters da Deyel Brasil)
 Página: https://www.optarisbrasil.com/publicacoes/
 - Deploy: newsletter quinzenal (quintas-feiras) sobre aplicativos, automação e IA em produção, para TI e arquitetura. Cada edição traz um caso real, um dado do Brasil com fonte e duas perguntas para o comitê. Nº 1 (08/10/2026): "O código estava congelado. Só no chat." Assinatura grátis: https://45901870.hs-sites.com/deploy
