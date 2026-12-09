@@ -106,6 +106,7 @@ function conferir(js){
   }).catch(function(){}).then(function(){
     Object.keys(pend).forEach(function(x){ pend[x].forEach(function(j){ if(g.props[j]&&g.props[j].info&&g.props[j].info.estado==='consultando'){ g.props[j].info={estado:'nao_consultado'}; statusCnpj(j); } }); });
     guardar();
+    var nota=document.querySelector('#leitura .info.ok'); if(nota&&/Conferindo os CNPJs/.test(nota.textContent)) nota.lastChild.textContent=nota.lastChild.textContent.replace(' Conferindo os CNPJs…',' CNPJs conferidos.');
   });
 }
 

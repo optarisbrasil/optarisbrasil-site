@@ -28,6 +28,15 @@
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=915285856819493&ev=PageView&noscript=1"></noscript>
 <link rel="stylesheet" href="/ferramentas-de-compras/assets/barra.css?v=7">
 <script src="/whatsapp-ref.js" defer></script>
+<style>
+.grid-in th.prop input.cnpj{margin-top:6px;font-size:13px}
+.cnpjst{margin-top:6px;font-size:12px;line-height:1.35;font-weight:400;text-align:left;white-space:normal;text-transform:none;letter-spacing:normal}
+.cnpjst .ok{color:#137a3a}.cnpjst .al{color:#b42318;font-weight:700}.cnpjst .av{color:#9a6700}.cnpjst .mu{color:#5b6675}
+.cnpjst b{font-weight:700}
+details.cola{margin:10px 0 4px}details.cola summary{cursor:pointer;color:#0b5cad;font-size:14px}
+.cnpjinfo{margin-top:12px;font-size:13px}
+.homol td{vertical-align:top}
+</style>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -58,7 +67,19 @@
 <main class="page">
   <section class="card" id="entrada">
     <h2>1. Propostas</h2>
-    <p class="sub">Uma linha por item (com o NCM ou o NBS e a quantidade) e uma coluna por proposta, com o preço unitário. Deixe em branco o item que o fornecedor não cotou. Até 30 itens e 5 propostas.</p>
+    <p class="sub">Suba as cotações que você recebeu ou digite na grade: uma linha por item (com o NCM ou o NBS e a quantidade) e uma coluna por proposta, com o preço unitário. Informe o CNPJ de cada fornecedor e nós conferimos na hora, de graça, nas bases públicas. Até 30 itens e 5 propostas.</p>
+    <label class="drop" id="drop" for="arq">
+      <input type="file" id="arq" accept=".xlsx,.csv,.txt">
+      <strong>Suba as cotações dos seus fornecedores</strong>
+      <span>Excel (.xlsx) ou CSV: fornecedor, CNPJ, item, NCM ou NBS, quantidade e preço unitário. <a href="/ferramentas-de-compras/modelos/modelo-comparador-de-cotacoes.xlsx" id="modelo">Baixar o modelo</a></span>
+    </label>
+    <details class="cola"><summary>Ou cole as linhas do Excel</summary>
+      <label for="cola" class="sr">Linhas copiadas do Excel</label>
+      <textarea id="cola" placeholder="Selecione as células no Excel, com a linha de títulos (Fornecedor, CNPJ, Item, NCM ou NBS, Quantidade, Preço unitário), copie e cole aqui."></textarea>
+      <div class="acts"><button class="btn sec inline" type="button" id="usarCola">Usar as linhas coladas</button></div>
+    </details>
+    <div id="leitura" aria-live="polite"></div>
+    <div class="info cnpjinfo">Com o CNPJ, conferimos a validade do número, o cadastro ativo na base aberta da Receita, a opção pelo Simples Nacional (que preenche o regime e muda o crédito) e as bases federais de sanções (CEIS, CNEP, CEPIM e leniência) e a lista suja do trabalho escravo. CND, protestos e birôs de crédito ficam no Vendor Management.</div>
     <div class="tbl"><table class="grid-in" id="grade"></table></div>
     <div class="acts">
       <button class="btn sec inline" type="button" id="maisItem">+ Item</button>
@@ -100,7 +121,7 @@
       <h2>3. Compare</h2>
       <p class="sub">Para cada proposta, diga o regime do fornecedor e se o preço já inclui CBS e IBS. Fornecedor do Simples cobra o valor total, e o crédito é só a parcela paga no DAS.</p>
       <button class="btn" id="go" type="button">Comparar pelo custo real</button>
-      <p class="hint">Enviamos para o cálculo só os códigos, quantidades, preços e regimes. Nada fica guardado.</p>
+      <p class="hint">Enviamos para o cálculo só os CNPJs, códigos, quantidades, preços e regimes. A planilha é lida no seu navegador e nada fica guardado.</p>
     </section>
   </div>
 
@@ -112,9 +133,10 @@
 </div>
 <footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="/gestao-de-compras-e-fornecedores/#ferramentas">Ferramentas gratuitas</a> · <a href="https://github.com/ReceitaFederal" rel="noopener">Código da Receita Federal</a></footer>
 
+<script src="../assets/read-excel-file.min.js" defer></script>
 <script src="../assets/config.js"></script>
 <script src="../assets/comum.js?v=20261206"></script>
-<script src="cotacoes.js?v=20261206" defer></script>
+<script src="cotacoes.js?v=20261208" defer></script>
 <script src="/linkedin-insight.js"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://px.ads.linkedin.com/collect/?pid=11434825&fmt=gif"></noscript>
 </body>
