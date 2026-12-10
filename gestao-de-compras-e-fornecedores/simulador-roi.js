@@ -70,7 +70,9 @@
     '.roi-ch button{all:unset;cursor:pointer;font-size:13px;padding:8px 10px;border-radius:999px;border:1px solid #c9d3df;color:#2d3b4f;min-height:28px}' +
     '.roi-ch button[aria-pressed=true]{background:var(--n);border-color:var(--n);color:#fff}' +
     '.roi-ch button:focus-visible,.roi-bt:focus-visible{outline:2px solid var(--a);outline-offset:2px}' +
-    '.roi-out{position:sticky;top:132px;display:flex;flex-direction:column;gap:21px;background:#fff;color:var(--n);border:1px solid #d6e6f7;border-radius:13px;padding:34px;box-shadow:0 13px 34px rgba(2,19,45,.07)}' +
+    '.roi-out{position:sticky;top:132px;display:flex;flex-direction:column;gap:21px;background:#fff;color:var(--n);border:1px solid #cfe3f8;border-radius:13px;padding:34px;overflow:hidden;box-shadow:0 21px 55px rgba(4,104,180,.16)}' +
+    '.roi-hd{margin:-34px -34px 0;padding:34px;display:flex;flex-direction:column;gap:21px;color:#fff;background:linear-gradient(135deg,#0496ff 0%,#0068b4 100%)}' +
+    '.roi-hd .roi-k{color:#dcefff}.roi-hd .roi-big{color:#fff}.roi-hd .roi-m div{border-top-color:rgba(255,255,255,.35)}.roi-hd .roi-m span{color:#dcefff}' +
     '.roi-k{font-size:16px;color:var(--g);margin:0}' +
     '.roi-big{font:900 clamp(42px,5.4vw,68px)/1 Lato,Helvetica,Arial,sans-serif;margin:0;white-space:nowrap;letter-spacing:-.01em;color:var(--a2)}' +
     '.roi-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}' +
@@ -94,7 +96,7 @@
     '.roi-ok{font-size:13px;color:#1a7f4b;min-height:1em}' +
     '.roi-fx{margin-top:34px;padding:21px;border-radius:8px;background:var(--s);font-size:13px;line-height:1.6;color:#3d4a5c}' +
     '.roi-fx b{color:var(--n)}' +
-    '@media(max-width:900px){.roi-g{grid-template-columns:minmax(0,1fr)}.roi-out{position:static;order:-1;padding:21px}.roi-m b{font-size:21px}}' +
+    '@media(max-width:900px){.roi-g{grid-template-columns:minmax(0,1fr)}.roi-out{position:static;order:-1;padding:21px}.roi-hd{margin:-21px -21px 0;padding:21px}.roi-m b{font-size:21px}}' +
     '@media(max-width:420px){.roi-f{grid-template-columns:minmax(0,1fr)}.roi-m{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}' +
     '@media(prefers-reduced-motion:reduce){.roi-t i{transition:none}}' +
     '@media print{.roi-a,.roi-ch{display:none}.roi-out{position:static}}';
@@ -119,8 +121,8 @@
         return '<fieldset class="roi-gr" style="margin:0"><h3>' + g[0] + '</h3>' + g[1].map(function (f) { return campo(f, salvo); }).join('') + '</fieldset>';
       }).join('') + '<button type="button" class="roi-bt" data-reset style="color:#0068b4;padding:0;text-transform:none;letter-spacing:0">Voltar às premissas iniciais</button></form>' +
       '<div class="roi-out" aria-live="polite">' +
-        '<div><p class="roi-k">Retorno estimado por ano</p><p class="roi-big" data-o="total">—</p></div>' +
-        '<div class="roi-m"><div><b data-o="m1">—</b><span>o investimento do 1º ano</span></div><div><b data-o="pay">—</b><span>para pagar o investimento</span></div><div><b data-o="m2">—</b><span>a partir do 2º ano</span></div></div>' +
+        '<div class="roi-hd"><div><p class="roi-k">Retorno estimado por ano</p><p class="roi-big" data-o="total">—</p></div>' +
+        '<div class="roi-m"><div><b data-o="m1">—</b><span>o investimento do 1º ano</span></div><div><b data-o="pay">—</b><span>para pagar o investimento</span></div><div><b data-o="m2">—</b><span>a partir do 2º ano</span></div></div></div>' +
         '<div class="roi-b">' +
           '<div class="roi-r"><span>Tempo devolvido ao time de compras</span><b data-o="cap">—</b><div class="roi-t"><i data-w="cap"></i></div><small>Capacidade para negociar e decidir, não redução de folha.</small></div>' +
           '<div class="roi-r"><span>Custo de processar notas fiscais</span><b data-o="fat">—</b><div class="roi-t"><i data-w="fat"></i></div><small data-o="dias">—</small></div>' +
