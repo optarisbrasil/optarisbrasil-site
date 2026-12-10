@@ -464,7 +464,7 @@ function render(j,valor,data){
   if(!state.reopened) capture(out, state.sim);
   var cta=el('div',null,'cta'); cta.appendChild(el('h3','Compras com controle do pedido ao pagamento'));
   cta.appendChild(el('p','O Vendor Management da Deyel organiza cotação, pedido, nota fiscal, pagamento e homologação de fornecedores em um só fluxo.'));
-  [['Conhecer a solução','/gestao-de-compras-e-fornecedores/','p',false],['Agendar uma demonstração','https://calendly.com/paulocacciari/demo-plataforma-gestao-de-compras','s',true],['Falar pelo WhatsApp','https://wa.me/5511955700002?text='+encodeURIComponent('Olá! Usei a calculadora de CBS e IBS e quero conhecer o Vendor Management.'),'s',true]].forEach(function(l){ var a=el('a',l[0],l[2]); a.href=l[1]; if(l[3]){ a.target='_blank'; a.rel='noopener'; } a.addEventListener('click',function(){ if(window.gtag) gtag('event','calculadora_cta',{destino:l[0]}); }); cta.appendChild(a); });
+  [['Conhecer a solução','/gestao-de-compras-e-fornecedores/','p',false],['Falar pelo WhatsApp','https://wa.me/5511955700002?text='+encodeURIComponent('Olá! Usei a calculadora de CBS e IBS e quero conhecer o Vendor Management.'),'s',true]].forEach(function(l){ var a=el('a',l[0],l[2]); a.href=l[1]; if(l[3]){ a.target='_blank'; a.rel='noopener'; } a.addEventListener('click',function(){ if(window.gtag) gtag('event','calculadora_cta',{destino:l[0]}); }); cta.appendChild(a); });
   out.appendChild(cta);
   out.scrollIntoView({behavior:'smooth',block:'nearest'});
 }

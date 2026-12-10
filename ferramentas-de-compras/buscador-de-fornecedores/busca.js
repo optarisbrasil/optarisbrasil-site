@@ -274,7 +274,7 @@ function montarConvite(){
   ['Cada fornecedor escolhido recebe o convite e entra pelo portal.', 'Envia os documentos de homologação, que ficam no cadastro com validade controlada.', 'Responde à cotação no próprio portal.', 'Você recebe as propostas ranqueadas no mapa de propostas, com critérios e pesos.'].forEach(function(t){ ol.appendChild(el('li', t)); });
   b.appendChild(ol);
   var acts = el('div', null, 'acts');
-  var dm = el('a', 'Agendar uma demonstração', 'btn inline'); dm.href = 'https://calendly.com/paulocacciari/demo-plataforma-gestao-de-compras'; dm.target = '_blank'; dm.rel = 'noopener'; dm.style.minHeight = '46px'; acts.appendChild(dm);
+  var dm = el('a', 'Agendar demo pelo WhatsApp', 'btn inline'); dm.href = 'https://wa.me/5511955700002?text=Ol%C3%A1%21%20Usei%20o%20buscador%20de%20fornecedores%20e%20quero%20agendar%20uma%20demonstra%C3%A7%C3%A3o%20do%20Vendor%20Management.'; dm.target = '_blank'; dm.rel = 'noopener'; dm.style.minHeight = '46px'; acts.appendChild(dm);
   var r = el('a', 'Montar o pedido de cotação (RFQ)', 'btn sec inline'); r.href = '/ferramentas-de-compras/gerador-de-rfq/'; r.style.minHeight = '46px'; acts.appendChild(r);
   b.appendChild(acts); cv.appendChild(b);
 }

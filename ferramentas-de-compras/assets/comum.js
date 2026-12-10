@@ -223,7 +223,7 @@ F.captura = function(cont, o){
 // ---- Chamada para o Vendor
 F.cta = function(cont, titulo, texto, origem){
   var c=F.el('div',null,'cta noprint'); c.appendChild(F.el('h3',titulo)); c.appendChild(F.el('p',texto));
-  [['Conhecer o Vendor','/gestao-de-compras-e-fornecedores/','p',false],['Agendar uma demonstração','https://calendly.com/paulocacciari/demo-plataforma-gestao-de-compras','s',true],['Falar pelo WhatsApp','https://wa.me/5511955700002?text='+encodeURIComponent('Olá! Usei a ferramenta "'+origem+'" e quero conhecer o Vendor Management.'),'s',true]].forEach(function(l){ var a=F.el('a',l[0],l[2]); a.href=l[1]; if(l[3]){ a.target='_blank'; a.rel='noopener'; } a.addEventListener('click',function(){ F.evento('ferramenta_cta',{ferramenta:origem,destino:l[0]}); }); c.appendChild(a); });
+  [['Conhecer o Vendor','/gestao-de-compras-e-fornecedores/','p',false],['Falar pelo WhatsApp','https://wa.me/5511955700002?text='+encodeURIComponent('Olá! Usei a ferramenta "'+origem+'" e quero conhecer o Vendor Management.'),'s',true]].forEach(function(l){ var a=F.el('a',l[0],l[2]); a.href=l[1]; if(l[3]){ a.target='_blank'; a.rel='noopener'; } a.addEventListener('click',function(){ F.evento('ferramenta_cta',{ferramenta:origem,destino:l[0]}); }); c.appendChild(a); });
   cont.appendChild(c);
 };
 })();
