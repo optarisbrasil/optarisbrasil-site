@@ -70,28 +70,28 @@
     '.roi-ch button{all:unset;cursor:pointer;font-size:13px;padding:8px 10px;border-radius:999px;border:1px solid #c9d3df;color:#2d3b4f;min-height:28px}' +
     '.roi-ch button[aria-pressed=true]{background:var(--n);border-color:var(--n);color:#fff}' +
     '.roi-ch button:focus-visible,.roi-bt:focus-visible{outline:2px solid var(--a);outline-offset:2px}' +
-    '.roi-out{position:sticky;top:132px;display:flex;flex-direction:column;gap:21px;background:var(--n);color:#fff;border-radius:13px;padding:34px}' +
-    '.roi-k{font-size:16px;color:#b9c8dc;margin:0}' +
-    '.roi-big{font:900 clamp(42px,5.4vw,68px)/1 Lato,Helvetica,Arial,sans-serif;margin:0;white-space:nowrap;letter-spacing:-.01em}' +
+    '.roi-out{position:sticky;top:132px;display:flex;flex-direction:column;gap:21px;background:#fff;color:var(--n);border:1px solid #d6e6f7;border-radius:13px;padding:34px;box-shadow:0 13px 34px rgba(2,19,45,.07)}' +
+    '.roi-k{font-size:16px;color:var(--g);margin:0}' +
+    '.roi-big{font:900 clamp(42px,5.4vw,68px)/1 Lato,Helvetica,Arial,sans-serif;margin:0;white-space:nowrap;letter-spacing:-.01em;color:var(--a2)}' +
     '.roi-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}' +
-    '.roi-m div{border-top:2px solid rgba(255,255,255,.18);padding-top:13px}' +
+    '.roi-m div{border-top:2px solid var(--l);padding-top:13px}' +
     '.roi-m b{display:block;font:900 26px/1.1 Lato,Helvetica,Arial,sans-serif;white-space:nowrap}' +
-    '.roi-m span{font-size:13px;color:#b9c8dc}' +
+    '.roi-m span{font-size:13px;color:var(--g)}' +
     '.roi-b{display:flex;flex-direction:column;gap:13px}' +
     '.roi-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 13px;font-size:14px}' +
     '.roi-r b{font-variant-numeric:tabular-nums;white-space:nowrap}' +
-    '.roi-r small{grid-column:1/-1;color:#b9c8dc;font-size:12.5px;line-height:1.4}' +
-    '.roi-t{grid-column:1/-1;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}' +
+    '.roi-r small{grid-column:1/-1;color:var(--g);font-size:12.5px;line-height:1.4}' +
+    '.roi-t{grid-column:1/-1;height:8px;border-radius:4px;background:#edf2f8;overflow:hidden}' +
     '.roi-t i{display:block;height:100%;border-radius:4px;background:var(--a);transition:width .3s ease}' +
-    '.roi-r:nth-child(2) .roi-t i{background:#7cc4ff}.roi-r:nth-child(3) .roi-t i{background:#b9a6ff}' +
-    '.roi-inv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;background:rgba(255,255,255,.06);border-radius:8px;padding:13px}' +
-    '.roi-inv span{display:block;font-size:12.5px;color:#b9c8dc}.roi-inv b{font-size:16px;white-space:nowrap}' +
+    '.roi-r:nth-child(2) .roi-t i{background:#5fb4f5}.roi-r:nth-child(3) .roi-t i{background:#9c8cf0}' +
+    '.roi-inv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;background:var(--s);border-radius:8px;padding:13px}' +
+    '.roi-inv span{display:block;font-size:12.5px;color:var(--g)}.roi-inv b{font-size:16px;white-space:nowrap}' +
     '.roi-n{font-size:13px;line-height:1.5;color:#c8d5e6;margin:0}' +
     '.roi-a{display:flex;gap:13px;flex-wrap:wrap}' +
     '.roi-bt{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 21px;border-radius:4px;font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}' +
     '.roi-bt.p{background:var(--a);color:#fff}.roi-bt.p:hover{background:#007bff}' +
-    '.roi-bt.s{border:2px solid rgba(255,255,255,.7);color:#fff;padding:0 19px}.roi-bt.s:hover{background:#fff;color:var(--n)}' +
-    '.roi-ok{font-size:13px;color:#8fe3b0;min-height:1em}' +
+    '.roi-bt.s{border:2px solid var(--n);color:var(--n);padding:0 19px}.roi-bt.s:hover{background:var(--n);color:#fff}' +
+    '.roi-ok{font-size:13px;color:#1a7f4b;min-height:1em}' +
     '.roi-fx{margin-top:34px;padding:21px;border-radius:8px;background:var(--s);font-size:13px;line-height:1.6;color:#3d4a5c}' +
     '.roi-fx b{color:var(--n)}' +
     '@media(max-width:900px){.roi-g{grid-template-columns:minmax(0,1fr)}.roi-out{position:static;order:-1;padding:21px}.roi-m b{font-size:21px}}' +
@@ -127,11 +127,11 @@
           '<div class="roi-r"><span>Compras feitas fora do processo</span><b data-o="mav">—</b><div class="roi-t"><i data-w="mav"></i></div><small data-o="gasto">—</small></div>' +
         '</div>' +
         '<div class="roi-inv"><div><span>Investimento no 1º ano</span><b data-o="inv1">—</b></div><div><span>A partir do 2º ano</span><b data-o="inv2">—</b></div></div>' +
-        '<p class="roi-n">O que o número não mede: 73% das empresas tiveram ao menos uma interrupção relevante causada por fornecedor em 3 anos (KPMG, 2022) e 76% sofreram tentativa ou fraude de pagamento no último ano (AFP, 2026). Pagamento bloqueado sem certidão válida e trilha de quem aprovou o quê reduzem esse risco.</p>' +
+        
         '<div class="roi-a"><a class="roi-bt p" data-wa target="_blank" rel="noopener" href="' + WA + '">Ver o meu caso</a><button type="button" class="roi-bt s" data-copy>Copiar a simulação</button></div>' +
         '<div class="roi-ok" data-ok></div>' +
       '</div></div>' +
-      '<div class="roi-fx"><b>Mera simulação, não é dado oficial nem promessa de resultado.</b> Os valores dependem das premissas ao lado, que você pode trocar. Fontes dos índices: Asana, Anatomy of Work Index (tempo em coordenação); Ardent Partners, 2025 (custo e prazo por nota: US$ 10,89 e 17,4 dias na média, US$ 2,94 e 3,1 dias nas melhores práticas); The Hackett Group, 2025 (−69% de compras fora do processo); KPMG, 2022; AFP, Payments Fraud Survey 2026. Investimento com valores de referência para contrato de 24 meses, sem impostos, sujeitos a confirmação comercial; customizações e integrações além do incluído são orçadas à parte.</div></div>';
+      '<div class="roi-fx"><p style="margin:0 0 8px">O que o número não mede: 73% das empresas tiveram ao menos uma interrupção relevante causada por fornecedor em 3 anos (KPMG, 2022) e 76% sofreram tentativa ou fraude de pagamento no último ano (AFP, 2026). Pagamento bloqueado sem certidão válida e trilha de quem aprovou o quê reduzem esse risco.</p><b>Mera simulação, não é dado oficial nem promessa de resultado.</b> Os valores dependem das premissas ao lado, que você pode trocar. Fontes dos índices: Asana, Anatomy of Work Index (tempo em coordenação); Ardent Partners, 2025 (custo e prazo por nota: US$ 10,89 e 17,4 dias na média, US$ 2,94 e 3,1 dias nas melhores práticas); The Hackett Group, 2025 (−69% de compras fora do processo); KPMG, 2022; AFP, Payments Fraud Survey 2026. Investimento com valores de referência para contrato de 24 meses, sem impostos, sujeitos a confirmação comercial; customizações e integrações além do incluído são orçadas à parte.</div></div>';
 
     var form = raiz.querySelector('.roi-in');
     function q(sel) { return raiz.querySelector(sel); }
