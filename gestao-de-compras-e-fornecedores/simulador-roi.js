@@ -22,7 +22,7 @@
     ]],
     ['Premissas de mercado', [
       ['coord', 'Tempo do comprador em coordenação, não em decisão', 58, '%', 'Asana, Anatomy of Work Index', 1],
-      ['recup', 'Parte desse tempo devolvida pela plataforma', 20, '%', 'Cenário: 10% conservador, 33% um terço', 1],
+      ['recup', 'Parte desse tempo economizada com a plataforma', 20, '%', 'Cenário: 10% conservador, 33% um terço', 1],
       ['fatHoje', 'Custo para processar uma nota hoje', 10.89, 'US$', 'Ardent Partners, 2025 (média do mercado)', 0.01],
       ['fatAuto', 'Custo por nota com o processo automatizado', 2.94, 'US$', 'Ardent Partners, 2025 (melhores práticas)', 0.01],
       ['cambio', 'Câmbio', 5.30, 'R$ por US$', 'Referência de modelagem; troque pela cotação do dia', 0.01],
@@ -121,10 +121,10 @@
         return '<fieldset class="roi-gr" style="margin:0"><h3>' + g[0] + '</h3>' + g[1].map(function (f) { return campo(f, salvo); }).join('') + '</fieldset>';
       }).join('') + '<button type="button" class="roi-bt" data-reset style="color:#0068b4;padding:0;text-transform:none;letter-spacing:0">Voltar às premissas iniciais</button></form>' +
       '<div class="roi-out" aria-live="polite">' +
-        '<div class="roi-hd"><div><p class="roi-k">Retorno estimado por ano</p><p class="roi-big" data-o="total">—</p></div>' +
+        '<div class="roi-hd"><div><p class="roi-k">Economia estimada por ano</p><p class="roi-big" data-o="total">—</p></div>' +
         '<div class="roi-m"><div><b data-o="m1">—</b><span>o investimento do 1º ano</span></div><div><b data-o="pay">—</b><span>para pagar o investimento</span></div><div><b data-o="m2">—</b><span>a partir do 2º ano</span></div></div></div>' +
         '<div class="roi-b">' +
-          '<div class="roi-r"><span>Tempo devolvido ao time de compras</span><b data-o="cap">—</b><div class="roi-t"><i data-w="cap"></i></div><small>Capacidade para negociar e decidir, não redução de folha.</small></div>' +
+          '<div class="roi-r"><span>Tempo economizado pelo time de compras</span><b data-o="cap">—</b><div class="roi-t"><i data-w="cap"></i></div><small>Capacidade para negociar e decidir, não redução de folha.</small></div>' +
           '<div class="roi-r"><span>Custo de processar notas fiscais</span><b data-o="fat">—</b><div class="roi-t"><i data-w="fat"></i></div><small data-o="dias">—</small></div>' +
           '<div class="roi-r"><span>Compras feitas fora do processo</span><b data-o="mav">—</b><div class="roi-t"><i data-w="mav"></i></div><small data-o="gasto">—</small></div>' +
         '</div>' +
@@ -170,8 +170,8 @@
     function resumo() {
       var u = ultimo, d = u.d;
       var linhas = ['Simulação de retorno em compras (Deyel Vendor Management)', '',
-        'Retorno estimado por ano: ' + reais(u.total),
-        '- Tempo devolvido ao time de compras: ' + reais(u.cap),
+        'Economia estimada por ano: ' + reais(u.total),
+        '- Tempo economizado pelo time de compras: ' + reais(u.cap),
         '- Custo de processar notas fiscais: ' + reais(u.fat),
         '- Compras feitas fora do processo: ' + reais(u.mav),
         'Investimento no 1º ano: ' + reais(u.inv1) + ' (' + vezes(u.total / u.inv1) + ') · a partir do 2º ano: ' + reais(u.inv2) + ' (' + vezes(u.total / u.inv2) + ')', '',
