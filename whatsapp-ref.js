@@ -100,6 +100,13 @@
     gravarSessao(atual);
   }
   if (atual.pago) marcarPago();
+  // 10/12/2026: quem chega pelo link que a Diana manda no WhatsApp já está na conversa com ela (e-mail tratado lá):
+  // o botão de WhatsApp volta direto para a conversa, sem o "Falar com um especialista", mesmo se antes veio de anúncio.
+  var CHAVE_DIANA = 'deyel_diana_ate';
+  try {
+    if (new URLSearchParams(location.search).get('utm_source') === 'diana') localStorage.setItem(CHAVE_DIANA, String(Date.now() + 30 * DIAS));
+  } catch (e) {}
+  function daDiana() { try { return Number(localStorage.getItem(CHAVE_DIANA) || 0) > Date.now(); } catch (e) { return false; } }
 
   function slugPagina() {
     var p = location.pathname.replace(/\/+$/, '').split('/').pop();
@@ -132,7 +139,7 @@
     var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
     if (!a || !eWhatsApp(a.href)) return;
     var ok = emailOk();
-    if (ePago() && !ok) {
+    if (ePago() && !ok && !daDiana()) {
       ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
       abrirEspecialista(a.href);
       return;
