@@ -213,7 +213,7 @@ var HS_PORTAL='45901870', HS_FORM='ee02fd0f-ece2-49be-b8e2-79162f129060';
 var SUB_ONE=336630888, SUB_MKT=336630886; // tipos de comunicação: One to One e Marketing Information
 var PRIV='https://br.deyel.com/privacidade/';
 var BASE_URL='https://www.optarisbrasil.com/calculadora-reforma-tributaria/';
-var TXT_CONSENT='Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar a memória de cálculo e responder a este contato, conforme a LGPD e a Política de Privacidade.';
+var TXT_CONSENT='Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar a memória de cálculo e entrar em contato por WhatsApp e e-mail sobre este assunto (para parar, responda SAIR), conforme a LGPD e a Política de Privacidade.';
 var TXT_ONE='Quero receber, por e-mail, a memória de cálculo desta simulação.';
 var TXT_MKT='Quero receber conteúdo da Optaris e da Deyel sobre gestão de compras e a reforma tributária.';
 var MSG_CORP='Para receber por e-mail, use o e-mail da empresa. Você pode imprimir ou salvar esta página em PDF sem informar o e-mail.';
@@ -470,9 +470,15 @@ function render(j,valor,data){
 }
 
 // ---- captura: oferece a memória por e-mail. O resultado e a explicação já estão na tela, sem pedir nada.
+function avisarDiana(d){ // 12/12/2026: o celular vai para a Diana, que grava no contato e chama o lead no WhatsApp
+  try{ var u='https://diana-ocqi7adrrq-rj.a.run.app/site/lead', b=JSON.stringify(d);
+    if(window.FERRAMENTAS_DRY||window.CALC_DRY){ console.log('DIANA_DRY '+b); return; }
+    if(!(navigator.sendBeacon && navigator.sendBeacon(u,new Blob([b],{type:'text/plain'})))) fetch(u,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:b}); }catch(e){}
+}
 function hutk(){ var m=document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/); return m?m[1]:''; }
 function sendLead(d,sim){
-  var f=[{name:'email',value:d.email}];
+  // 12/12/2026: celular obrigatório; fonte "Site Vendor" faz a Diana chamar o lead no WhatsApp
+  var f=[{name:'email',value:d.email},{name:'phone',value:telBR(d.cel)},{name:'fonte_do_lead',value:'Site Vendor'},{name:'diana_consentimento_whatsapp',value:'true'}];
   if(d.cargo) f.push({name:'jobtitle',value:d.cargo});
   f.push({name:'origem',value:'Calculadora'});
   if(utm.utm_campaign) f.push({name:'campanha',value:utm.utm_campaign});
@@ -485,6 +491,9 @@ function sendLead(d,sim){
   return fetch('https://api.hsforms.com/submissions/v3/integration/submit/'+HS_PORTAL+'/'+HS_FORM,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
     .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {ok:r.ok,status:r.status,j:j}; }); });
 }
+function mascaraCel(v){ var d=String(v||'').replace(/\D/g,''); if(d.indexOf('55')===0&&d.length>11) d=d.slice(2); d=d.slice(0,11); if(!d) return ''; if(d.length<=2) return '('+d; if(d.length<=7) return '('+d.slice(0,2)+') '+d.slice(2); return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); }
+function celOk(v){ return /^[1-9][1-9]9\d{8}$/.test(String(v||'').replace(/\D/g,'')); }
+function telBR(v){ var d=String(v||'').replace(/\D/g,''); return d ? '+55 '+d.slice(0,2)+' '+d.slice(2) : ''; }
 function field(id,label,type,name,ac,ph,max){
   var w=el('div'), l=el('label',label); l.htmlFor=id;
   var i=document.createElement('input'); i.id=id; i.type=type; i.name=name; i.autocomplete=ac; i.placeholder=ph; i.maxLength=max;
@@ -503,8 +512,10 @@ function capture(out,sim){
   box.appendChild(el('p','Enviamos o link que reabre esta simulação com os mesmos dados, a memória de cálculo e a base legal, para você guardar ou encaminhar ao seu contador.'));
   var f=document.createElement('form'); f.noValidate=true; f.setAttribute('autocomplete','on'); f.setAttribute('data-hs-do-not-collect','true'); // o envio é feito por nós, pela API de formulários
   var fe=field('cap-email','E-mail corporativo','email','email','email','voce@suaempresa.com.br',120);
+  var ft=field('cap-cel','Celular / WhatsApp','tel','celular','tel','(00) 00000-0000',20);
+  ft.i.setAttribute('inputmode','numeric'); ft.i.addEventListener('input',function(){ ft.i.value=mascaraCel(ft.i.value); });
   var fc=field('cap-cargo','Cargo (opcional)','text','cargo','organization-title','Ex.: Gerente de Compras',80);
-  f.appendChild(fe.w); f.appendChild(fc.w);
+  f.appendChild(fe.w); f.appendChild(ft.w); f.appendChild(fc.w);
   var hp=el('div',null,'hp'); hp.setAttribute('aria-hidden','true');
   var hpi=document.createElement('input'); hpi.type='text'; hpi.name='ob_hp'; hpi.tabIndex=-1; hpi.autocomplete='off'; hp.appendChild(hpi); f.appendChild(hp);
   var o1=check('cap-o1',TXT_ONE), o2=check('cap-o2',TXT_MKT);
@@ -515,7 +526,7 @@ function capture(out,sim){
   fine.appendChild(document.createTextNode(cp[0])); var pa=el('a','Política de Privacidade'); pa.href=PRIV; pa.target='_blank'; pa.rel='noopener'; fine.appendChild(pa);
   fine.appendChild(document.createTextNode((cp[1]||'')+' Você também pode imprimir ou salvar esta página em PDF sem informar o e-mail.')); f.appendChild(fine);
   box.appendChild(f); out.appendChild(box);
-  try{ var sv=JSON.parse(sessionStorage.getItem('ob_cap')||'null'); if(sv){ fe.i.value=sv.e||''; fc.i.value=sv.c||''; } }catch(e){}
+  try{ var sv=JSON.parse(sessionStorage.getItem('ob_cap')||'null'); if(sv){ fe.i.value=sv.e||''; fc.i.value=sv.c||''; ft.i.value=sv.t||''; } }catch(e){}
   if(!state.capShown){ state.capShown=true; if(window.gtag) gtag('event','calculadora_captura_exibida'); }
 
   function fail(msg,focus){ err.textContent=msg; err.hidden=false; if(focus===fe.i) fe.i.setAttribute('aria-invalid','true'); if(focus) focus.focus(); }
@@ -530,15 +541,17 @@ function capture(out,sim){
     ev.preventDefault();
     if(btn.disabled) return;
     err.hidden=true; fe.i.removeAttribute('aria-invalid');
-    var email=fe.i.value.trim(), cargo=fc.i.value.trim();
+    var email=fe.i.value.trim(), cargo=fc.i.value.trim(), cel=ft.i.value.trim();
     if(hpi.value){ return done(email||'o seu e-mail'); } // preenchido por robô: não envia
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Informe um e-mail válido.',fe.i);
     if(personal(email)) return fail(MSG_CORP,fe.i);
+    if(!celOk(cel)) return fail('Informe o celular com DDD, no formato (00) 00000-0000.',ft.i);
     if(!o1.i.checked) return fail('Marque a caixa para receber a memória de cálculo por e-mail.',o1.i);
     btn.disabled=true; btn.textContent='Enviando…';
-    sendLead({email:email,cargo:cargo,mkt:o2.i.checked},sim).then(function(x){
+    sendLead({email:email,cargo:cargo,cel:cel,mkt:o2.i.checked},sim).then(function(x){
       if(x.ok){
-        try{ sessionStorage.setItem('ob_cap',JSON.stringify({e:email,c:cargo})); }catch(e){}
+        try{ sessionStorage.setItem('ob_cap',JSON.stringify({e:email,c:cargo,t:cel})); }catch(e){}
+        avisarDiana({email:email,telefone:cel,origem:'Calculadora'});
         if(window.gtag){ gtag('event','generate_lead',{method:'calculadora_memoria'}); gtag('event','calculadora_memoria_email',{tipo:sim.tipo}); }
         if(window.fbq){ fbq('track','Lead',{content_name:'calculadora_reforma_tributaria'}); }
         return done(email);

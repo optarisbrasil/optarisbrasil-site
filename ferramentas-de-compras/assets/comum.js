@@ -167,9 +167,17 @@ F.baixarCSV = function(nome, linhas){
 };
 
 // ---- Bloco de captura: e-mail corporativo para baixar o relatório completo
+F.mascaraCel = function(v){ var d=String(v||'').replace(/\D/g,''); if(d.indexOf('55')===0&&d.length>11) d=d.slice(2); d=d.slice(0,11); if(!d) return ''; if(d.length<=2) return '('+d; if(d.length<=7) return '('+d.slice(0,2)+') '+d.slice(2); return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); };
+F.celOk = function(v){ return /^[1-9][1-9]9\d{8}$/.test(String(v||'').replace(/\D/g,'')); };
+F.telBR = function(v){ var d=String(v||'').replace(/\D/g,''); return d ? '+55 '+d.slice(0,2)+' '+d.slice(2) : ''; };
+F.avisarDiana = function(d){ // 12/12/2026: o celular vai para a Diana, que grava no contato e chama o lead no WhatsApp
+  try{ var u='https://diana-ocqi7adrrq-rj.a.run.app/site/lead', b=JSON.stringify(d);
+    if(window.FERRAMENTAS_DRY||window.CALC_DRY){ console.log('DIANA_DRY '+b); return; }
+    if(!(navigator.sendBeacon && navigator.sendBeacon(u,new Blob([b],{type:'text/plain'})))) fetch(u,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:b}); }catch(e){}
+};
 function hutk(){ var m=document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/); return m?m[1]:''; }
 F.captura = function(cont, o){
-  var TXT_CONSENT='Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar o relatório e responder a este contato, conforme a LGPD e a Política de Privacidade.';
+  var TXT_CONSENT='Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar o relatório e entrar em contato por WhatsApp e e-mail sobre este assunto (para parar, responda SAIR), conforme a LGPD e a Política de Privacidade.';
   var TXT_ONE='Quero receber o relatório completo desta análise.';
   var TXT_IA_T='IA sob a governança da sua empresa';
   var TXT_IA='A Deyel funciona com a IA que já vem na plataforma ou com o fornecedor de IA que a sua empresa escolher. A camada de controle em tempo de execução da arquitetura Deyel dá governança corporativa a qualquer IA ou agente, e já foi homologada por empresas em vários países. Se o compliance não permitir IA, basta desligá-la: a plataforma segue 100% em automação de workflows e integrações.';
@@ -177,8 +185,10 @@ F.captura = function(cont, o){
   var box=F.el('div',null,'cap noprint'); box.appendChild(F.el('h3',o.titulo)); box.appendChild(F.el('p',o.texto)); var ia=F.el('div',null,'ia'); ia.appendChild(F.el('strong',TXT_IA_T)); ia.appendChild(F.el('span',TXT_IA)); box.appendChild(ia);
   var f=document.createElement('form'); f.noValidate=true; f.setAttribute('data-hs-do-not-collect','true');
   function campo(id,lbl,type,ac,ph,max){ var w=F.el('div'), l=F.el('label',lbl); l.htmlFor=id; var i=document.createElement('input'); i.id=id; i.type=type; i.autocomplete=ac; i.placeholder=ph; i.maxLength=max; if(type==='email'){ i.setAttribute('inputmode','email'); i.setAttribute('autocapitalize','off'); i.spellcheck=false; } w.appendChild(l); w.appendChild(i); return {w:w,i:i}; }
-  var fe=campo('cap-email','E-mail corporativo','email','email','voce@suaempresa.com.br',120), fc=campo('cap-cargo','Cargo (opcional)','text','organization-title','Ex.: Gerente de Compras',80);
-  var row=F.el('div',null,'row'); row.appendChild(fe.w); row.appendChild(fc.w); f.appendChild(row);
+  var fe=campo('cap-email','E-mail corporativo','email','email','voce@suaempresa.com.br',120), ft=campo('cap-cel','Celular / WhatsApp','tel','tel','(00) 00000-0000',20), fc=campo('cap-cargo','Cargo (opcional)','text','organization-title','Ex.: Gerente de Compras',80);
+  ft.i.setAttribute('inputmode','numeric'); ft.i.addEventListener('input',function(){ ft.i.value=F.mascaraCel(ft.i.value); });
+  var row=F.el('div',null,'row'); row.appendChild(fe.w); row.appendChild(ft.w); f.appendChild(row);
+  var row2=F.el('div',null,'row'); row2.style.marginTop='12px'; row2.appendChild(fc.w); f.appendChild(row2);
   var hp=F.el('div',null,'hp'); hp.setAttribute('aria-hidden','true'); var hpi=document.createElement('input'); hpi.type='text'; hpi.name='ob_hp'; hpi.tabIndex=-1; hpi.autocomplete='off'; hp.appendChild(hpi); f.appendChild(hp);
   function check(id,t){ var l=F.el('label',null,'opt'); l.htmlFor=id; var i=document.createElement('input'); i.type='checkbox'; i.id=id; l.appendChild(i); l.appendChild(F.el('span',t)); return {l:l,i:i}; }
   var o1=check('cap-o1',TXT_ONE), o2=check('cap-o2',TXT_MKT); f.appendChild(o1.l); f.appendChild(o2.l);
@@ -186,19 +196,21 @@ F.captura = function(cont, o){
   var btn=F.el('button',o.botao,'btn'); btn.type='submit'; f.appendChild(btn);
   var fine=F.el('p',null,'fine'), cp=TXT_CONSENT.split('Política de Privacidade'); fine.appendChild(document.createTextNode(cp[0])); var pa=F.el('a','Política de Privacidade'); pa.href=F.PRIV; pa.target='_blank'; pa.rel='noopener'; fine.appendChild(pa); fine.appendChild(document.createTextNode(cp[1]||'')); f.appendChild(fine);
   box.appendChild(f); cont.appendChild(box);
-  try{ var sv=JSON.parse(sessionStorage.getItem('ob_cap')||'null'); if(sv){ fe.i.value=sv.e||''; fc.i.value=sv.c||''; } }catch(e){}
+  try{ var sv=JSON.parse(sessionStorage.getItem('ob_cap')||'null'); if(sv){ fe.i.value=sv.e||''; fc.i.value=sv.c||''; ft.i.value=sv.t||''; } }catch(e){}
   F.evento('ferramenta_captura_exibida',{ferramenta:o.ferramenta});
   function fail(m,foco){ err.textContent=m; err.hidden=false; if(foco) foco.focus(); }
   f.addEventListener('submit',function(ev){
     ev.preventDefault(); if(btn.disabled) return; err.hidden=true;
-    var email=fe.i.value.trim(), cargo=fc.i.value.trim();
+    var email=fe.i.value.trim(), cargo=fc.i.value.trim(), cel=ft.i.value.trim();
     if(hpi.value){ return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Informe um e-mail válido.',fe.i);
     if(F.pessoal(email)) return fail('Use o e-mail da empresa.',fe.i);
+    if(!F.celOk(cel)) return fail('Informe o celular com DDD, no formato (00) 00000-0000.',ft.i);
     if(!o1.i.checked) return fail('Marque a caixa para receber o relatório.',o1.i);
-    try{ sessionStorage.setItem('ob_cap',JSON.stringify({e:email,c:cargo})); }catch(e){}
+    try{ sessionStorage.setItem('ob_cap',JSON.stringify({e:email,c:cargo,t:cel})); }catch(e){}
     btn.disabled=true; btn.textContent='Enviando…';
-    var campos=[{name:'email',value:email},{name:'origem',value:'Ferramentas de compras'},{name:'ferramenta_usada',value:o.ferramenta},{name:'ferramenta_resumo',value:String(o.resumo()).slice(0,1000)}];
+    // 12/12/2026: celular obrigatório; fonte "Site Vendor" faz a Diana chamar o lead no WhatsApp
+    var campos=[{name:'email',value:email},{name:'phone',value:F.telBR(cel)},{name:'fonte_do_lead',value:'Site Vendor'},{name:'diana_consentimento_whatsapp',value:'true'},{name:'origem',value:'Ferramentas de compras'},{name:'ferramenta_usada',value:o.ferramenta},{name:'ferramenta_resumo',value:String(o.resumo()).slice(0,1000)}];
     if(cargo) campos.push({name:'jobtitle',value:cargo});
     if(F.utm.utm_campaign) campos.push({name:'campanha',value:F.utm.utm_campaign});
     var ctx={pageUri:location.href,pageName:document.title}, k=hutk(); if(k) ctx.hutk=k;
@@ -208,6 +220,7 @@ F.captura = function(cont, o){
     if(window.FERRAMENTAS_DRY){ try{ console.log('FERRAMENTAS_DRY '+JSON.stringify(payload)); }catch(e){} }
     envio.then(function(r){
       if(!r.ok) throw new Error('hs');
+      F.avisarDiana({email:email,telefone:cel,origem:'Ferramentas de compras'});
       F.evento('ferramenta_lead',{ferramenta:o.ferramenta});
       (function(){var t=Date.now(); if(!(window.__gl && t-window.__gl<8000)){ window.__gl=t; F.evento('generate_lead',{ferramenta:o.ferramenta, lead_source:'ferramentas_de_compras'}); }})();
       try{ if(window.fbq) fbq('track','Lead',{content_name:o.ferramenta, content_category:'ferramentas_de_compras'}); }catch(e){}
