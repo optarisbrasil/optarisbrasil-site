@@ -133,7 +133,7 @@ F.linhaMotor = function(m){ return [F.ROTULO_MOTOR, F.textoMotor(m)]; };
 
 // ---- Premissas e aviso de simulação (05/12/2026): toda saída mostra as premissas usadas e deixa claro que é simulação
 F.AVISO = 'Simulação para estudo e planejamento. Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista. As alíquotas de 2027 em diante são premissas e podem ser alteradas na própria ferramenta.';
-F.FONTE_2027 = 'Referências: CBS de 2027 calculada pelo TCU em 11,3% (Acórdão 2933/2026), a ser fixada pelo Senado, menos 0,1 ponto em 2027 e 2028; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). Cálculo pelo motor de código aberto da Receita Federal.';
+F.FONTE_2027 = 'Referências: CBS de 10,4% em 2027: alíquota de referência de 10,5%, fixada pelo Senado (Resolução nº 61/2026), menos 0,1 ponto (LC 214/2025); a de 2028 ainda será fixada e aqui repete a de 2027; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). Cálculo pelo motor de código aberto da Receita Federal.';
 F.metaCSV = null; // [[rótulo, valor], ...] da última simulação, anexado aos arquivos exportados
 F.linhasPremissas = function(pm, extra){
   var l=[];

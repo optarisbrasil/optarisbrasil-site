@@ -45,7 +45,7 @@ function aliqIcms(ufOrigem, ufDestino, interna){
 // Tabela ano a ano de um cenário: fração do ICMS/ISS atual, CBS e IBS (%).
 function anosDoCenario(chave, premissas2027){
   var c = CENARIOS[chave] || CENARIOS.cgibs;
-  var cbs27 = premissas2027 && premissas2027.cbs != null ? premissas2027.cbs : 11.2;
+  var cbs27 = premissas2027 && premissas2027.cbs != null ? premissas2027.cbs : 10.4;
   var ibs27 = premissas2027 && premissas2027.ibsUF != null ? (premissas2027.ibsUF + premissas2027.ibsMun) : 0.1;
   var cbsCheia = cbs27 + (ibs27 > 0 ? ibs27 : 0); // em 2027 e 2028 a CBS cede ao IBS de teste a mesma fatia
   return ANOS.map(function(a){
@@ -70,7 +70,7 @@ function pisDoFornecedor(textoRegime, padrao){
 //        beneficioIcms, simplesIcms, simplesIbs, simplesBens, simplesServicos, mei, nominal2027, anos }
 function projetar(itens, cfg){
   var anos = cfg.anos;
-  var nominal = cfg.nominal2027 > 0 ? cfg.nominal2027 : 11.3;
+  var nominal = cfg.nominal2027 > 0 ? cfg.nominal2027 : 10.5;
   var tot = anos.map(function(y){ return { ano: y.ano, pago: 0, credito: 0, difal: 0, liquido: 0, icms: 0, iss: 0, pisCofins: 0, cbsIbs: 0, incentivo: 0 }; });
   var forn = {}, porUF = {}, porGrupo = {};
   var usados = 0, ignorados = 0, valorUsado = 0;

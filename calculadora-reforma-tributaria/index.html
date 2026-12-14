@@ -176,9 +176,9 @@ details p{font-size:13.5px;margin:8px 0}
     <div class="hint">Na dúvida, mantenha a regra geral. Para trocar, clique no campo e digite uma palavra (como saúde, educação ou isenção) ou o código: a lista está em ordem alfabética. Itens com redução ou isenção (como cesta básica) têm enquadramento próprio, e o motor valida se o código informado combina com ele.</div>
 
     <div id="prem" hidden>
-      <div class="info warn">A partir de 2027 as alíquotas precisam ser informadas. Os valores abaixo são <b>premissas de simulação</b> e não alíquotas definitivas: a CBS parte da referência de 11,3% calculada pelo TCU (Acórdão 2933/2026), menos 0,1 ponto, ainda a ser fixada pelo Senado. Mude os valores para simular outros cenários.</div>
+      <div class="info warn">A partir de 2027 as alíquotas precisam ser informadas. Os valores abaixo são <b>premissas de simulação</b> e não alíquotas definitivas: a alíquota de referência da CBS para 2027 é de 10,5%, fixada pelo Senado (Resolução nº 61/2026); menos 0,1 ponto, fica 10,4%. Mude os valores para simular outros cenários.</div>
       <div class="row3">
-        <div><label for="pcbs">CBS (%)</label><input id="pcbs" inputmode="decimal" value="11,2"></div>
+        <div><label for="pcbs">CBS (%)</label><input id="pcbs" inputmode="decimal" value="10,4"></div>
         <div><label for="pibs">IBS estadual (%)</label><input id="pibs" inputmode="decimal" value="0,05"></div>
         <div><label for="pmun">IBS municipal (%)</label><input id="pmun" inputmode="decimal" value="0,05"></div>
       </div>
@@ -457,7 +457,7 @@ function render(j,valor,data){
     .concat([['Motor de cálculo da Receita Federal', MOTOR? textoMotor(MOTOR) : (($('ver')&&$('ver').textContent)||'—')]])
     .forEach(function(x){ ul.appendChild(el('li', x[0]+': '+x[1])); });
   pq.appendChild(ul);
-  pq.appendChild(el('p','Referências: CBS de 2027 calculada pelo TCU em 11,3% (Acórdão 2933/2026), a ser fixada pelo Senado, menos 0,1 ponto em 2027 e 2028; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). As alíquotas de 2027 em diante podem ser alteradas em "Premissas".'));
+  pq.appendChild(el('p','Referências: CBS de 10,4% em 2027: alíquota de referência de 10,5%, fixada pelo Senado (Resolução nº 61/2026), menos 0,1 ponto (LC 214/2025); a de 2028 ainda será fixada e aqui repete a de 2027; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). As alíquotas de 2027 em diante podem ser alteradas em "Premissas".'));
   var av=el('p'); av.appendChild(el('b','Mera simulação. ')); av.appendChild(document.createTextNode('Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista.')); pq.appendChild(av);
   out.appendChild(pq);
   var pr=el('button','Imprimir ou salvar em PDF','noprint'); pr.type='button'; pr.style.cssText='margin-top:14px;background:none;border:1px solid #b6cfe8;border-radius:6px;padding:9px 14px;cursor:pointer;font-family:inherit;color:#02132d'; pr.addEventListener('click',function(){ window.print(); }); out.appendChild(pr);
