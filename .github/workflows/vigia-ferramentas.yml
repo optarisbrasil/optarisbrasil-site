@@ -1,20 +1,23 @@
 # Vigia das ferramentas de compras e da calculadora de CBS e IBS (pedido do Paulo: "toda a estrutura das
 # calculadoras precisa ser controlada").
 #
-# O que faz: de hora em hora, a partir dos servidores do GitHub, abre as 8 páginas do site, a lista de UF da
+# O que faz: 4 vezes por dia (5h37, 10h37, 15h37 e 20h37 de Brasília), a partir
+# dos servidores do GitHub, abre as 8 páginas do site, a lista de UF da
 # calculadora (pelo proxy do motor) e o teste de saúde do serviço das ferramentas. Só faz leituras (GET), as
 # mesmas que um visitante faz; não publica nada, não altera o site e não usa segredos.
 #
 # Para onde vai o resultado: uma anotação "vigia-ferramentas" nesta execução, com um JSON. A rotina do Claude
 # "Ferramentas de compras e calculadora — vigia" lê essa anotação pela API do GitHub e avisa o Paulo quando
 # algo falha. (O Claude na nuvem não consegue abrir esses endereços sozinho; por isso a leitura é feita aqui.)
+# O GitHub atrasa ou pula horários agendados: se não houver leitura recente, a rotina do Claude pede uma
+# (workflow_dispatch) antes de ler.
 #
 # Para desligar: apague este arquivo.
 name: Vigia das ferramentas de compras
 
 on:
   schedule:
-    - cron: '37 * * * *'
+    - cron: '37 8,13,18,23 * * *'   # UTC = 5h37, 10h37, 15h37 e 20h37 em Brasília
   workflow_dispatch:
   push:
     branches: [main]
@@ -253,6 +256,11 @@ jobs:
                                "limiteDias": b.get("limiteDias"), "referencia": b.get("referencia"), "linhas": b.get("linhas"),
                                "erro": (b.get("erro") or b.get("erroIdade") or None)},
                   }
+                  h = j.get("homologacao") or {}
+                  bases = {k: {c: (h.get(k) or {}).get(c) for c in ("linhas", "referencia", "idadeDias")}
+                           for k in ("sancoes", "listaSuja")}
+                  out["saude"]["homologacao"] = dict(bases, ok=h.get("ok"), limiteDias=h.get("limiteDias"),
+                                                     erro=(h.get("erro") or None))
                   if m.get("ok") is not True:
                       falhas.append("Motor de cálculo com falha (%s). Efeito: param Seus fornecedores na Reforma, o Comparador "
                                     "de cotações e o cálculo de custo do Buscador." % str(m.get("erro") or "sem resposta")[:120])
@@ -268,7 +276,13 @@ jobs:
                   elif b.get("desatualizada") is True:
                       falhas.append("Base de fornecedores desatualizada: %s dias (limite %s), referência %s. A carga mensal "
                                     "(carga-cnpj) não rodou." % (b.get("idadeDias"), b.get("limiteDias"), b.get("referencia")))
-                  out["saude"]["ok"] = not any(f.startswith(("Motor", "Agentes", "Base")) for f in falhas)
+                  limite = h.get("limiteDias")
+                  atrasada = any(limite is not None and (x.get("idadeDias") or 0) > limite for x in bases.values())
+                  if h.get("ok") is not True or atrasada:
+                      falhas.append("Homologação de fornecedores com falha (%s). Efeito: o Buscador deixa de checar sanções "
+                                    "federais e a lista suja do trabalho escravo dos fornecedores."
+                                    % str(h.get("erro") or ("carga atrasada" if atrasada else "bloco ausente"))[:120])
+                  out["saude"]["ok"] = not any(f.startswith(("Motor", "Agentes", "Base", "Homologa")) for f in falhas)
 
               # Versão instalada x versão publicada pela Receita (06/12/2026). Defasagem é ATENÇÃO, não falha: a rotina do
               # Claude abre um cartão e avisa o Paulo.
