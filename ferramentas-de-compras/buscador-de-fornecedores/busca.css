@@ -70,3 +70,15 @@
 .efeito .btn.ncm{min-height:46px;height:auto;padding:10px 14px;text-align:left;justify-content:flex-start;line-height:1.35;white-space:normal}
 
 .custo{margin:14px 0 4px;padding:10px 14px;border-left:3px solid #b6cfe8;background:#f6f9fc;color:#3d4a60;font-size:13px;line-height:1.5;border-radius:0 6px 6px 0}
+
+/* Etapa 1: nomes lado a lado */
+.nomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
+.nomes .nome{display:flex;gap:13px;align-items:center;margin:0;padding:13px;border:1px solid #e0e6ee;border-radius:8px;cursor:pointer;background:#fff}
+.nomes .nome input{width:21px;height:21px;min-height:0;flex:none;margin:0;padding:0}
+.nomes .nome b{display:block;font-size:14.5px;line-height:1.3;color:#02132d;overflow-wrap:anywhere}
+.nomes .nome small{display:block;font-size:12.5px;font-weight:400;color:#5b6675}
+.nomes .nome.sel{border-color:#0496ff;background:#f7fbff}
+.nomes .nome.off{opacity:.45;cursor:default}
+#analise:empty{display:none}
+.forn.so{grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){.nomes{grid-template-columns:minmax(0,1fr)}}

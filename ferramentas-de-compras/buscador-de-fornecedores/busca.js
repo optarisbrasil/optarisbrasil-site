@@ -5,7 +5,8 @@
 (function(){
 'use strict';
 var F = window.Ferramentas, $ = F.$, el = F.el;
-var FERRAMENTA = 'Buscador de fornecedores', dados = null, sel = {}, convite = false, ultima = null;
+var FERRAMENTA = 'Buscador de fornecedores', dados = null, sel = {}, convite = false, ultima = null, analisados = [];
+var MAX_ESCOLHA = 5;
 var PASSO = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 450;
 var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function tag(t, cls){ return el('span', t, 'tag' + (cls ? ' ' + cls : '')); }
@@ -53,8 +54,8 @@ var VENDOR = '/gestao-de-compras-e-fornecedores/?utm_source=ferramenta&utm_mediu
 var TRAVADOS = ['Emitir CND federal', 'Emitir CNDT trabalhista', 'Emitir CRF do FGTS', 'Protestos e processos', 'Crédito e score (birô)', 'Pedir balanço e analisar liquidez', 'Controlar a validade dos documentos', 'Dossiê de homologação em PDF'];
 
 F.destino($('uf'), $('mun'));
-// Quem vem do Gerador de RFQ chega com o objeto da cotação preenchido.
-try{ var pre = sessionStorage.getItem('ob_busca'); if (pre) { $('prod').value = pre; sessionStorage.removeItem('ob_busca'); } }catch(e){}
+// Quem vem do raio-x do gasto chega com o item preenchido.
+if (F.jornada().item && !$('prod').value) $('prod').value = F.jornada().item;
 // Dois exemplos: um produto e um serviço.
 [['exemploProd','produtos','frascos e garrafas de plástico para envase'],['exemploServ','servicos','limpeza e conservação de prédios e fábricas']].forEach(function(x){
   $(x[0]).addEventListener('click', function(){
@@ -65,7 +66,7 @@ try{ var pre = sessionStorage.getItem('ob_busca'); if (pre) { $('prod').value = 
 });
 
 // ---- O que o agente faz, passo a passo
-var TITULOS = ['Item identificado', 'Atividades de quem fornece', 'Empresas ativas na região', 'Cadastro na base da Receita Federal', 'Efeito de CBS e IBS no custo', 'Homologação: sanções e lista suja', 'Fornecedores selecionados'];
+var TITULOS = ['Item identificado', 'Atividades de quem fornece', 'Empresas ativas na região', 'Nomes para você escolher'];
 function iniciarPassos(){
   var box = $('passos'); box.hidden = false; box.textContent = '';
   box.appendChild(el('h2', 'O que o agente está fazendo'));
@@ -80,12 +81,9 @@ function concluirPassos(itens, d, fim){
     d.produto + (d.codigo ? ' (' + d.codigo + ')' : ''),
     d.atividades.map(function(a){ return 'CNAE ' + a.cnae + ', ' + a.descricao.toLowerCase(); }).join(' · '),
     d.total.toLocaleString('pt-BR') + (d.total === 1 ? ' empresa ' : ' empresas ') + regiao(d) + ', na base aberta do CNPJ',
-    'Situação cadastral, data de abertura, porte, capital social e regime tributário' + (ref ? ' (base de ' + ref + ')' : ''),
-    custoOk(d) ? 'Alíquota efetiva de ' + F.pct(d.custo.aliquotaEfetiva) + ' em 2027, pelo motor de cálculo da Receita Federal' : (d.custo && d.custo.estado === 'sugestao' ? 'O agente sugeriu o NCM do item: confirme abaixo para calcular' : (d.custo && d.custo.estado === 'sem_codigo' ? 'Informe o NCM ou o NBS do item para calcular' : 'Não calculado para este item')),
-    resumoHom(d),
-    'Critérios: ' + d.criterios
+    'Critérios: ' + d.criterios + (ref ? ' (base de ' + ref + ')' : '')
   ];
-  itens[6].b.textContent = n === 1 ? '1 fornecedor selecionado' : n + ' fornecedores selecionados';
+  itens[3].b.textContent = n === 1 ? '1 empresa para você avaliar' : n + ' empresas para você escolher';
   var i = 0;
   (function prox(){
     if (i > 0) { itens[i - 1].li.className = 'done'; itens[i - 1].d.textContent = det[i - 1]; itens[i - 1].d.hidden = false; }
@@ -96,6 +94,7 @@ function concluirPassos(itens, d, fim){
 
 $('go').addEventListener('click', function(){
   var btn = this, res = $('res'), m = $('mun');
+  $('analise').textContent = '';
   function erro(msg){ $('passos').hidden = true; res.hidden = false; res.textContent = ''; res.appendChild(el('h2', 'Busca de fornecedores')); res.appendChild(el('div', msg, 'info err')); rolar(res, 'nearest'); }
   var prod = $('prod').value.trim(), uf = $('uf').value;
   if (prod.length < 3) return erro('Diga o que você precisa comprar: uma descrição, o NCM ou o NBS.');
@@ -104,9 +103,10 @@ $('go').addEventListener('click', function(){
   btn.disabled = true; btn.textContent = 'Buscando fornecedores…'; res.hidden = true;
   var itens = iniciarPassos();
   ultima = { uf: uf, destino: m.value || (m.options[1] ? m.options[1].value : ''), valor: $('valor').value.trim() };
-  F.post('/fornecedores', { premissas: premissas(), produto: prod, uf: uf, municipio: m.value ? m.options[m.selectedIndex].text : '', destino: ultima.destino, valor: ultima.valor, tipos: { fabricantes: $('t-fab').checked, distribuidores: $('t-dis').checked }, incluirMicro: $('t-mic').checked })
+  F.post('/fornecedores', { versao: 3, premissas: premissas(), produto: prod, uf: uf, municipio: m.value ? m.options[m.selectedIndex].text : '', destino: ultima.destino, valor: ultima.valor, tipos: { fabricantes: $('t-fab').checked, distribuidores: $('t-dis').checked }, incluirMicro: $('t-mic').checked })
     .then(function(d){
-      dados = d; convite = false; sel = {}; d.fornecedores.forEach(function(f){ sel[f.cnpj] = true; });
+      d.fornecedores = d.fornecedores.slice(0, 10); dados = d; convite = false; sel = {}; analisados = [];
+      F.jornada({ item: d.produto, codigo: d.codigo || '', uf: uf, mun: m.value ? m.options[m.selectedIndex].text : '', fornecedores: [] });
       F.evento('ferramenta_analise', {ferramenta: FERRAMENTA}); try{ if (window.fbq) fbq('trackCustom', 'FerramentaAnalise', {ferramenta: FERRAMENTA}); }catch(e){}
       return new Promise(function(ok){ concluirPassos(itens, d, ok); }).then(function(){ render(); rolar($('res')); });
     })
@@ -117,13 +117,11 @@ $('go').addEventListener('click', function(){
 // ---- Resultado
 function box(rot, val, obs, cls){ var b = el('div', null, 'box' + (cls ? ' ' + cls : '')); b.appendChild(el('small', rot)); b.appendChild(el('strong', val)); if (obs) b.appendChild(el('em', obs)); return b; }
 function dado(dl, rot, val){ var w = el('div'); w.appendChild(el('dt', rot)); w.appendChild(el('dd', val)); dl.appendChild(w); }
-function escolhidos(){ return dados.fornecedores.filter(function(f){ return sel[f.cnpj]; }); }
+function escolhidos(){ return analisados; }
+function marcados(){ return dados.fornecedores.filter(function(f){ return sel[f.cnpj]; }); }
 
-function cartao(f, conta){
-  var c = el('div', null, 'forn' + (sel[f.cnpj] ? ' sel' : ''));
-  var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!sel[f.cnpj]; cb.setAttribute('aria-label', 'Convidar ' + f.razaoSocial + ' para a cotação');
-  cb.addEventListener('change', function(){ sel[f.cnpj] = cb.checked; c.classList.toggle('sel', cb.checked); conta(); });
-  c.appendChild(cb);
+function cartao(f){
+  var c = el('div', null, 'forn so');
   var m = el('div');
   m.appendChild(el('h3', f.razaoSocial || f.nomeFantasia || 'Empresa sem nome no cadastro'));
   m.appendChild(el('p', 'CNPJ ' + f.cnpj + ' · ' + f.municipio + ' (' + f.uf + ')' + (f.nomeFantasia && f.nomeFantasia !== f.razaoSocial ? ' · ' + f.nomeFantasia : '') + (f.matriz ? '' : ' · filial'), 'meta'));
@@ -185,36 +183,64 @@ function quadro(f){
   return q;
 }
 
+// ---- Etapa 1: só os nomes e o CNPJ. Nada vem marcado; o comprador escolhe até 5.
 function render(){
   var d = dados, n = d.fornecedores.length, res = $('res'); res.hidden = false; res.textContent = '';
-  res.appendChild(el('h2', n === 1 ? '1 fornecedor para a sua cotação' : n + ' fornecedores para a sua cotação'));
-  res.appendChild(el('p', 'Para ' + d.produto + (d.codigo ? ' (' + d.codigo + ')' : '') + ', ' + regiao(d) + '.', 'sub'));
-  var k = el('div', null, 'kpis');
-  k.appendChild(box('Empresas ativas na região', d.total.toLocaleString('pt-BR'), d.atividades.length === 1 ? '1 atividade econômica' : d.atividades.length + ' atividades econômicas'));
-  k.appendChild(box('Selecionadas pelo agente', String(n), 'Pelos critérios abaixo', 'big'));
-  k.appendChild(box('Cadastro na Receita', n + ' de ' + n, 'Situação ativa'));
-  var hc = contagem(d), lsTxt = hc.lsnc === n ? 'Lista suja: não consultada' : (hc.ls ? 'Lista suja: consta em ' + hc.ls : 'Lista suja: nada consta');
-  if (hc.consta) k.appendChild(box('Sanções federais', 'Consta em ' + hc.consta, 'de ' + n + ' · ' + lsTxt, 'alert'));
-  else if (hc.nc === n) k.appendChild(box('Sanções federais', 'Não consultado', lsTxt, hc.ls ? 'alert' : ''));
-  else k.appendChild(box('Sanções federais', 'Nada consta em ' + hc.nada + ' de ' + n, lsTxt, hc.ls ? 'alert' : ''));
-  res.appendChild(k);
-  res.appendChild(el('p', 'Como o agente escolheu: ' + d.criterios + '. Marque quem você quer convidar.', 'muted'));
+  res.appendChild(el('h2', 'Selecione até ' + MAX_ESCOLHA + ' para eu analisar o CNPJ'));
+  res.appendChild(el('p', (n === 1 ? '1 empresa' : n + ' empresas') + ' para ' + d.produto + (d.codigo ? ' (' + d.codigo + ')' : '') + ', ' + regiao(d) + ', entre ' + d.total.toLocaleString('pt-BR') + ' ativas. Esta demonstração mostra até 10.', 'sub'));
   if (d.regiao.ampliada) res.appendChild(el('div', 'Havia poucas empresas dessa atividade em ' + d.regiao.municipio + ': a lista foi completada com empresas de outros municípios do estado.', 'info'));
+  var grade = el('div', null, 'nomes'), caixas = [], cont = el('span'), bt = el('button', 'Analisar os selecionados', 'btn'); bt.type = 'button';
+  function conta(){
+    var q = marcados().length;
+    cont.textContent = q + ' de ' + MAX_ESCOLHA + ' selecionados';
+    bt.disabled = q === 0;
+    caixas.forEach(function(x){ x.cb.disabled = !x.cb.checked && q >= MAX_ESCOLHA; x.lab.classList.toggle('off', x.cb.disabled); x.lab.classList.toggle('sel', x.cb.checked); });
+  }
+  d.fornecedores.forEach(function(f){
+    var lab = el('label', null, 'nome'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!sel[f.cnpj];
+    cb.addEventListener('change', function(){ sel[f.cnpj] = cb.checked; conta(); });
+    var t = el('span'); t.appendChild(el('b', f.razaoSocial || f.nomeFantasia || 'Empresa sem nome no cadastro')); t.appendChild(el('small', 'CNPJ ' + f.cnpj));
+    lab.appendChild(cb); lab.appendChild(t); grade.appendChild(lab); caixas.push({ cb: cb, lab: lab });
+  });
+  res.appendChild(grade);
+  var bar = el('div', null, 'selbar'); bar.appendChild(cont); bar.appendChild(bt); res.appendChild(bar);
+  bt.addEventListener('click', function(){ analisar(bt); });
+  conta();
+}
 
+// ---- Etapa 2: cadastro da Receita e consultas gratuitas, só dos escolhidos.
+function analisar(bt){
+  var lista = marcados(), box = $('analise'); if (!lista.length) return;
+  box.textContent = ''; bt.disabled = true; bt.textContent = 'Analisando…';
+  var falta = lista.filter(function(f){ return !f.homologacao; });
+  var pede = falta.length ? F.post('/fornecedores/analise', { cnpjs: falta.map(function(f){ return f.cnpj; }) }).then(function(r){
+    falta.forEach(function(f){ var h = (r.porCnpj || {})[f.cnpj]; if (h) f.homologacao = h; });
+    dados.bases = { receita: dados.referencia, sancoes: (r.bases || {}).sancoes, listaSuja: (r.bases || {}).listaSuja };
+  }) : Promise.resolve();
+  pede.then(function(){
+    analisados = lista; convite = false;
+    F.jornada({ item: dados.produto, codigo: dados.codigo || '', fornecedores: lista.map(function(f){ return { nome: f.razaoSocial || f.nomeFantasia, cnpj: f.cnpj, regime: f.regime === 'Simples Nacional' ? 'simples' : 'regular', municipio: f.municipio, uf: f.uf }; }) });
+    F.evento('ferramenta_fornecedores_analisados', { ferramenta: FERRAMENTA, fornecedores: lista.length });
+    renderAnalise(); rolar(box);
+  }).catch(function(e){ box.textContent = ''; box.appendChild(el('div', e.message || 'Não foi possível analisar agora. Tente de novo.', 'info err')); })
+    .then(function(){ bt.disabled = false; bt.textContent = 'Analisar os selecionados'; });
+}
+
+function renderAnalise(){
+  var d = dados, lista = analisados, n = lista.length, res = $('analise'); res.textContent = '';
+  res.appendChild(el('h2', n === 1 ? 'Análise do fornecedor escolhido' : 'Análise dos ' + n + ' fornecedores escolhidos'));
+  res.appendChild(el('p', resumoHom({ fornecedores: lista }), 'sub'));
   efeito(res, d);
-  var cont = el('span'), bconv;
-  function conta(){ var q = escolhidos().length; cont.textContent = q === 0 ? 'Nenhum fornecedor selecionado' : q === 1 ? '1 fornecedor selecionado' : q + ' fornecedores selecionados'; if (bconv) bconv.disabled = q === 0; if (convite) montarConvite(); }
-  d.fornecedores.forEach(function(f){ res.appendChild(cartao(f, conta)); });
+  lista.forEach(function(f){ res.appendChild(cartao(f)); });
   res.appendChild(el('p', 'Os itens em cinza ficam dentro do Vendor Management. Os que têm custo, como a CND pela API oficial, protestos, processos e birôs de crédito, são contratados pelo cliente e cobrados na conta de consumo dele.', 'custo'));
-  var bar = el('div', null, 'selbar'); bar.appendChild(cont);
-  bconv = el('button', 'Convidar para a cotação', 'btn'); bconv.type = 'button';
-  bconv.addEventListener('click', function(){ convite = true; montarConvite(); rolar($('conv')); F.evento('ferramenta_convite_simulado', {ferramenta: FERRAMENTA, fornecedores: escolhidos().length}); });
-  bar.appendChild(bconv); res.appendChild(bar); conta();
-  var cv = el('div'); cv.id = 'conv'; res.appendChild(cv);
-
+  var bar = el('div', null, 'selbar'); bar.appendChild(el('span', 'Próximo passo: Peça'));
+  var pedir = el('a', n === 1 ? 'Montar o pedido de cotação com este fornecedor →' : 'Montar o pedido de cotação com estes ' + n + ' →', 'btn inline');
+  pedir.href = '/ferramentas-de-compras/gerador-de-rfq/';
+  pedir.addEventListener('click', function(){ F.evento('ferramenta_cta', { ferramenta: FERRAMENTA, destino: 'Gerador de RFQ' }); });
+  bar.appendChild(pedir); res.appendChild(bar);
   F.captura(res, { ferramenta: FERRAMENTA, titulo: 'Baixe a lista em Excel', botao: 'Baixar em Excel', liberado: 'Lista liberada',
-    texto: 'Os fornecedores encontrados, com os dados do cadastro na Receita (CNPJ, município, atividade, data de abertura, porte, capital social e regime tributário) e o resultado das sanções federais e da lista suja.',
-    resumo: function(){ return FERRAMENTA + ': ' + d.produto + ' ' + regiao(d) + ' — ' + d.total + ' empresas ativas, ' + n + ' selecionadas'; },
+    texto: 'Os fornecedores analisados, com os dados do cadastro na Receita (CNPJ, município, atividade, data de abertura, porte, capital social e regime tributário) e o resultado das sanções federais e da lista suja.',
+    resumo: function(){ return FERRAMENTA + ': ' + d.produto + ' ' + regiao(d) + ' — ' + d.total + ' empresas ativas, ' + n + ' analisadas'; },
     depois: baixar });
   F.cta(res, 'Do convite ao mapa de propostas, sem planilha', 'No Vendor Management, o fornecedor entra pelo portal, envia os documentos de homologação e a proposta, e as respostas chegam ranqueadas no mapa de propostas.', FERRAMENTA);
 }
@@ -245,7 +271,7 @@ function efeito(res, d){
         if (bt.disabled) return; aviso.hidden = true;
         var todos = acts.querySelectorAll('button'); todos.forEach(function(x){ x.disabled = true; }); bt.textContent = 'Calculando…';
         F.post('/fornecedores/custo', { premissas: premissas(), codigo: sg.codigo, uf: ultima.uf, destino: ultima.destino, valor: ultima.valor })
-          .then(function(r){ d.custo = r.custo; d.codigo = r.codigo; d.ncmConfirmado = true; F.evento('ferramenta_ncm_confirmado', {ferramenta: FERRAMENTA}); render(); var e = $('efeito'); if (e) rolar(e, 'center'); })
+          .then(function(r){ d.custo = r.custo; d.codigo = r.codigo; d.ncmConfirmado = true; F.evento('ferramenta_ncm_confirmado', {ferramenta: FERRAMENTA}); F.jornada({ codigo: d.codigo }); renderAnalise(); var e = $('efeito'); if (e) rolar(e, 'center'); })
           .catch(function(e){ todos.forEach(function(x){ x.disabled = false; }); bt.textContent = sg.rotulo + ' · ' + sg.descricao; aviso.textContent = e.message || 'Não foi possível calcular agora.'; aviso.hidden = false; });
       });
       acts.appendChild(bt);
@@ -262,30 +288,13 @@ function efeito(res, d){
   res.appendChild(b);
 }
 
-// ---- Convite para a cotação: a simulação para aqui, sem envio
-function montarConvite(){
-  var cv = $('conv'); if (!cv) return; cv.textContent = '';
-  var q = escolhidos().length; if (!q) return;
-  var b = el('div', null, 'conv');
-  b.appendChild(el('h3', q === 1 ? 'Simulação concluída: 1 fornecedor pronto para o convite' : 'Simulação concluída: ' + q + ' fornecedores prontos para o convite'));
-  b.appendChild(el('div', 'A simulação não envia e-mails para empresas reais. Nenhum dos fornecedores listados foi contatado.', 'info'));
-  b.appendChild(el('p', 'No Vendor Management, a jornada continua a partir daqui:', 'ass'));
-  var ol = el('ol', null, 'segue');
-  ['Cada fornecedor escolhido recebe o convite e entra pelo portal.', 'Envia os documentos de homologação, que ficam no cadastro com validade controlada.', 'Responde à cotação no próprio portal.', 'Você recebe as propostas ranqueadas no mapa de propostas, com critérios e pesos.'].forEach(function(t){ ol.appendChild(el('li', t)); });
-  b.appendChild(ol);
-  var acts = el('div', null, 'acts');
-  var dm = el('a', 'Agendar demo pelo WhatsApp', 'btn inline'); dm.href = 'https://wa.me/5511955700002?text=Ol%C3%A1%21%20Usei%20o%20buscador%20de%20fornecedores%20e%20quero%20agendar%20uma%20demonstra%C3%A7%C3%A3o%20do%20Vendor%20Management.'; dm.target = '_blank'; dm.rel = 'noopener'; dm.style.minHeight = '46px'; acts.appendChild(dm);
-  var r = el('a', 'Montar o pedido de cotação (RFQ)', 'btn sec inline'); r.href = '/ferramentas-de-compras/gerador-de-rfq/'; r.style.minHeight = '46px'; acts.appendChild(r);
-  b.appendChild(acts); cv.appendChild(b);
-}
-
 function baixar(){
   if (!dados) return;
   var ref = referencia(dados.referencia);
   var b = basesDe(dados);
   var ok = custoOk(dados), cab = ['Razão social', 'Nome fantasia', 'CNPJ', 'Município', 'UF', 'Atividade', 'CNAE principal', 'Abertura', 'Porte', 'Capital social (R$)', 'Regime tributário', 'Situação cadastral', 'Alerta', 'Base da Receita', 'Sanções federais', 'Lista suja', 'Sanções consultadas em', 'Lista suja atualizada em'];
   if (ok) cab = cab.concat(['Compra de referência (R$)', 'Crédito de CBS e IBS (R$)', 'Custo líquido (R$)', 'Desconto para empatar (%)']);
-  F.baixarCSV('fornecedores-para-cotacao.csv', [cab].concat(dados.fornecedores.map(function(f){
+  F.baixarCSV('fornecedores-para-cotacao.csv', [cab].concat(analisados.map(function(f){
     var h = homDe(f), s = h.sancoes, ls = h.listaSuja;
     var sTxt = s.status === 'nada_consta' ? 'Nada consta' : s.status === 'consta' ? 'Consta: ' + (s.registros || []).map(registro).join('; ') : 'Não consultado';
     var lTxt = ls.status === 'nao_consta' ? 'Não consta' : ls.status === 'consta' ? 'Consta' + (ls.inclusao ? ' desde ' + dataBR(ls.inclusao) : '') : 'Não consultado';

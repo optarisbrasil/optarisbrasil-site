@@ -317,4 +317,11 @@ function baixar(){
   fs.forEach(function(f){ var p=g.props[f.indice]||{}, i=p.info, hc=(i&&i.homologacao)||{}; linhas.push([f.nome, p.cnpj||'', String(p.cnpj||'').trim()? rotuloReceita(i) : '', hc.sancoes? (hc.sancoes.status==='consta'?'Consta':hc.sancoes.status==='nada_consta'?'Nada consta':'Não consultado') : '', hc.listaSuja? (hc.listaSuja.status==='consta'?'Consta':hc.listaSuja.status==='nao_consta'?'Não consta':'Não consultado') : '', F.REGIMES[f.regime]||f.regime, f.totalCotado, f.totalPago, f.credito, f.custoLiquido, f.descontoEmpate, f.cotados]); });
   F.baixarCSV('mapa-de-cotacoes-'+new Date().toISOString().slice(0,10)+'.csv', linhas);
 }
+// Jornada (16/12/2026): itens e fornecedores que vieram do pedido de cotação.
+if(g.daJornada){
+  var aviso=el('div','Os itens e os fornecedores vieram do seu pedido de cotação. Falta só o preço unitário de cada proposta.','info ok');
+  var tb=$('grade'); var alvo=tb.closest('.tbl')||tb; alvo.parentNode.insertBefore(aviso,alvo);
+  conferir(g.props.map(function(p,j){ return j; }));
+  $('entrada').scrollIntoView();
+}
 })();

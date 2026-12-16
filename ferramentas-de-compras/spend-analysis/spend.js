@@ -154,6 +154,17 @@ function render(a){
     res.appendChild(ul);
   }
 
+  // Próximo passo da jornada: achar fornecedores da categoria escolhida
+  var px=el('h3','Próximo passo: ache fornecedores'); px.style.marginTop='22px'; res.appendChild(px);
+  res.appendChild(el('p','Escolha uma categoria e a busca já abre com o item preenchido.','muted'));
+  var ac=el('div',null,'acts noprint');
+  a.categorias.slice(0,5).forEach(function(c){
+    var lk=el('a',c.categoria+' →','btn sec inline'); lk.href='/ferramentas-de-compras/buscador-de-fornecedores/';
+    lk.addEventListener('click',function(){ F.jornada({ item:(c.subcategorias&&c.subcategorias[0])||c.categoria, codigo:'', fornecedores:[] }); F.evento('ferramenta_cta',{ferramenta:FERRAMENTA,destino:'Buscador de fornecedores'}); });
+    ac.appendChild(lk);
+  });
+  res.appendChild(ac);
+
   // Categorias
   var h5=el('h3','Categorias'); h5.style.marginTop='22px'; res.appendChild(h5);
   res.appendChild(tabela(['Categoria','Principais itens','Gasto','% do total','Fornecedores','Maior fornecedor','Sinal'],

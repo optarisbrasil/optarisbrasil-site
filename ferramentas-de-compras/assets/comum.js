@@ -30,6 +30,12 @@ F.num = function(s){ if(typeof s==='number') return s; s=String(s==null?'':s).re
 F.el = function(tag,text,cls){ var e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; };
 F.$ = function(id){ return document.getElementById(id); };
 F.REGIMES = {regular:'Regime regular', simples:'Simples Nacional', simples_por_fora:'Simples (CBS/IBS por fora)', mei:'MEI', nao_sei:'Não informado', misto:'Vários'};
+// Jornada (16/12/2026): o que o comprador já informou segue de uma ferramenta para a outra, só nesta aba do navegador.
+F.jornada = function(novo){
+  var j={}; try{ j=JSON.parse(sessionStorage.getItem('ob_jornada')||'{}')||{}; }catch(e){}
+  if(novo){ for(var k in novo) j[k]=novo[k]; try{ sessionStorage.setItem('ob_jornada',JSON.stringify(j)); }catch(e){} }
+  return j;
+};
 F.tagRegime = function(r){ var t=F.el('span',F.REGIMES[r]||r,'tag '+(r==='simples'||r==='mei'?'s':r==='nao_sei'||r==='misto'?'q':'r')); return t; };
 
 // ---- Chamadas

@@ -19,6 +19,26 @@ var EXEMPLOS = {
   });
 });
 
+// Quem vem do Buscador de fornecedores chega com o item, o local e os fornecedores escolhidos.
+var JOR = F.jornada(), convidados = JOR.fornecedores || [];
+if (JOR.item && !$('nec').value) $('nec').value = 'Cotar ' + JOR.item + (JOR.codigo ? ' (' + JOR.codigo + ')' : '') + '.';
+if (JOR.uf && !$('local').value) $('local').value = JOR.mun ? JOR.mun + ' (' + JOR.uf + ')' : JOR.uf;
+if (convidados.length) {
+  var av = el('div', null, 'info ok');
+  av.appendChild(el('b', 'Fornecedores que vieram da sua busca: '));
+  av.appendChild(document.createTextNode(convidados.map(function(f){ return f.nome + ' (CNPJ ' + f.cnpj + ')'; }).join('; ') + '. Complete a quantidade e o prazo.'));
+  var go = $('go'); go.parentNode.insertBefore(av, go);
+}
+// O que o pedido entrega ao Comparador: itens, quantidades e fornecedores. Só faltam os preços.
+function levarAoComparador(r){
+  var itens = (r.itens || []).slice(0, 30).map(function(i, n){ var q = /\d[\d.]*(,\d+)?/.exec(String(i.quantidade || '')); return { descricao: String(i.descricao || '').slice(0, 120), codigo: n === 0 ? String(JOR.codigo || '').replace(/\D/g, '') : '', quantidade: q ? q[0] : '1' }; });
+  if (!itens.length) return;
+  var base = convidados.length ? convidados.slice(0, 5) : [{}, {}, {}];
+  while (base.length < 2) base.push({});
+  var props = base.map(function(f, n){ return { nome: f.nome || 'Proposta ' + (n + 1), cnpj: f.cnpj || '', regime: f.regime || 'regular', comTributos: false, regimeManual: false, info: null }; });
+  try { sessionStorage.setItem('ob_cotacoes', JSON.stringify({ itens: itens, props: props, precos: itens.map(function(){ return props.map(function(){ return ''; }); }), daJornada: true })); } catch (e) {}
+}
+
 $('go').addEventListener('click', function(){
   var btn=this, res=$('res');
   function erro(m){ res.hidden=false; res.textContent=''; res.appendChild(el('h2','Cotação')); res.appendChild(el('div',m,'info err')); res.scrollIntoView({behavior:'smooth',block:'nearest'}); }
@@ -48,6 +68,7 @@ function documento(r){
   sec(d,'5. Critérios de avaliação'); tabela(d,['Critério','Peso','Como será avaliado'],(r.criterios||[]).map(function(c){ return [c.criterio,c.peso+'%',c.comoAvaliar]; }),[1]);
   sec(d,'6. Perguntas para o fornecedor'); lista(d,r.perguntas,true);
   sec(d,'7. Documentos para homologação'); lista(d,r.documentos);
+  if(convidados.length){ sec(d,'Fornecedores convidados (simulação, nada foi enviado)'); tabela(d,['Empresa','CNPJ'],convidados.map(function(f){ return [f.nome,f.cnpj]; })); }
   sec(d,'8. Cronograma'); tabela(d,['Etapa','Prazo'],(r.cronograma||[]).map(function(c){ return [c.etapa,c.prazo]; }));
   return d;
 }
@@ -62,6 +83,7 @@ function texto(r){
   L.push('','5. CRITÉRIOS DE AVALIAÇÃO'); (r.criterios||[]).forEach(function(c){ L.push('- '+c.criterio+' ('+c.peso+'%): '+c.comoAvaliar); });
   L.push('','6. PERGUNTAS PARA O FORNECEDOR'); (r.perguntas||[]).forEach(function(x,n){ L.push((n+1)+'. '+x); });
   L.push('','7. DOCUMENTOS PARA HOMOLOGAÇÃO'); (r.documentos||[]).forEach(function(x){ L.push('- '+x); });
+  if(convidados.length){ L.push('','FORNECEDORES CONVIDADOS (simulação, nada foi enviado)'); convidados.forEach(function(f){ L.push('- '+f.nome+' · CNPJ '+f.cnpj); }); }
   L.push('','8. CRONOGRAMA'); (r.cronograma||[]).forEach(function(c){ L.push('- '+c.etapa+': '+c.prazo); });
   return L.join('\n');
 }
@@ -75,8 +97,8 @@ function render(r){
   var acts=el('div',null,'acts noprint');
   var cp=el('button','Copiar o texto','btn sec inline'); cp.type='button'; cp.addEventListener('click',function(){ var t=texto(r); (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ cp.textContent='Texto copiado'; setTimeout(function(){ cp.textContent='Copiar o texto'; },2000); }).catch(function(){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); cp.textContent='Texto copiado'; }catch(e){} ta.remove(); }); F.evento('ferramenta_copiar',{ferramenta:FERRAMENTA}); });
   var pr=el('button','Imprimir ou salvar em PDF','btn sec inline'); pr.type='button'; pr.addEventListener('click',function(){ window.print(); });
-  var bf=el('a','Achar fornecedores para esta cotação','btn sec inline'); bf.href='/ferramentas-de-compras/buscador-de-fornecedores/';
-  bf.addEventListener('click',function(){ try{ sessionStorage.setItem('ob_busca', String(r.objeto||'').slice(0,280)); }catch(e){} F.evento('ferramenta_cta',{ferramenta:FERRAMENTA,destino:'Buscador de fornecedores'}); });
+  var bf=el('a','Recebeu os preços? Comparar as cotações →','btn inline'); bf.href='/ferramentas-de-compras/comparador-de-cotacoes/';
+  bf.addEventListener('click',function(){ levarAoComparador(r); F.evento('ferramenta_cta',{ferramenta:FERRAMENTA,destino:'Comparador de cotações'}); });
   acts.appendChild(cp); acts.appendChild(pr); acts.appendChild(bf); res.appendChild(acts);
   F.captura(res,{ ferramenta:FERRAMENTA, titulo:'Baixe a cotação em Word', botao:'Baixar em Word', liberado:'Cotação liberada',
     texto:'O arquivo editável, com a tabela de itens e os critérios de avaliação, pronto para ajustar e enviar aos fornecedores.',
