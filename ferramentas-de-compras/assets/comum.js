@@ -229,7 +229,7 @@ F.captura = function(cont, o){
       F.avisarDiana({email:email,telefone:cel,origem:'Ferramentas de compras'});
       F.evento('ferramenta_lead',{ferramenta:o.ferramenta});
       (function(){var t=Date.now(); if(!(window.__gl && t-window.__gl<8000)){ window.__gl=t; F.evento('generate_lead',{ferramenta:o.ferramenta, lead_source:'ferramentas_de_compras'}); }})();
-      try{ if(window.fbq) fbq('track','Lead',{content_name:o.ferramenta, content_category:'ferramentas_de_compras'}); }catch(e){}
+      try{ if(window.fbq&&!(window.__fbl&&Date.now()-window.__fbl<8000)){ window.__fbl=Date.now(); fbq('track','Lead',{content_name:o.ferramenta, content_category:'ferramentas_de_compras'}); } }catch(e){}
       o.depois();
       var ok=F.el('div',null,'cap'); ok.setAttribute('role','status'); ok.appendChild(F.el('h3',o.liberado||'Relatório liberado'));
       ok.appendChild(F.el('p','O download começou. Se não começar, use o botão abaixo. Nossa equipe pode ajudar a transformar esta análise em economia: fale com a gente quando quiser.'));

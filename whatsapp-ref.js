@@ -191,7 +191,7 @@
     caixa.appendChild(x);
     caixa.appendChild(el('h2', { id: 'esp-t' }, 'Falar com um especialista'));
     caixa.appendChild(el('p', null, 'Atendemos áreas de compras e supply chain de empresas médias e grandes. Deixe seus dados corporativos e abrimos o WhatsApp com um especialista em seguida.'));
-    var f = el('form', { novalidate: 'novalidate' });
+    var f = el('form', { novalidate: 'novalidate', 'data-hs-do-not-collect': 'true' });
     function campo(id, rot, tipo, ac, ph) {
       f.appendChild(el('label', { 'for': id }, rot));
       var i = el('input', { id: id, type: tipo, autocomplete: ac, placeholder: ph || '', maxlength: '120' });
