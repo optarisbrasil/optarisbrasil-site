@@ -53,6 +53,44 @@ function cadeado(){ return desenho([['rect', { x: '3', y: '7', width: '10', heig
 var VENDOR = '/gestao-de-compras-e-fornecedores/?utm_source=ferramenta&utm_medium=buscador&utm_campaign=homologacao#homologacao';
 var TRAVADOS = ['Emitir CND federal', 'Emitir CNDT trabalhista', 'Emitir CRF do FGTS', 'Protestos e processos', 'Crédito e score (birô)', 'Pedir balanço e analisar liquidez', 'Controlar a validade dos documentos', 'Dossiê de homologação em PDF'];
 
+// ---- Verificação pelo site (18/12/2026): o CNAE é o que a empresa declarou; o site mostra o que ela vende de fato.
+// A lista aparece na hora e os selos chegam depois, antes de o comprador escolher.
+var SELOS = { confirmado: ['Confirmado no site', 'v-ok'], sem_confirmacao: ['Sem confirmação no site', 'v-nc'], outra_area: ['Site mostra outra área', 'v-al'], nao_verificado: ['Site não verificado', 'v-nc'] };
+var verif = { estado: '', resumo: null };
+function verDe(f){ return f.verificacao && SELOS[f.verificacao.selo] ? f.verificacao : null; }
+function selo(v){ var s = SELOS[v.selo]; return el('span', s[0], 'vselo ' + s[1]); }
+function linkSite(v){ var a = el('a', v.site.replace(/^https?:\/\//, '').replace(/\/$/, '')); a.href = v.site; a.target = '_blank'; a.rel = 'noopener nofollow'; a.addEventListener('click', function(e){ e.stopPropagation(); }); return a; }
+function textoVerif(v){
+  if (v.selo === 'confirmado' || v.selo === 'outra_area') return [v.atividade, v.evidencia].filter(function(x){ return x; }).join(' — ') || v.motivo || '';
+  return v.motivo || '';
+}
+function linhaVerif(v, cls){
+  var p = el('span', null, cls || 'vtxt');
+  if (v.site) { p.appendChild(linkSite(v)); if (textoVerif(v)) p.appendChild(document.createTextNode(' · ' + textoVerif(v))); }
+  else p.textContent = textoVerif(v);
+  return p;
+}
+function resumoVerif(r){
+  if (!r) return '';
+  if (!r.feita) return 'A verificação pelo site não rodou nesta busca (' + r.motivo + '). Os nomes seguem pela atividade declarada à Receita.';
+  var p = [r.confirmados + (r.confirmados === 1 ? ' confirmada' : ' confirmadas') + ' no site', r.semConfirmacao + ' sem confirmação'];
+  if (r.outraArea) p.push(r.outraArea + (r.outraArea === 1 ? ' com site de outra área' : ' com site de outra área'));
+  if (r.naoVerificados) p.push(r.naoVerificados + ' não ' + (r.naoVerificados === 1 ? 'verificada' : 'verificadas'));
+  return 'Conferimos o site de cada empresa: ' + p.join(' · ') + '. Muita empresa pequena não tem site, então "sem confirmação" não quer dizer que ela não venda o item.';
+}
+function verificarSites(d){
+  verif = { estado: 'rodando', resumo: null };
+  F.post('/fornecedores/verificar', { produto: d.produto, cnpjs: d.fornecedores.map(function(f){ return f.cnpj; }) })
+    .then(function(r){
+      if (dados !== d) return;
+      d.fornecedores.forEach(function(f){ var v = (r.porCnpj || {})[f.cnpj]; if (v) f.verificacao = v; });
+      verif = { estado: 'ok', resumo: r.resumo };
+      F.evento('ferramenta_sites_verificados', { ferramenta: FERRAMENTA, confirmados: (r.resumo || {}).confirmados || 0 });
+    })
+    .catch(function(){ if (dados === d) verif = { estado: 'falhou', resumo: null }; })
+    .then(function(){ if (dados === d) { render(); if (analisados.length) renderAnalise(); } });
+}
+
 F.destino($('uf'), $('mun'));
 // Quem vem do raio-x do gasto chega com o item preenchido.
 if (F.jornada().item && !$('prod').value) $('prod').value = F.jornada().item;
@@ -108,6 +146,7 @@ $('go').addEventListener('click', function(){
       d.fornecedores = d.fornecedores.slice(0, 10); dados = d; convite = false; sel = {}; analisados = [];
       F.jornada({ item: d.produto, codigo: d.codigo || '', uf: uf, mun: m.value ? m.options[m.selectedIndex].text : '', fornecedores: [] });
       F.evento('ferramenta_analise', {ferramenta: FERRAMENTA}); try{ if (window.fbq) fbq('trackCustom', 'FerramentaAnalise', {ferramenta: FERRAMENTA}); }catch(e){}
+      verificarSites(d);
       return new Promise(function(ok){ concluirPassos(itens, d, ok); }).then(function(){ render(); rolar($('res')); });
     })
     .catch(function(e){ erro(e.message || 'Não foi possível buscar os fornecedores agora.'); })
@@ -130,6 +169,8 @@ function cartao(f){
   dado(dl, 'Abertura', f.abertura ? f.abertura.slice(0, 4) + (f.anos != null ? ' · ' + (f.anos === 0 ? 'menos de 1 ano' : f.anos === 1 ? '1 ano' : f.anos + ' anos') : '') : 'Não informada');
   dado(dl, 'Porte', f.porte); dado(dl, 'Capital social', f.capitalSocial != null ? F.brl0(f.capitalSocial) : 'Não informado'); dado(dl, 'CNAE principal', f.cnae);
   m.appendChild(dl);
+  var vf = verDe(f);
+  if (vf) { var pv = el('p', null, 'vsite'); pv.appendChild(selo(vf)); pv.appendChild(document.createTextNode(' ')); pv.appendChild(linhaVerif(vf, 'vtxt')); m.appendChild(pv); }
   if (f.alerta) m.appendChild(el('p', f.alerta + ', conforme o nome empresarial registrado na Receita. Avalie o risco de fornecimento antes de convidar.', 'obs'));
   var c0 = custoDe(dados, f);
   if (c0) {
@@ -189,6 +230,8 @@ function render(){
   res.appendChild(el('h2', 'Selecione até ' + MAX_ESCOLHA + ' para eu analisar o CNPJ'));
   res.appendChild(el('p', (n === 1 ? '1 empresa' : n + ' empresas') + ' para ' + d.produto + (d.codigo ? ' (' + d.codigo + ')' : '') + ', ' + regiao(d) + ', entre ' + d.total.toLocaleString('pt-BR') + ' ativas. Esta demonstração mostra até 10.', 'sub'));
   if (d.regiao.ampliada) res.appendChild(el('div', 'Havia poucas empresas dessa atividade em ' + d.regiao.municipio + ': a lista foi completada com empresas de outros municípios do estado.', 'info'));
+  if (verif.estado === 'rodando') res.appendChild(el('p', 'O agente está conferindo no site de cada empresa se ela vende o item. Os selos aparecem ao lado dos nomes em alguns segundos; você já pode marcar.', 'muted vstatus'));
+  else if (verif.estado === 'ok') res.appendChild(el('p', resumoVerif(verif.resumo), 'muted vstatus'));
   var grade = el('div', null, 'nomes'), caixas = [], cont = el('span'), bt = el('button', 'Analisar os selecionados', 'btn'); bt.type = 'button';
   function conta(){
     var q = marcados().length;
@@ -200,6 +243,9 @@ function render(){
     var lab = el('label', null, 'nome'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!sel[f.cnpj];
     cb.addEventListener('change', function(){ sel[f.cnpj] = cb.checked; conta(); });
     var t = el('span'); t.appendChild(el('b', f.razaoSocial || f.nomeFantasia || 'Empresa sem nome no cadastro')); t.appendChild(el('small', 'CNPJ ' + f.cnpj));
+    var v = verDe(f);
+    if (v) { t.appendChild(selo(v)); var lv = linhaVerif(v); if (lv.textContent) t.appendChild(lv); lab.classList.add(SELOS[v.selo][1]); }
+    else if (verif.estado === 'rodando') t.appendChild(el('span', 'Conferindo o site…', 'vtxt vroda'));
     lab.appendChild(cb); lab.appendChild(t); grade.appendChild(lab); caixas.push({ cb: cb, lab: lab });
   });
   res.appendChild(grade);
@@ -292,14 +338,15 @@ function baixar(){
   if (!dados) return;
   var ref = referencia(dados.referencia);
   var b = basesDe(dados);
-  var ok = custoOk(dados), cab = ['Razão social', 'Nome fantasia', 'CNPJ', 'Município', 'UF', 'Atividade', 'CNAE principal', 'Abertura', 'Porte', 'Capital social (R$)', 'Regime tributário', 'Situação cadastral', 'Alerta', 'Base da Receita', 'Sanções federais', 'Lista suja', 'Sanções consultadas em', 'Lista suja atualizada em'];
+  var ok = custoOk(dados), cab = ['Razão social', 'Nome fantasia', 'CNPJ', 'Município', 'UF', 'Atividade', 'CNAE principal', 'Abertura', 'Porte', 'Capital social (R$)', 'Regime tributário', 'Situação cadastral', 'Alerta', 'Base da Receita', 'Sanções federais', 'Lista suja', 'Sanções consultadas em', 'Lista suja atualizada em', 'Verificação no site', 'Site', 'O que o site mostra'];
   if (ok) cab = cab.concat(['Compra de referência (R$)', 'Crédito de CBS e IBS (R$)', 'Custo líquido (R$)', 'Desconto para empatar (%)']);
   F.baixarCSV('fornecedores-para-cotacao.csv', [cab].concat(analisados.map(function(f){
     var h = homDe(f), s = h.sancoes, ls = h.listaSuja;
     var sTxt = s.status === 'nada_consta' ? 'Nada consta' : s.status === 'consta' ? 'Consta: ' + (s.registros || []).map(registro).join('; ') : 'Não consultado';
     var lTxt = ls.status === 'nao_consta' ? 'Não consta' : ls.status === 'consta' ? 'Consta' + (ls.inclusao ? ' desde ' + dataBR(ls.inclusao) : '') : 'Não consultado';
     var l = [f.razaoSocial, f.nomeFantasia, f.cnpj, f.municipio, f.uf, f.papel, f.cnae, f.abertura, f.porte, f.capitalSocial, f.regime, f.situacao, f.alerta || '', ref,
-      sTxt, lTxt, s.status !== 'nao_consultado' ? dataBR(b.sancoes) : '', ls.status !== 'nao_consultado' ? dataBR(b.listaSuja) : ''], c = custoDe(dados, f);
+      sTxt, lTxt, s.status !== 'nao_consultado' ? dataBR(b.sancoes) : '', ls.status !== 'nao_consultado' ? dataBR(b.listaSuja) : '',
+      verDe(f) ? SELOS[verDe(f).selo][0] : 'Não verificado', verDe(f) ? verDe(f).site : '', verDe(f) ? textoVerif(verDe(f)) : ''], c = custoDe(dados, f);
     return ok ? l.concat([dados.custo.valor, c.credito, c.custoLiquido, c.descontoEmpate]) : l; })));
 }
 })();
