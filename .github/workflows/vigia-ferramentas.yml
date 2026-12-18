@@ -46,6 +46,8 @@ jobs:
           CALC = "https://calculadora-rtc-proxy-ocqi7adrrq-rj.a.run.app/api/calculadora"
           # Versão do motor publicada pela Receita (06/12/2026): o primeiro "## [x.y.z] - AAAA-MM-DD" do CHANGELOG
           RECEITA = "https://raw.githubusercontent.com/ReceitaFederal/calculadora-rtc-regime-regular/main/CHANGELOG.md"
+          # Os três repositórios da Receita copiados para o nosso motor (18/12/2026): último commit de cada um.
+          REPOS_RECEITA = ["calculadora-rtc-regime-regular", "calculadora-rtc-simples-nacional", "calculadora-rtc-gerador-danfse"]
           UA = "optaris-vigia-ferramentas/1.0 (monitor interno; GitHub Actions)"
           ESPERA = 30  # segundos entre a primeira e a segunda tentativa
 
@@ -167,6 +169,49 @@ jobs:
               return motivo, (achado or None)
 
 
+          def ver_repos_receita():
+              """Último commit de cada repositório da Receita no GitHub. Devolve {repo: {"commit", "data", "msg"} ou {"erro"}}."""
+              achados = {}
+              for repo in REPOS_RECEITA:
+                  def avaliar(st, txt, err, repo=repo):
+                      if st != 200:
+                          return err or ("HTTP %s" % st)
+                      try:
+                          j = json.loads(txt)
+                          achados[repo] = {"commit": j["sha"], "data": j["commit"]["committer"]["date"],
+                                           "msg": j["commit"]["message"].split("\n")[0][:120]}
+                      except Exception as e:
+                          return "resposta inesperada (%s)" % type(e).__name__
+                      return None
+                  motivo = duas_tentativas("https://api.github.com/repos/ReceitaFederal/%s/commits/main" % repo, 20, avaliar)[0]
+                  if motivo:
+                      achados[repo] = {"erro": motivo[:120]}
+              return achados
+
+
+          def comparar_repos(copiados, publicados):
+              """Commit copiado para o nosso motor x último commit publicado pela Receita. Devolve (lista, avisos)."""
+              lista, avisos = [], []
+              copia = {c.get("repo"): c for c in (copiados or [])}
+              for repo in REPOS_RECEITA:
+                  pub, nosso = publicados.get(repo) or {}, copia.get(repo) or {}
+                  item = {"repo": repo, "nosso": (nosso.get("commit") or "")[:12], "nossoNota": nosso.get("nota"),
+                          "receita": (pub.get("commit") or "")[:12], "receitaData": pub.get("data"), "receitaMsg": pub.get("msg"),
+                          "erro": pub.get("erro")}
+                  if pub.get("erro") or not nosso.get("commit"):
+                      item["igual"] = None
+                  else:
+                      item["igual"] = pub["commit"].startswith(nosso["commit"]) or nosso["commit"].startswith(pub["commit"])
+                      # O regime regular já é comparado pela versão (CHANGELOG) e pela comparação oficial do motor;
+                      # aqui só avisa dos outros dois, que não têm versão publicada.
+                      if not item["igual"] and repo != "calculadora-rtc-regime-regular":
+                          avisos.append("A Receita publicou mudança no GitHub (%s) em %s: \"%s\". Nossa cópia é de %s. Ver se "
+                                        "muda regra de cálculo e, se mudar, copiar a nova versão e publicar o motor."
+                                        % (repo, dbr(pub.get("data")), pub.get("msg") or "", (nosso.get("nota") or "")[:40]))
+                  lista.append(item)
+              return lista, avisos
+
+
           def dbr(s):
               """AAAA-MM-DD ou data-hora ISO (UTC) -> dd/mm/aaaa no horário de Brasília."""
               if not s:
@@ -221,9 +266,10 @@ jobs:
               out = {"v": 1, "em": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
               # Tudo ao mesmo tempo: no pior caso (tudo fora do ar) a execução termina em cerca de 4 minutos.
-              with ThreadPoolExecutor(max_workers=len(PAGINAS) + 3) as pool:
+              with ThreadPoolExecutor(max_workers=len(PAGINAS) + 4) as pool:
                   f_pag = [pool.submit(ver_pagina, caminho, textos) for _, caminho, _, textos in PAGINAS]
                   f_proxy, f_saude, f_receita = pool.submit(ver_proxy), pool.submit(ver_saude), pool.submit(ver_receita)
+                  f_repos = pool.submit(ver_repos_receita)
 
               ruins = []
               for (pid, caminho, nome, textos), f in zip(PAGINAS, f_pag):
@@ -249,7 +295,7 @@ jobs:
                   m, ia, b = j.get("motor") or {}, j.get("ia") or {}, j.get("base") or {}
                   out["saude"] = {
                       "ok": True, "verificadoEm": j.get("verificadoEm"), "cache": bool(j.get("cache")),
-                      "motor": {"ok": m.get("ok"), "versao": m.get("versao"), "erro": (m.get("erro") or None)},
+                      "motor": {"ok": m.get("ok"), "versao": m.get("versao"), "oficial": m.get("oficial"), "erro": (m.get("erro") or None)},
                       "ia": {"ok": ia.get("ok"), "ativa": ia.get("ativa"), "modelo": ia.get("modelo"),
                              "erro": (ia.get("erro") or None)},
                       "base": {"ok": b.get("ok"), "desatualizada": b.get("desatualizada"), "idadeDias": b.get("idadeDias"),
@@ -295,6 +341,31 @@ jobs:
                       "Comparação da versão do motor com a da Receita não rodou (%s)." % type(e).__name__]
               out["motorReceita"] = mr
               atencoes.extend(avisos)
+
+              # Comparação oficial feita pelo próprio motor contra a calculadora online da Receita (18/12/2026):
+              # pega também mudança só de tabela, que nem sempre vira versão nova no CHANGELOG.
+              try:
+                  of = (((out.get("saude") or {}).get("motor") or {}).get("oficial")) or {}
+                  if of and not of.get("erro"):
+                      mr["oficial"] = {k: of.get(k) for k in ("aplicacaoAtualizada", "dbAtualizada", "versaoAplicacaoLocal",
+                                       "versaoAplicacaoRemota", "versaoDbLocal", "versaoDbRemota", "dataDbLocal", "dataDbRemota")}
+                      if of.get("aplicacaoAtualizada") is False or of.get("dbAtualizada") is False:
+                          atencoes.append("Motor diferente da calculadora online da Receita: aplicação %s x %s, tabelas %s (%s) x %s (%s). "
+                                          "Copiar a nova versão do GitHub da Receita e publicar o motor."
+                                          % (of.get("versaoAplicacaoLocal"), of.get("versaoAplicacaoRemota"), of.get("versaoDbLocal"),
+                                             dbr(of.get("dataDbLocal")), of.get("versaoDbRemota"), dbr(of.get("dataDbRemota"))))
+                  elif of.get("erro"):
+                      mr["oficial"] = {"erro": str(of.get("erro"))[:120]}
+              except Exception as e:
+                  mr["oficial"] = {"erro": type(e).__name__}
+
+              # Repositórios da Receita: o que copiamos x o último commit publicado (inclui Simples Nacional e DANFSe).
+              try:
+                  copiados = (j or {}).get("upstream") or []  # j = resposta do teste de saúde (None se falhou)
+                  out["reposReceita"], avisos_repos = comparar_repos(copiados, f_repos.result())
+                  atencoes.extend(avisos_repos)
+              except Exception as e:
+                  out["reposReceita"] = {"erro": ("%s: %s" % (type(e).__name__, e))[:160]}
 
               out["falhas"], out["atencoes"] = falhas, atencoes
               out["status"] = "falha" if falhas else ("atencao" if atencoes else "ok")
