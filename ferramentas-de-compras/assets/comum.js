@@ -183,6 +183,13 @@ F.avisarDiana = function(d){ // 12/12/2026: o celular vai para a Diana, que grav
 };
 function hutk(){ var m=document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/); return m?m[1]:''; }
 F.captura = function(cont, o){
+  // 20/12/2026: quem entrou pelo link de acesso já se cadastrou na LP; baixa direto, sem formulário
+  if(window.Acesso && window.Acesso.codigo()){
+    var livre=F.el('div',null,'cap noprint'); livre.appendChild(F.el('h3',o.titulo)); livre.appendChild(F.el('p',o.texto));
+    var bl=F.el('button',o.botao,'btn'); bl.type='button';
+    bl.addEventListener('click',function(){ F.evento('ferramenta_download',{ferramenta:o.ferramenta}); o.depois(); });
+    livre.appendChild(bl); cont.appendChild(livre); return;
+  }
   var TXT_CONSENT='Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar o relatório e entrar em contato por WhatsApp e e-mail sobre este assunto (para parar, responda SAIR), conforme a LGPD e a Política de Privacidade.';
   var TXT_ONE='Quero receber o relatório completo desta análise.';
   var TXT_IA_T='IA sob a governança da sua empresa';
