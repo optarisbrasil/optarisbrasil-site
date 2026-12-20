@@ -1,5 +1,5 @@
 """Página do Vendor, proposta de 20/12/2026 (teste): o que resolvemos e como resolvemos logo depois do topo,
-e a animação do topo trocada por uma linha horizontal curta da compra. Uso: python3 jornada_vendor.py <origem> <destino>"""
+e a animação do topo trocada por uma linha horizontal curta da compra. Uso: python3 jornada_vendor.py <origem> <destino> [teste]"""
 import pathlib, re, sys
 origem, destino = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 s = origem.read_text(encoding='utf-8')
@@ -113,7 +113,8 @@ js = '''<script id="vl-js">
 a = s.index('<script id="sla-an-js">')
 s = s[:a] + js + s[a:]
 
-i = s.index('<meta name="robots"'); j = s.index('>', i) + 1
-s = s[:i] + '<meta name="robots" content="noindex,nofollow">' + s[j:]
+if len(sys.argv) > 3:  # página de teste: fora do índice
+    i = s.index('<meta name="robots"'); j = s.index('>', i) + 1
+    s = s[:i] + '<meta name="robots" content="noindex,nofollow">' + s[j:]
 destino.parent.mkdir(parents=True, exist_ok=True); destino.write_text(s, encoding='utf-8')
 print('ok:', destino, len(s))
