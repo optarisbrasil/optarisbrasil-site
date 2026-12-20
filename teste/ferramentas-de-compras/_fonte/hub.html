@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suas 8 ferramentas de compras | Deyel Vendor Management</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,Helvetica,Arial,sans-serif;color:#1F2937;background:#F2F6FB}
+h1,h2,h3{font-family:Lato,Helvetica,Arial,sans-serif;margin:0}a{color:#0A5EB0}
+.topo{background:#02132D;border-bottom:1px solid #12315F}.topo div{max-width:1200px;margin:0 auto;padding:13px 21px;display:flex;flex-wrap:wrap;gap:8px 21px;justify-content:space-between;align-items:center}
+.topo b{font-family:Lato,sans-serif;font-weight:900;letter-spacing:2px;font-size:16px;color:#fff}.topo span{font-size:16px;color:#B8C7DD}
+.faixa{background:#02132D;color:#fff}.faixa div{max-width:1200px;margin:0 auto;padding:34px 21px;display:flex;flex-direction:column;gap:13px}
+.faixa h1{font-weight:900;font-size:clamp(30px,4.4vw,42px);line-height:1.15}.faixa p{margin:0;font-size:18px;line-height:1.4;color:#D5E0EF;max-width:860px}
+.selo{align-self:flex-start;font-size:14px;font-weight:700;letter-spacing:1px;color:#02132D;background:#0496FF;border-radius:55px;padding:8px 13px}
+main{max-width:1200px;margin:0 auto;padding:34px 21px 55px;display:flex;flex-direction:column;gap:34px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:13px}
+.card{background:#fff;border:1px solid #D8E1EE;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:13px;text-decoration:none;color:inherit;min-height:100%}
+.card:hover,.card:focus-visible{border-color:#0496FF;outline:none;box-shadow:0 0 0 2px #0496FF}
+.card i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#fff;font-size:14px;font-weight:700}
+.card h3{font-weight:900;font-size:21px;line-height:1.2;color:#02132D}.card p{margin:0;font-size:16px;line-height:1.5;color:#4B5563;flex:1}
+.card u{text-decoration:none;font-size:16px;font-weight:700;color:#0A5EB0}
+.aviso{background:#fff;border:1px solid #D8E1EE;border-radius:8px;padding:34px;display:flex;flex-direction:column;gap:21px;max-width:640px}
+.aviso h2{font-weight:900;font-size:26px;line-height:1.2;color:#02132D}.aviso p{margin:0;font-size:16px;line-height:1.5;color:#4B5563}
+.botao{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:55px;padding:0 34px;border-radius:4px;background:#0496FF;color:#02132D;font-size:16px;font-weight:700;text-decoration:none}
+.vendor{background:#02132D;border-radius:8px;padding:21px 34px;display:flex;flex-wrap:wrap;gap:21px;align-items:center;justify-content:space-between}
+.vendor span{flex:1 1 300px;font-family:Lato,sans-serif;font-weight:900;font-size:21px;line-height:1.3;color:#fff}
+footer{background:#02132D;border-top:1px solid #12315F;color:#B8C7DD;font-size:14px;line-height:1.5}footer div{max-width:1200px;margin:0 auto;padding:21px;display:flex;flex-wrap:wrap;gap:8px 34px;justify-content:space-between}
+[hidden]{display:none!important}
+</style>
+<script src="__ASSETS__acesso.js" data-lp="__LP__"></script>
+</head>
+<body>
+<header class="topo"><div><b>OPTARIS DO BRASIL S.A.</b><span>Fabricante do Deyel Vendor Management</span></div></header>
+<section class="faixa"><div>
+<span class="selo" id="selo" hidden>ACESSO LIBERADO ATÉ 15/01</span>
+<h1 id="titulo">Conferindo o seu acesso…</h1>
+<p id="sub">Um instante.</p>
+</div></section>
+<main>
+<div id="hub" hidden>
+<div class="grade" id="grade"></div>
+</div>
+<div class="vendor" id="vendor" hidden><span>Gostou de uma etapa? Veja a compra inteira num fluxo só, do pedido ao pagamento.</span><a class="botao" href="https://wa.me/5511955700002" target="_blank" rel="noopener">Falar com o time comercial</a></div>
+<div class="aviso" id="aviso" hidden><h2 id="aviso-t"></h2><p id="aviso-p"></p><a class="botao" id="aviso-b" href="__LP__">Pedir o acesso</a></div>
+</main>
+<footer><div><span>Optaris do Brasil Serviços de Tecnologia S.A. · CNPJ 60.815.759/0001-54</span><span>Optaris do Brasil S.A. · 56 anos · 3 continentes · 10 países</span></div></footer>
+<script>
+(function(){
+var F=[
+['Raio-x do gasto','Suba a planilha e montamos a sua curva ABC: onde negociar e ganhar mais sinergias.','/ferramentas-de-compras/spend-analysis/'],
+['Busca de fornecedores','Digite o que quer comprar e veja até 10 empresas, com CNPJ e conformidade federal.','/ferramentas-de-compras/buscador-de-fornecedores/'],
+['Pedido de cotação (RFQ)','Descreva o que precisa e o agente de IA monta o pedido de cotação.','/ferramentas-de-compras/gerador-de-rfq/'],
+['Comparador de cotações','Propostas lado a lado, pelo custo real depois do crédito de CBS e IBS.','/ferramentas-de-compras/comparador-de-cotacoes/'],
+['CBS e IBS do item','Informe o NCM ou o NBS e veja quanto de imposto tem a compra.','/calculadora-reforma-tributaria/'],
+['ICMS com IBS e CBS','A base nova do ICMS, que vale a partir de 2027.','/ferramentas-de-compras/calculadora-icms/'],
+['Fornecedores na Reforma','Suba a sua carteira e veja o crédito ganho e perdido com cada fornecedor.','/ferramentas-de-compras/fornecedores-na-reforma/'],
+['Custo das compras até 2033','O custo por fornecedor e por estado, com relatório para a área tributária.','/ferramentas-de-compras/fornecedores-na-reforma/']
+];
+function $(i){return document.getElementById(i);}
+function mostrarHub(){
+  var g=$('grade'); F.forEach(function(f,i){ var a=document.createElement('a'); a.className='card'; a.href=f[2];
+    var n=document.createElement('i'); n.textContent=String(i+1); var h=document.createElement('h3'); h.textContent=f[0];
+    var p=document.createElement('p'); p.textContent=f[1]; var u=document.createElement('u'); u.textContent='Abrir a ferramenta';
+    a.appendChild(n); a.appendChild(h); a.appendChild(p); a.appendChild(u); g.appendChild(a); });
+  $('titulo').textContent='Suas 8 ferramentas do Deyel Vendor Management';
+  $('sub').textContent='Use uma por vez ou siga a jornada de A a Z, com os dados da sua operação. Este navegador já fica com o acesso guardado.';
+  $('selo').hidden=false; $('hub').hidden=false; $('vendor').hidden=false;
+}
+function negar(t,p){ $('titulo').textContent='Acesso às 8 ferramentas'; $('sub').textContent='O acesso é pelo link enviado para o seu e-mail corporativo.';
+  $('aviso-t').textContent=t; $('aviso-p').textContent=p; $('aviso').hidden=false; }
+var q=new URLSearchParams(location.search), novo=q.get('t'), guardado=Acesso.ler();
+if(novo){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+var t=novo||(guardado&&guardado.t);
+if(!t) return negar('Você ainda não tem acesso neste navegador','Peça o acesso com o seu e-mail corporativo. O link chega por e-mail em alguns minutos.');
+function recusar(){ Acesso.sair(); negar('Este link não vale mais','O acesso gratuito vai até 15/01, ou o link chegou incompleto. Peça um novo acesso ou fale com o time comercial.'); }
+Acesso.validar(t,true).then(function(j){
+  if(j&&j.ok){ Acesso.guardar(t,j.ate); mostrarHub(); return; }
+  if(novo&&guardado&&guardado.t!==novo) return Acesso.validar(guardado.t,true).then(function(k){ if(k&&k.ok) mostrarHub(); else recusar(); }, mostrarHub);
+  recusar();
+}, function(){ if(novo) Acesso.guardar(novo,''); mostrarHub(); /* validador fora do ar: não barra quem tem link */ });
+})();
+</script>
+</body>
+</html>

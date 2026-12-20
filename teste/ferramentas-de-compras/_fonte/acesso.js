@@ -1,0 +1,28 @@
+/* Acesso às ferramentas de compras (20/12/2026).
+   O link pessoal chega por e-mail e traz o código em ?t=. Esta biblioteca guarda o código no navegador,
+   confere com a Diana e, nas páginas das ferramentas, manda para o cadastro quem não tem acesso.
+   Uso nas ferramentas: <script src="/ferramentas-de-compras/assets/acesso.js" data-exigir></script> */
+(function(){
+'use strict';
+var A = window.Acesso = {};
+var DIANA = window.ACESSO_DIANA || 'https://diana-ocqi7adrrq-rj.a.run.app';
+var CHAVE = 'ob_acesso';
+var eu = document.currentScript;
+A.LP = (eu && eu.getAttribute('data-lp')) || '/ferramentas-de-compras/';
+A.ler = function(){ try{ var v=JSON.parse(localStorage.getItem(CHAVE)||'null'); return v && v.t ? v : null; }catch(e){ return null; } };
+A.guardar = function(t, ate){ try{ localStorage.setItem(CHAVE, JSON.stringify({t:t, ate:ate||''})); }catch(e){} };
+A.sair = function(){ try{ localStorage.removeItem(CHAVE); }catch(e){} };
+A.codigo = function(){ var v=A.ler(); return v ? v.t : ''; };
+A.vencido = function(v){ return !!(v && v.ate && Date.now() > Date.parse(v.ate)); };
+A.validar = function(t, entrada){
+  return fetch(DIANA + '/acesso/validar?t=' + encodeURIComponent(t) + (entrada ? '&e=entrada' : ''))
+    .then(function(r){ if(!r.ok) throw new Error('validador'); return r.json(); });
+};
+A.irParaCadastro = function(){ var q=location.search||''; location.replace(A.LP + q + (q?'&':'?') + 'de=' + encodeURIComponent(location.pathname)); };
+// Páginas das ferramentas: sem código guardado, ou com código vencido, vai para o cadastro.
+if (eu && eu.hasAttribute('data-exigir')) {
+  var v = A.ler();
+  if (!v || A.vencido(v)) { A.sair(); A.irParaCadastro(); }
+  else A.validar(v.t).then(function(j){ if (j && j.ok === false) { A.sair(); A.irParaCadastro(); } }).catch(function(){ /* validador fora: segue */ });
+}
+})();
