@@ -2,9 +2,16 @@
 # calculadoras precisa ser controlada").
 #
 # O que faz: 4 vezes por dia (5h37, 10h37, 15h37 e 20h37 de Brasília), a partir
-# dos servidores do GitHub, abre as 8 páginas do site, a lista de UF da
-# calculadora (pelo proxy do motor) e o teste de saúde do serviço das ferramentas. Só faz leituras (GET), as
-# mesmas que um visitante faz; não publica nada, não altera o site e não usa segredos.
+# dos servidores do GitHub, abre as 10 páginas do site, a lista de UF da
+# calculadora (pelo proxy do motor), o teste de saúde do serviço das ferramentas e o validador do link de
+# acesso (Diana). Só faz leituras (GET), as mesmas que um visitante faz; não publica nada, não altera o site
+# e não usa segredos.
+#
+# Desde 20/12/2026 as ferramentas ficam atrás de um cadastro: a LP /ferramentas-de-compras/ pede e-mail
+# corporativo e celular, o link de acesso chega por e-mail e abre /ferramentas-de-compras/acesso/, e as 7
+# páginas das ferramentas levam para a LP quem não tem o acesso (assets/acesso.js com data-exigir). A página
+# do Vendor tem só uma chamada para a LP. A vigia confere esse desenho: se a trava sair de uma página, ou a
+# chamada sair do Vendor, é falha.
 #
 # Para onde vai o resultado: uma anotação "vigia-ferramentas" nesta execução, com um JSON. A rotina do Claude
 # "Ferramentas de compras e calculadora — vigia" lê essa anotação pela API do GitHub e avisa o Paulo quando
@@ -44,6 +51,9 @@ jobs:
           SITE = "https://www.optarisbrasil.com"
           FERR = "https://ferramentas-compras-sadpik5z4a-rj.a.run.app/api/ferramentas"
           CALC = "https://calculadora-rtc-proxy-ocqi7adrrq-rj.a.run.app/api/calculadora"
+          # Validador do link de acesso às ferramentas (serviço da Diana). Um código inválido precisa voltar
+          # {"ok": false, ...}: é uma leitura, não grava nada e não envia e-mail.
+          ACESSO = "https://diana-ocqi7adrrq-rj.a.run.app/acesso/validar?t=vigia"
           # Versão do motor publicada pela Receita (06/12/2026): o primeiro "## [x.y.z] - AAAA-MM-DD" do CHANGELOG
           RECEITA = "https://raw.githubusercontent.com/ReceitaFederal/calculadora-rtc-regime-regular/main/CHANGELOG.md"
           # Os três repositórios da Receita copiados para o nosso motor (18/12/2026): último commit de cada um.
@@ -60,22 +70,28 @@ jobs:
               "/ferramentas-de-compras/buscador-de-fornecedores/",
               "/ferramentas-de-compras/spend-analysis/",
           ]
+          LP = "/ferramentas-de-compras/"
+          TRAVA = 'assets/acesso.js" data-exigir'  # sem acesso, a página leva para a LP
           # (id, caminho, nome, textos que precisam estar na página)
           PAGINAS = [
-              ("a", "/calculadora-reforma-tributaria/", "Calculadora de CBS e IBS", ["Calculadora de CBS e IBS"]),
-              ("b", "/gestao-de-compras-e-fornecedores/", "Página do Vendor (cartões das ferramentas)",
-               ['id="teste-o-vendor"'] + ['href="%s"' % c for c in CARTOES]),
+              ("a", "/calculadora-reforma-tributaria/", "Calculadora de CBS e IBS", ["Calculadora de CBS e IBS", TRAVA]),
+              ("b", "/gestao-de-compras-e-fornecedores/", "Página do Vendor (chamada para as ferramentas)",
+               ['id="teste-o-vendor"', 'href="%s"' % LP]),
               ("c", "/ferramentas-de-compras/fornecedores-na-reforma/", "Seus fornecedores na Reforma",
-               ["Seus fornecedores na Reforma Tributária"]),
+               ["Seus fornecedores na Reforma Tributária", TRAVA]),
               ("d", "/ferramentas-de-compras/comparador-de-cotacoes/", "Comparador de cotações",
-               ["Compare cotações pelo custo real"]),
-              ("e", "/ferramentas-de-compras/spend-analysis/", "Raio-x do gasto", ["Raio-x do seu gasto com compras"]),
+               ["Compare cotações pelo custo real", TRAVA]),
+              ("e", "/ferramentas-de-compras/spend-analysis/", "Raio-x do gasto", ["Raio-x do seu gasto com compras", TRAVA]),
               ("f", "/ferramentas-de-compras/gerador-de-rfq/", "Gerador de RFQ",
-               ["Monte um pedido de cotação (RFQ) em um minuto"]),
+               ["Monte um pedido de cotação (RFQ) em um minuto", TRAVA]),
               ("g", "/ferramentas-de-compras/buscador-de-fornecedores/", "Buscador de fornecedores",
-               ["Ache 5 fornecedores para cotar"]),
+               ["Ache 5 fornecedores para cotar", TRAVA]),
               ("h", "/ferramentas-de-compras/calculadora-icms/", "Calculadora de ICMS com IBS e CBS",
-               ["Calculadora de ICMS com IBS e CBS"]),
+               ["Calculadora de ICMS com IBS e CBS", TRAVA]),
+              ("i", LP, "LP de cadastro das ferramentas (destino dos anúncios)",
+               ["Preencha para ter acesso a todas as 8 ferramentas", "/ferramentas-de-compras/assets/enviar.js"]),
+              ("j", "/ferramentas-de-compras/acesso/", "Página de entrada das ferramentas (link do e-mail)",
+               ["/ferramentas-de-compras/assets/acesso.js"] + CARTOES),
           ]
 
 
@@ -137,6 +153,20 @@ jobs:
                       return "lista de UFs incompleta"
                   return None
               return duas_tentativas(CALC + "/dados-abertos/ufs", 45, avaliar)[0]
+
+
+          def ver_acesso():
+              def avaliar(st, txt, err):
+                  if st != 200:
+                      return err or ("HTTP %s" % st)
+                  try:
+                      j = json.loads(txt)
+                  except Exception:
+                      return "resposta não é JSON"
+                  if not isinstance(j, dict) or j.get("ok") is not False:
+                      return "aceitou um código inválido ou respondeu fora do formato"
+                  return None
+              return duas_tentativas(ACESSO, 45, avaliar)[0]
 
 
           def ver_saude():
@@ -266,10 +296,11 @@ jobs:
               out = {"v": 1, "em": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
               # Tudo ao mesmo tempo: no pior caso (tudo fora do ar) a execução termina em cerca de 4 minutos.
-              with ThreadPoolExecutor(max_workers=len(PAGINAS) + 4) as pool:
+              with ThreadPoolExecutor(max_workers=len(PAGINAS) + 5) as pool:
                   f_pag = [pool.submit(ver_pagina, caminho, textos) for _, caminho, _, textos in PAGINAS]
                   f_proxy, f_saude, f_receita = pool.submit(ver_proxy), pool.submit(ver_saude), pool.submit(ver_receita)
                   f_repos = pool.submit(ver_repos_receita)
+                  f_acesso = pool.submit(ver_acesso)
 
               ruins = []
               for (pid, caminho, nome, textos), f in zip(PAGINAS, f_pag):
@@ -285,6 +316,13 @@ jobs:
                   out["calculadora"]["erro"] = motivo[:160]
                   falhas.append("Calculadora de CBS e IBS sem resposta do motor (%s). Efeito: a lista de UF não carrega e a "
                                 "calculadora não calcula." % motivo[:120])
+
+              motivo = f_acesso.result()
+              out["acesso"] = {"ok": motivo is None}
+              if motivo:
+                  out["acesso"]["erro"] = motivo[:160]
+                  falhas.append("Validador do link de acesso às ferramentas com falha (%s). Efeito: quem se cadastra na LP "
+                                "não recebe o e-mail de acesso, e o link de quem já recebeu deixa de ser conferido." % motivo[:120])
 
               motivo, j = f_saude.result()
               if motivo:
