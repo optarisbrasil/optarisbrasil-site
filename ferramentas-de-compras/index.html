@@ -263,7 +263,12 @@ this.setState({ utm: { source: q.get('utm_source') || '', medium: q.get('utm_med
 }
 submit(e) {
 if (e && e.preventDefault) e.preventDefault();
-const s = this.state;
+// 21/12/2026: o preenchimento automático do celular às vezes muda o campo sem avisar a página. Lê o que está
+// de fato nos campos antes de validar, para não recusar (nem apagar) o que a pessoa está vendo na tela.
+const campo = (id, atual) => { const el = document.getElementById(id); return el && typeof el.value === 'string' ? el.value : atual; };
+let celTela = String(campo('f-cel', this.state.cel) || '').replace(/\D/g, ''); if (celTela.indexOf('55') === 0 && celTela.length > 11) celTela = celTela.slice(2);
+const s = Object.assign({}, this.state, { email: campo('f-email', this.state.email), name: campo('f-name', this.state.name), company: campo('f-company', this.state.company), role: campo('f-role', this.state.role), cel: celTela.slice(0, 11) });
+this.setState({ email: s.email, name: s.name, company: s.company, role: s.role, cel: s.cel });
 const free = ['gmail.com','googlemail.com','hotmail.com','hotmail.com.br','outlook.com','outlook.com.br','live.com','live.com.br','msn.com','yahoo.com','yahoo.com.br','icloud.com','me.com','bol.com.br','uol.com.br','terra.com.br','ig.com.br','globo.com','globomail.com','r7.com','oi.com.br','aol.com','proton.me','protonmail.com','zoho.com','gmx.com','mail.com'];
 const email = s.email.trim().toLowerCase();
 const domain = email.split('@')[1] || '';
