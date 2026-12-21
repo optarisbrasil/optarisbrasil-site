@@ -40,10 +40,16 @@ F.tagRegime = function(r){ var t=F.el('span',F.REGIMES[r]||r,'tag '+(r==='simple
 
 // ---- Chamadas
 F.getJSON = function(url){ return fetch(url).then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok) throw new Error(j.erro||j.detail||('HTTP '+r.status)); return j; }); }); };
+// 21/12/2026: o serviço das ferramentas só responde a quem traz o código do link de acesso (cabeçalho X-Acesso).
+// Sem código, ou com código recusado pelo serviço (401), a pessoa volta para o cadastro.
 F.post = function(rota, corpo){
-  return fetch(F.API+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)})
+  var A = window.Acesso, cab = {'Content-Type':'application/json'}, cod = A && A.codigo ? A.codigo() : '';
+  if (cod) cab['X-Acesso'] = cod;
+  return fetch(F.API+rota,{method:'POST',headers:cab,body:JSON.stringify(corpo)})
     .catch(function(){ throw new Error('A análise demorou mais do que o esperado ou a conexão caiu. Tente de novo; se o arquivo for grande, envie a planilha para comercial@optarisbrasil.com e devolvemos o resultado.'); })
-    .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok){ var e=new Error(j.erro||('Não foi possível concluir a análise (HTTP '+r.status+').')); e.status=r.status; throw e; } return j; }); });
+    .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok){
+      if (r.status===401 && j.acesso===false && A && A.irParaCadastro) { A.sair(); A.irParaCadastro(); }
+      var e=new Error(j.erro||('Não foi possível concluir a análise (HTTP '+r.status+').')); e.status=r.status; throw e; } return j; }); });
 };
 
 // ---- Destino (UF e município), pelo proxy do motor da Receita
