@@ -423,6 +423,7 @@ $('f').addEventListener('submit',function(ev){
      state.sim=sim;
      render(x.j,valor,data);
      if(window.gtag) gtag('event',auto?'calculadora_reaberta':'calculadora_cbs_ibs',{tipo:state.tipo});
+     if(!auto && window.Acesso && Acesso.uso) Acesso.uso('cbsibs');
    }).catch(function(){ showErr('Serviço de cálculo indisponível no momento. Tente novamente em instantes.'); })
    .then(function(){ btn.disabled=false; btn.textContent='Calcular'; });
 });

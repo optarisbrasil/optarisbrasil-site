@@ -18,6 +18,9 @@ A.validar = function(t, entrada){
   return fetch(DIANA + '/acesso/validar?t=' + encodeURIComponent(t) + (entrada ? '&e=entrada' : ''))
     .then(function(r){ if(!r.ok) throw new Error('validador'); return r.json(); });
 };
+// 21/12/2026: avisa a Diana qual ferramenta foi usada (só o nome dela, nunca os dados digitados). Falha não atrapalha o uso.
+A.uso = function(ferramenta){ var t=A.codigo(); if(!t || !ferramenta) return;
+  try{ fetch(DIANA + '/acesso/uso', {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain'}, body:JSON.stringify({t:t, f:ferramenta})}).catch(function(){}); }catch(e){} };
 A.irParaCadastro = function(){ var q=location.search||''; location.replace(A.LP + q + (q?'&':'?') + 'de=' + encodeURIComponent(location.pathname)); };
 // Páginas das ferramentas: sem código guardado, ou com código vencido, vai para o cadastro.
 if (eu && eu.hasAttribute('data-exigir')) {

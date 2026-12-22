@@ -159,6 +159,8 @@
     res.innerHTML=h;
     if(!usou){usou=true;try{if(window.gtag)gtag('event','calculadora_icms',{page_path:location.pathname});}catch(e){}}
   }
+  // 21/12/2026: conta o uso na primeira mudança feita pela pessoa (o cálculo de abertura da página não conta)
+  var contou=false;function contar(e){if(contou||!e.isTrusted)return;contou=true;if(window.Acesso&&Acesso.uso)Acesso.uso('icms');}document.addEventListener('input',contar);$('chips').addEventListener('click',contar);
   ['valor','aliq','cbs','ibs'].forEach(function(id){$(id).addEventListener('input',calc);});
   document.querySelectorAll('input[name=regra]').forEach(function(r){r.addEventListener('change',calc);});
   $('aliq').addEventListener('input',function(){var v=num(this.value);document.querySelectorAll('#chips button').forEach(function(b){b.classList.toggle('on',Number(b.dataset.v)===v);});});

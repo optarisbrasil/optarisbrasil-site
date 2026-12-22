@@ -18,7 +18,15 @@ var BLOCKED=['gmail','googlemail','hotmail','outlook','live','msn','yahoo','ymai
 F.pessoal = function(em){ var d=(em.split('@')[1]||'').toLowerCase().trim(), label=d.split('.')[0]; return BLOCKED.some(function(b){ return b.indexOf('.')>-1 ? (d===b||d.slice(-(b.length+1))==='.'+b) : label===b; }); };
 
 F.utm = (function(){ try{ var q=new URLSearchParams(location.search), o={}, any=false; ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ var v=q.get(k); if(v){ o[k]=v.slice(0,120); any=true; } }); if(any){ sessionStorage.setItem('ob_utm',JSON.stringify(o)); return o; } var s=sessionStorage.getItem('ob_utm'); return s?JSON.parse(s):{}; }catch(e){ return {}; } })();
-F.evento = function(nome, params){ try{ if(window.gtag) gtag('event', nome, params||{}); }catch(e){} };
+// 21/12/2026: cada análise feita também vai para o registro de uso por pessoa (assets/acesso.js, A.uso)
+var USO = {'Spend Analysis':'raiox','Buscador de fornecedores':'busca','Gerador de RFQ':'rfq','Comparador de cotações':'comparador','Fornecedores na Reforma':'reforma'};
+var USO_2033 = ['ferramenta_projecao_cenario','ferramenta_relatorio_projecao','ferramenta_projeto_salvo'], uso2033 = false;
+F.evento = function(nome, params){
+  try{ if(window.gtag) gtag('event', nome, params||{}); }catch(e){}
+  try{ var A=window.Acesso; if(!A || !A.uso) return;
+    if(nome==='ferramenta_analise') A.uso(USO[(params||{}).ferramenta]);
+    else if(!uso2033 && USO_2033.indexOf(nome)>-1){ uso2033=true; A.uso('custo2033'); } }catch(e){}
+};
 
 // ---- Formatação
 var BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
