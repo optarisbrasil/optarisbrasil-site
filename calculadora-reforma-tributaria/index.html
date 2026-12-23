@@ -13,7 +13,7 @@
 <script src="/ferramentas-de-compras/assets/acesso.js" data-exigir></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de CBS e IBS para compras | Optaris do Brasil</title>
-<meta name="description" content="Simule CBS e IBS de um item de compra com o motor de cálculo oficial da Receita Federal (código aberto). Memória de cálculo e base legal em cada resultado.">
+<meta name="description" content="Simule CBS e IBS de um item de compra com o motor de cálculo de código aberto publicado pela Receita Federal. Memória de cálculo e base legal em cada resultado.">
 <link rel="canonical" href="https://www.optarisbrasil.com/calculadora-reforma-tributaria/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Calculadora de CBS e IBS para compras">
@@ -137,7 +137,7 @@ details p{font-size:13.5px;margin:8px 0}
 
 <section class="hero"><div class="in">
   <h1>Calculadora de CBS e IBS para compras</h1>
-  <p>Informe o item que você compra e veja quanto de CBS e IBS incide, com a memória de cálculo e a base legal. O cálculo usa o motor oficial da Receita Federal, publicado em código aberto.</p>
+  <p>Informe o item que você compra e veja quanto de CBS e IBS incide, com a memória de cálculo e a base legal. O cálculo usa o motor de código aberto publicado pela Receita Federal. O resultado é uma simulação: confira com o seu contador.</p>
 </div></section>
 
 <main class="wrap">
@@ -197,7 +197,7 @@ details p{font-size:13.5px;margin:8px 0}
 </main>
 
 <div class="legal">
-  Simulação informativa feita com o motor de cálculo de código aberto da Receita Federal (licença MIT), <span id="ver">…</span>. Esta página não é a calculadora oficial da Receita e não substitui a orientação de contador ou advogado tributarista. Os valores digitados são enviados ao motor apenas para o cálculo. Se você pedir a memória por e-mail, guardamos seu e-mail, cargo e os dados da simulação, conforme a <a href="../codigo-de-etica/">Código de Ética</a>|<a href="https://br.deyel.com/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.
+  <b>Simulação, não é dado oficial.</b> É uma ferramenta de simulação para a área de compras, não uma ferramenta contábil ou fiscal. O cálculo usa o motor de código aberto publicado pela Receita Federal (licença MIT), <span id="ver">…</span>, com as premissas indicadas, mas o resultado não é da Receita. O resultado depende do que você informa: NCM ou NBS, enquadramento tributário, regime do fornecedor, município, valor ou alíquota incorretos levam a um resultado incorreto. Regimes específicos, benefícios fiscais e situações particulares podem não estar cobertos. Confira sempre os dados e o resultado com um contador ou advogado tributarista antes de decidir. Não substitui a apuração dos tributos. Esta página não é a calculadora oficial da Receita. A Optaris do Brasil não tem vínculo com a Receita Federal, que não valida nem endossa esta ferramenta. Os valores digitados são enviados ao motor apenas para o cálculo. Se você pedir a memória por e-mail, guardamos seu e-mail, cargo e os dados da simulação, conforme a <a href="../codigo-de-etica/">Código de Ética</a>|<a href="https://br.deyel.com/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.
 </div>
 <footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="https://github.com/ReceitaFederal" rel="noopener">Código da Receita Federal</a></footer>
 
@@ -225,7 +225,7 @@ function personal(em){ var d=(em.split('@')[1]||'').toLowerCase().trim(), label=
 var utm=(function(){ try{ var q=new URLSearchParams(location.search), o={}, any=false; ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ var v=q.get(k); if(v){ o[k]=v.slice(0,120); any=true; } }); if(any){ sessionStorage.setItem('ob_utm',JSON.stringify(o)); return o; } var s=sessionStorage.getItem('ob_utm'); return s?JSON.parse(s):{}; }catch(e){ return {}; } })();
 function dBR(d){ var p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
 function simLink(s){ var q=['t='+s.tipo,'c='+s.cod,'v='+s.valor,'d='+s.data,'uf='+s.uf,'m='+s.mun,'e='+(s.enq==='000|000001'?'geral':s.enq.replace('|','-'))]; if(s.prem) q.push('pc='+s.prem[0],'pu='+s.prem[1],'pm='+s.prem[2]); return BASE_URL+'?'+q.join('&')+'&utm_medium=email&utm_campaign=calculadora-cbs-ibs'; }
-function simResumo(s){ var k=s.enq.split('|')[1]; return ((s.tipo==='ncm'?'produto NCM ':'serviço NBS ')+s.cod+', '+BRL.format(s.valor)+', '+(k==='000001'?'regime geral':'enquadramento '+k)+', '+s.munNome+'/'+s.uf+', operação em '+dBR(s.data)+'.'+(s.prem?' Premissas: CBS '+s.prem[0]+'%, IBS estadual '+s.prem[1]+'%, IBS municipal '+s.prem[2]+'%.':'')+(MOTOR?' Motor de cálculo da Receita Federal: '+textoMotor(MOTOR)+'.':'')+' Mera simulação: não é dado oficial.').replace(/\u00a0/g,' '); }
+function simResumo(s){ var k=s.enq.split('|')[1]; return ((s.tipo==='ncm'?'produto NCM ':'serviço NBS ')+s.cod+', '+BRL.format(s.valor)+', '+(k==='000001'?'regime geral':'enquadramento '+k)+', '+s.munNome+'/'+s.uf+', operação em '+dBR(s.data)+'.'+(s.prem?' Premissas: CBS '+s.prem[0]+'%, IBS estadual '+s.prem[1]+'%, IBS municipal '+s.prem[2]+'%.':'')+(MOTOR?' Motor de cálculo da Receita Federal: '+textoMotor(MOTOR)+'.':'')+' Mera simulação: não é dado oficial. Confira os dados e o resultado com um contador.').replace(/\u00a0/g,' '); }
 
 // memória do motor vem crua ("R$ 12000.00000000", "0.900000%"): formata no padrão brasileiro
 function fmtMemoria(t){ return String(t)
@@ -461,7 +461,7 @@ function render(j,valor,data){
     .forEach(function(x){ ul.appendChild(el('li', x[0]+': '+x[1])); });
   pq.appendChild(ul);
   pq.appendChild(el('p','Referências: CBS de 10,4% em 2027: alíquota de referência de 10,5%, fixada pelo Senado (Resolução nº 61/2026), menos 0,1 ponto (LC 214/2025); a de 2028 ainda será fixada e aqui repete a de 2027; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). As alíquotas de 2027 em diante podem ser alteradas em "Premissas".'));
-  var av=el('p'); av.appendChild(el('b','Mera simulação. ')); av.appendChild(document.createTextNode('Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista.')); pq.appendChild(av);
+  var av=el('p'); av.appendChild(el('b','Mera simulação. ')); av.appendChild(document.createTextNode('Não é dado oficial e não deve ser usada como tal. É uma ferramenta de simulação para a área de compras, não uma ferramenta contábil ou fiscal. O resultado depende do que você informa: NCM ou NBS, enquadramento tributário, município, valor ou alíquota incorretos levam a um resultado incorreto. Regimes específicos, benefícios fiscais e situações particulares podem não estar cobertos. Confira sempre os dados e o resultado com um contador ou advogado tributarista antes de decidir. Não substitui a apuração dos tributos. A Optaris do Brasil não tem vínculo com a Receita Federal, que não valida nem endossa esta ferramenta.')); pq.appendChild(av);
   out.appendChild(pq);
   var pr=el('button','Imprimir ou salvar em PDF','noprint'); pr.type='button'; pr.style.cssText='margin-top:14px;background:none;border:1px solid #b6cfe8;border-radius:6px;padding:9px 14px;cursor:pointer;font-family:inherit;color:#02132d'; pr.addEventListener('click',function(){ window.print(); }); out.appendChild(pr);
   if(!state.reopened) capture(out, state.sim);

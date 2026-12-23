@@ -152,7 +152,7 @@ F.textoMotor = function(m){
 F.linhaMotor = function(m){ return [F.ROTULO_MOTOR, F.textoMotor(m)]; };
 
 // ---- Premissas e aviso de simulação (05/12/2026): toda saída mostra as premissas usadas e deixa claro que é simulação
-F.AVISO = 'Simulação para estudo e planejamento. Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista. As alíquotas de 2027 em diante são premissas e podem ser alteradas na própria ferramenta.';
+F.AVISO = 'Não é dado oficial e não deve ser usada como tal. É uma ferramenta de simulação para a área de compras, não uma ferramenta contábil ou fiscal. O resultado depende do que você informa: NCM ou NBS, enquadramento tributário, regime do fornecedor, município, valor ou alíquota incorretos levam a um resultado incorreto. Regimes específicos, benefícios fiscais e situações particulares podem não estar cobertos. Confira sempre os dados e o resultado com um contador ou advogado tributarista antes de decidir. Não substitui a apuração dos tributos. A Optaris do Brasil não tem vínculo com a Receita Federal, que não valida nem endossa esta ferramenta. As alíquotas de 2027 em diante são premissas e podem ser alteradas na própria ferramenta.';
 F.FONTE_2027 = 'Referências: CBS de 10,4% em 2027: alíquota de referência de 10,5%, fixada pelo Senado (Resolução nº 61/2026), menos 0,1 ponto (LC 214/2025); a de 2028 ainda será fixada e aqui repete a de 2027; IBS de 0,05% estadual + 0,05% municipal em 2027 e 2028 (LC 214/2025). Cálculo pelo motor de código aberto da Receita Federal.';
 F.metaCSV = null; // [[rótulo, valor], ...] da última simulação, anexado aos arquivos exportados
 F.linhasPremissas = function(pm, extra){

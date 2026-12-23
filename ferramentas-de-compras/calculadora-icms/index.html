@@ -125,7 +125,7 @@
 </main>
 
 <div class="legal">
-  Simulação informativa, com as premissas indicadas. Não substitui a orientação de contador ou advogado tributarista. Nenhum dado digitado sai do seu navegador.
+  <b>Simulação, não é dado oficial.</b> É uma ferramenta de simulação para a área de compras, não uma ferramenta contábil ou fiscal. A conta é da Optaris, com as premissas indicadas, e não usa o motor da Receita Federal. O resultado depende do que você informa: alíquota, base de cálculo ou valor incorretos levam a um resultado incorreto. Reduções de base, substituição tributária, benefícios fiscais e regras próprias de cada estado podem não estar cobertos. Confira sempre os dados e o resultado com um contador ou advogado tributarista antes de decidir. Não substitui a apuração dos tributos. Nenhum dado digitado sai do seu navegador.
 </div>
 <footer class="foot">Optaris do Brasil S.A. · 56 anos · 3 continentes · 10 países · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a></footer>
 
@@ -155,7 +155,7 @@
     h+='<div class="cmp"><div class="box"><small>Sem IBS/CBS na base</small><strong>'+brl(icmsSem)+'</strong></div><div class="box alert"><small>Com IBS/CBS na base</small><strong>'+brl(icmsCom)+'</strong><em>+'+brl(dif)+' ('+n(difP,1)+'%)</em></div></div>';
     h+='<div class="box big" style="margin-top:8px"><small>Total da nota (mercadoria + ICMS + IBS + CBS)</small><strong>'+brl(nota)+'</strong></div>';
     h+='<div class="xl"><b>Dica para o Excel</b> — com a alíquota na célula A1 (ex.: 18%) e o total antes do ICMS em B1:<code>Fator: =1-A1</code><code>Base: =B1/(1-A1)</code><code>ICMS: =ARRED(B1/(1-A1)*A1;2)</code></div>';
-    h+='<div class="info warn" style="margin-top:8px"><b>Premissas e índices desta simulação</b><br>Valor da mercadoria '+brl(V)+' · ICMS '+n(a*100,2)+'% · CBS '+n(c*100,2)+'% · IBS '+n(i*100,2)+'% · '+(com?'IBS e CBS na base do ICMS (entendimento da Sefaz-SP e da Sefa-PR)':'sem IBS e CBS na base (regra de 2026)')+'<br>Referências: CBS de referência de 10,5% em 2027, fixada pelo Senado (Resolução nº 61/2026), menos 0,1 ponto; IBS de 0,1% em 2027 e 2028 (LC 214/2025).<br><b>Mera simulação.</b> Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos nem a orientação de contador ou advogado tributarista.</div>';
+    h+='<div class="info warn" style="margin-top:8px"><b>Premissas e índices desta simulação</b><br>Valor da mercadoria '+brl(V)+' · ICMS '+n(a*100,2)+'% · CBS '+n(c*100,2)+'% · IBS '+n(i*100,2)+'% · '+(com?'IBS e CBS na base do ICMS (entendimento da Sefaz-SP e da Sefa-PR)':'sem IBS e CBS na base (regra de 2026)')+'<br>Referências: CBS de referência de 10,5% em 2027, fixada pelo Senado (Resolução nº 61/2026), menos 0,1 ponto; IBS de 0,1% em 2027 e 2028 (LC 214/2025).<br><b>Mera simulação.</b> Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos. É uma ferramenta para a área de compras, não uma ferramenta contábil ou fiscal. Alíquota, base ou valor informados incorretamente levam a um resultado incorreto. Confira sempre os dados e o resultado com um contador ou advogado tributarista antes de decidir.</div>';
     res.innerHTML=h;
     if(!usou){usou=true;try{if(window.gtag)gtag('event','calculadora_icms',{page_path:location.pathname});}catch(e){}}
   }
