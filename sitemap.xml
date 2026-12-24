@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://www.optarisbrasil.com/publicacoes/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -119,5 +119,17 @@
     <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.optarisbrasil.com/publicacoes/guia-reforma-tributaria-em-compras/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.optarisbrasil.com/publicacoes/guia-software-de-gestao-de-fornecedores/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
