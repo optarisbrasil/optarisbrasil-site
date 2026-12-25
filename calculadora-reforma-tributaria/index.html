@@ -519,8 +519,6 @@ function capture(out,sim){
   ft.i.setAttribute('inputmode','numeric'); ft.i.addEventListener('input',function(){ ft.i.value=mascaraCel(ft.i.value); });
   var fc=field('cap-cargo','Cargo (opcional)','text','cargo','organization-title','Ex.: Gerente de Compras',80);
   f.appendChild(fe.w); f.appendChild(ft.w); f.appendChild(fc.w);
-  var hp=el('div',null,'hp'); hp.setAttribute('aria-hidden','true');
-  var hpi=document.createElement('input'); hpi.type='text'; hpi.name='ob_hp'; hpi.tabIndex=-1; hpi.autocomplete='off'; hp.appendChild(hpi); f.appendChild(hp);
   var o1=check('cap-o1',TXT_ONE), o2=check('cap-o2',TXT_MKT);
   f.appendChild(o1.l); f.appendChild(o2.l);
   var err=el('div',null,'info err'); err.setAttribute('role','alert'); err.hidden=true; f.appendChild(err);
@@ -545,7 +543,6 @@ function capture(out,sim){
     if(btn.disabled) return;
     err.hidden=true; fe.i.removeAttribute('aria-invalid');
     var email=fe.i.value.trim(), cargo=fc.i.value.trim(), cel=ft.i.value.trim();
-    if(hpi.value){ return done(email||'o seu e-mail'); } // preenchido por robô: não envia
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Informe um e-mail válido.',fe.i);
     if(personal(email)) return fail(MSG_CORP,fe.i);
     if(!celOk(cel)) return fail('Informe o celular com DDD, no formato (00) 00000-0000.',ft.i);

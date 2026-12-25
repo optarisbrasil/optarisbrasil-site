@@ -216,7 +216,6 @@ F.captura = function(cont, o){
   ft.i.setAttribute('inputmode','numeric'); ft.i.addEventListener('input',function(){ ft.i.value=F.mascaraCel(ft.i.value); });
   var row=F.el('div',null,'row'); row.appendChild(fe.w); row.appendChild(ft.w); f.appendChild(row);
   var row2=F.el('div',null,'row'); row2.style.marginTop='12px'; row2.appendChild(fc.w); f.appendChild(row2);
-  var hp=F.el('div',null,'hp'); hp.setAttribute('aria-hidden','true'); var hpi=document.createElement('input'); hpi.type='text'; hpi.name='ob_hp'; hpi.tabIndex=-1; hpi.autocomplete='off'; hp.appendChild(hpi); f.appendChild(hp);
   function check(id,t){ var l=F.el('label',null,'opt'); l.htmlFor=id; var i=document.createElement('input'); i.type='checkbox'; i.id=id; l.appendChild(i); l.appendChild(F.el('span',t)); return {l:l,i:i}; }
   var o1=check('cap-o1',TXT_ONE), o2=check('cap-o2',TXT_MKT); f.appendChild(o1.l); f.appendChild(o2.l);
   var err=F.el('div',null,'info err'); err.setAttribute('role','alert'); err.hidden=true; f.appendChild(err);
@@ -229,7 +228,6 @@ F.captura = function(cont, o){
   f.addEventListener('submit',function(ev){
     ev.preventDefault(); if(btn.disabled) return; err.hidden=true;
     var email=fe.i.value.trim(), cargo=fc.i.value.trim(), cel=ft.i.value.trim();
-    if(hpi.value){ return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Informe um e-mail válido.',fe.i);
     if(F.pessoal(email)) return fail('Use o e-mail da empresa.',fe.i);
     if(!F.celOk(cel)) return fail('Informe o celular com DDD, no formato (00) 00000-0000.',ft.i);
