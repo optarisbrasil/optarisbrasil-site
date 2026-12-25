@@ -115,7 +115,6 @@ html{scroll-behavior:smooth}
 <label for="f-cel" style="font-size:16px;font-weight:500">Celular / WhatsApp</label>
 <input id="f-cel" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="20" value="{{ cel }}" onChange="{{ onCel }}" style="height:48px;padding:0 13px;font-size:16px;border:1px solid #6B7A90;border-radius:4px;box-sizing:border-box;width:100%">
 </div>
-<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><input type="text" name="ob_hp" tabindex="-1" autocomplete="off" value="{{ hp }}" onChange="{{ onHp }}"></div>
 <input type="hidden" name="origem" value="Ferramentas de compras">
 <input type="hidden" name="campanha" value="{{ campanha }}">
 <input type="hidden" name="utm_source" value="{{ utm.source }}">
@@ -252,13 +251,18 @@ html{scroll-behavior:smooth}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { name: '', email: '', company: '', role: '', cel: '', hp: '', sending: false, error: '', submitted: false, open: -1, utm: { source: '', medium: '', campaign: '', content: '' } };
+this.state = { name: '', email: '', company: '', role: '', cel: '', sending: false, error: '', submitted: false, open: -1, utm: { source: '', medium: '', campaign: '', content: '' } };
 }
 componentDidMount() {
 try {
 const q = new URLSearchParams(window.location.search);
 this.setState({ utm: { source: q.get('utm_source') || '', medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '', content: q.get('utm_content') || '' } });
 } catch (e) {}
+}
+// 25/12/2026: o que está de fato nos campos. Sem isto, escolher o cargo apagava o que o preenchimento automático tinha posto.
+tela() {
+const v = (id, k) => { const el = document.getElementById(id); return el && typeof el.value === 'string' ? el.value : this.state[k]; };
+return { name: v('f-name', 'name'), email: v('f-email', 'email'), company: v('f-company', 'company'), role: v('f-role', 'role'), cel: v('f-cel', 'cel') };
 }
 submit(e) {
 if (e && e.preventDefault) e.preventDefault();
@@ -279,7 +283,7 @@ else if (s.company.trim().length < 2) error = 'Informe a empresa.';
 else if (!s.role) error = 'Escolha o seu cargo.';
 else if (!/^[1-9][1-9]9\d{8}$/.test(s.cel.replace(/\D/g, ''))) error = 'Informe o celular com DDD, no formato (00) 00000-0000.';
 if (error) { this.setState({ error: error }); return; }
-if (s.hp) return;
+// 25/12/2026: o campo oculto contra robôs saiu. O preenchimento automático pode preenchê-lo, e aí o envio parava sem aviso.
 const dados = { email: email, nome: s.name.trim(), empresa: s.company.trim(), cargo: s.role, telefone: s.cel, campanha: 'lp-comprador|' + (s.utm.content || s.utm.campaign || 'direto'), utm: s.utm };
 // No site, window.LP_ENVIAR grava no HubSpot, pede o acesso e dispara o evento Lead, só depois desta validação.
 if (typeof window.LP_ENVIAR !== 'function') { this.setState({ error: '', submitted: true }); return; }
@@ -296,19 +300,18 @@ notSubmitted: !s.submitted,
 submitted: s.submitted,
 hasError: !!s.error,
 error: s.error,
-name: s.name, email: s.email, company: s.company, role: s.role, cel: s.cel, hp: s.hp, sending: s.sending,
+name: s.name, email: s.email, company: s.company, role: s.role, cel: s.cel, sending: s.sending,
 btnLabel: s.sending ? 'Enviando…' : 'Receber o acesso por e-mail',
 consent: 'Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar o acesso e entrar em contato por WhatsApp e e-mail sobre este assunto (para parar, responda SAIR), conforme a LGPD e a',
 priv: 'https://br.deyel.com/privacidade/',
 firstName: first,
 utm: s.utm,
 campanha: 'lp-comprador|' + (s.utm.content || s.utm.campaign || 'direto'),
-onName: (e) => this.setState({ name: e.target.value }),
-onEmail: (e) => this.setState({ email: e.target.value }),
-onCompany: (e) => this.setState({ company: e.target.value }),
-onRole: (e) => this.setState({ role: e.target.value }),
-onHp: (e) => this.setState({ hp: e.target.value }),
-onCel: (e) => { let d = String(e.target.value || '').replace(/\D/g, ''); if (d.indexOf('55') === 0 && d.length > 11) d = d.slice(2); d = d.slice(0, 11); this.setState({ cel: !d ? '' : d.length <= 2 ? '(' + d : d.length <= 7 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7) }); },
+onName: (e) => this.setState({ ...this.tela(), name: e.target.value }),
+onEmail: (e) => this.setState({ ...this.tela(), email: e.target.value }),
+onCompany: (e) => this.setState({ ...this.tela(), company: e.target.value }),
+onRole: (e) => this.setState({ ...this.tela(), role: e.target.value }),
+onCel: (e) => { let d = String(e.target.value || '').replace(/\D/g, ''); if (d.indexOf('55') === 0 && d.length > 11) d = d.slice(2); d = d.slice(0, 11); this.setState({ ...this.tela(), cel: !d ? '' : d.length <= 2 ? '(' + d : d.length <= 7 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7) }); },
 onSubmit: (e) => this.submit(e),
 pairs: [
 { before: 'Solicitação por e-mail, aprovação na planilha e status cobrado por telefone.', after: 'A compra corre num fluxo só: cada etapa tem dono e prazo, e você vê com quem ela está e quanto tempo vai levar.' },
