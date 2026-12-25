@@ -15,6 +15,7 @@
 <meta property="og:description" content="Comprador: teste grátis, com os seus dados, 8 ferramentas do Deyel Vendor Management. Busca de fornecedores, pedido de cotação, comparador pelo custo real e CBS e IBS do item. Acesso por e-mail corporativo, até 15/01.">
 <meta property="og:url" content="https://www.optarisbrasil.com/ferramentas-de-compras/">
 <meta property="og:image" content="https://www.optarisbrasil.com/og-vendor-calculadora-v1.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.optarisbrasil.com/#org", "name": "Optaris do Brasil Serviços de Tecnologia S.A.", "url": "https://www.optarisbrasil.com/", "taxID": "60.815.759/0001-54"}, {"@type": "WebPage", "@id": "https://www.optarisbrasil.com/ferramentas-de-compras/", "url": "https://www.optarisbrasil.com/ferramentas-de-compras/", "name": "8 ferramentas de compras do Deyel Vendor Management", "description": "Comprador: teste grátis, com os seus dados, 8 ferramentas do Deyel Vendor Management. Busca de fornecedores, pedido de cotação, comparador pelo custo real e CBS e IBS do item. Acesso por e-mail corporativo, até 15/01.", "inLanguage": "pt-BR", "publisher": {"@id": "https://www.optarisbrasil.com/#org"}, "mainEntity": {"@id": "https://www.optarisbrasil.com/ferramentas-de-compras/#lista"}}, {"@type": "ItemList", "@id": "https://www.optarisbrasil.com/ferramentas-de-compras/#lista", "name": "Ferramentas de compras do Deyel Vendor Management", "numberOfItems": 8, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Raio-x do gasto", "description": "Suba a planilha dos seus gastos com fornecedores. Montamos a sua curva ABC e mostramos onde negociar e ganhar mais sinergias, melhorando o seu processo de compras."}, {"@type": "ListItem", "position": 2, "name": "Busca de fornecedores", "description": "Digite o produto ou serviço que você quer comprar. Até 10 empresas que fornecem, com nome, CNPJ e análise básica de conformidade federal: situação na Receita, CEIS, CNEP e trabalho escravo. O item segue direto para o pedido de cotação."}, {"@type": "ListItem", "position": 3, "name": "Pedido de cotação (RFQ)", "description": "Descreva, do seu jeito, o que precisa comprar. O agente de IA monta o pedido de cotação para você."}, {"@type": "ListItem", "position": 4, "name": "Comparador de cotações", "description": "Traga as propostas dos fornecedores. As propostas lado a lado, pelo custo real depois do crédito de CBS e IBS, com o motor de cálculo da Receita Federal."}, {"@type": "ListItem", "position": 5, "name": "CBS e IBS do item", "description": "Informe o NCM do produto ou o NBS do serviço. Quanto de imposto, com CBS e IBS, tem essa compra."}, {"@type": "ListItem", "position": 6, "name": "ICMS com IBS e CBS", "description": "Calcule o ICMS do item com IBS e CBS. A base nova do ICMS, que vale a partir de 2027."}, {"@type": "ListItem", "position": 7, "name": "Fornecedores na Reforma", "description": "Suba a sua carteira de fornecedores. O crédito ganho e perdido com cada fornecedor na Reforma."}, {"@type": "ListItem", "position": 8, "name": "Custo das compras até 2033", "description": "Planeje as suas compras ao longo da transição. O custo por fornecedor e por estado, com relatório para a área tributária."}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://www.optarisbrasil.com/"}, {"@type": "ListItem", "position": 2, "name": "Gestão de Compras e Fornecedores", "item": "https://www.optarisbrasil.com/gestao-de-compras-e-fornecedores/"}, {"@type": "ListItem", "position": 3, "name": "Ferramentas de compras", "item": "https://www.optarisbrasil.com/ferramentas-de-compras/"}]}]}</script>
 <script src="/support.js"></script>
 <script type="text/javascript" id="hs-script-loader" async defer src="https://js.hs-scripts.com/45901870.js"></script>
 <script>(function(){try{var q=new URLSearchParams(location.search),o={},a=0;['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){var v=q.get(k);if(v)a=(o[k]=v.slice(0,120),1);});if(a)sessionStorage.setItem('ob_utm',JSON.stringify(o));}catch(e){};})();</script>
@@ -58,21 +59,110 @@ html{scroll-behavior:smooth}
 <!-- As 8 ferramentas -->
 <section id="ferramentas" style="background:#FFFFFF">
 <div style="max-width:860px;margin:0 auto;padding:21px 21px 34px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
-<sc-for list="{{ tools }}" as="t" hint-placeholder-count="8">
 <div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
-<button type="button" onClick="{{ t.toggle }}" aria-expanded="{{ t.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
-<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">{{ t.n }}</span>
-<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">{{ t.name }}</span>
-<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t.sign }}</span>
+<button type="button" onClick="{{ t1.toggle }}" aria-expanded="{{ t1.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
+<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">1</span>
+<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">Raio-x do gasto</span>
+<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t1.sign }}</span>
 </button>
-<div style="display:{{ t.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
+<div style="display:{{ t1.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
 <span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ FAZ</span>
-<span style="font-size:16px;line-height:1.5;color:#1F2937">{{ t.does }}</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Suba a planilha dos seus gastos com fornecedores.</span>
 <span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ VÊ</span>
-<span style="font-size:16px;line-height:1.5;color:#1F2937">{{ t.sees }}</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Montamos a sua curva ABC e mostramos onde negociar e ganhar mais sinergias, melhorando o seu processo de compras.</span>
 </div>
 </div>
-</sc-for>
+<div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
+<button type="button" onClick="{{ t2.toggle }}" aria-expanded="{{ t2.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
+<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">2</span>
+<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">Busca de fornecedores</span>
+<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t2.sign }}</span>
+</button>
+<div style="display:{{ t2.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ FAZ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Digite o produto ou serviço que você quer comprar.</span>
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ VÊ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Até 10 empresas que fornecem, com nome, CNPJ e análise básica de conformidade federal: situação na Receita, CEIS, CNEP e trabalho escravo. O item segue direto para o pedido de cotação.</span>
+</div>
+</div>
+<div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
+<button type="button" onClick="{{ t3.toggle }}" aria-expanded="{{ t3.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
+<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">3</span>
+<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">Pedido de cotação (RFQ)</span>
+<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t3.sign }}</span>
+</button>
+<div style="display:{{ t3.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ FAZ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Descreva, do seu jeito, o que precisa comprar.</span>
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ VÊ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">O agente de IA monta o pedido de cotação para você.</span>
+</div>
+</div>
+<div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
+<button type="button" onClick="{{ t4.toggle }}" aria-expanded="{{ t4.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
+<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">4</span>
+<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">Comparador de cotações</span>
+<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t4.sign }}</span>
+</button>
+<div style="display:{{ t4.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ FAZ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Traga as propostas dos fornecedores.</span>
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ VÊ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">As propostas lado a lado, pelo custo real depois do crédito de CBS e IBS, com o motor de cálculo da Receita Federal.</span>
+</div>
+</div>
+<div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
+<button type="button" onClick="{{ t5.toggle }}" aria-expanded="{{ t5.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
+<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">5</span>
+<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">CBS e IBS do item</span>
+<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t5.sign }}</span>
+</button>
+<div style="display:{{ t5.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ FAZ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Informe o NCM do produto ou o NBS do serviço.</span>
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ VÊ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Quanto de imposto, com CBS e IBS, tem essa compra.</span>
+</div>
+</div>
+<div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
+<button type="button" onClick="{{ t6.toggle }}" aria-expanded="{{ t6.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
+<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">6</span>
+<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">ICMS com IBS e CBS</span>
+<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t6.sign }}</span>
+</button>
+<div style="display:{{ t6.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ FAZ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Calcule o ICMS do item com IBS e CBS.</span>
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ VÊ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">A base nova do ICMS, que vale a partir de 2027.</span>
+</div>
+</div>
+<div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
+<button type="button" onClick="{{ t7.toggle }}" aria-expanded="{{ t7.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
+<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">7</span>
+<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">Fornecedores na Reforma</span>
+<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t7.sign }}</span>
+</button>
+<div style="display:{{ t7.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ FAZ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Suba a sua carteira de fornecedores.</span>
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ VÊ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">O crédito ganho e perdido com cada fornecedor na Reforma.</span>
+</div>
+</div>
+<div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
+<button type="button" onClick="{{ t8.toggle }}" aria-expanded="{{ t8.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
+<span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">8</span>
+<span style="flex:1 1 auto;min-width:0;font-family:Lato,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#02132D">Custo das compras até 2033</span>
+<span style="flex:0 0 auto;font-size:26px;line-height:1;font-weight:700;color:#0A5EB0">{{ t8.sign }}</span>
+</button>
+<div style="display:{{ t8.display }};padding:0 13px 13px 62px;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ FAZ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Planeje as suas compras ao longo da transição.</span>
+<span style="font-size:14px;font-weight:700;letter-spacing:1px;color:#0A5EB0">VOCÊ VÊ</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">O custo por fornecedor e por estado, com relatório para a área tributária.</span>
+</div>
+</div>
 </div>
 </section>
 
@@ -159,18 +249,66 @@ html{scroll-behavior:smooth}
 <p style="margin:0;font-size:16px;line-height:1.5;color:#4B5563">As ferramentas mostram uma etapa de cada vez. No Vendor, todas trabalham juntas, da solicitação ao pagamento.</p>
 </div>
 <div style="display:flex;flex-direction:column;gap:13px">
-<sc-for list="{{ pairs }}" as="p" hint-placeholder-count="6">
 <div style="display:flex;flex-wrap:wrap;gap:13px">
 <div style="flex:1 1 300px;min-width:0;background:#F2F6FB;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
 <span style="font-size:16px;font-weight:700;letter-spacing:2px;color:#4B5563">HOJE</span>
-<span style="font-size:16px;line-height:1.5;color:#1F2937">{{ p.before }}</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Solicitação por e-mail, aprovação na planilha e status cobrado por telefone.</span>
 </div>
 <div style="flex:1 1 300px;min-width:0;background:#02132D;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
 <span style="font-size:16px;font-weight:700;letter-spacing:2px;color:{{accent}}">COM O VENDOR</span>
-<span style="font-size:16px;line-height:1.5;color:#FFFFFF">{{ p.after }}</span>
+<span style="font-size:16px;line-height:1.5;color:#FFFFFF">A compra corre num fluxo só: cada etapa tem dono e prazo, e você vê com quem ela está e quanto tempo vai levar.</span>
 </div>
 </div>
-</sc-for>
+<div style="display:flex;flex-wrap:wrap;gap:13px">
+<div style="flex:1 1 300px;min-width:0;background:#F2F6FB;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:#4B5563">HOJE</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Proposta que chega em PDF e vira comparação feita à mão.</span>
+</div>
+<div style="flex:1 1 300px;min-width:0;background:#02132D;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:{{accent}}">COM O VENDOR</span>
+<span style="font-size:16px;line-height:1.5;color:#FFFFFF">Mapa de compras pronto, com preço, prazo e histórico de entrega, nos pesos que a sua empresa escolheu.</span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:13px">
+<div style="flex:1 1 300px;min-width:0;background:#F2F6FB;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:#4B5563">HOJE</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Certidão de fornecedor vencida, descoberta tarde.</span>
+</div>
+<div style="flex:1 1 300px;min-width:0;background:#02132D;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:{{accent}}">COM O VENDOR</span>
+<span style="font-size:16px;line-height:1.5;color:#FFFFFF">Aviso antes de vencer, cobrança automática ao fornecedor e até bloqueio de pagamento.</span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:13px">
+<div style="flex:1 1 300px;min-width:0;background:#F2F6FB;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:#4B5563">HOJE</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Atraso que só aparece quando o prazo já estourou.</span>
+</div>
+<div style="flex:1 1 300px;min-width:0;background:#02132D;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:{{accent}}">COM O VENDOR</span>
+<span style="font-size:16px;line-height:1.5;color:#FFFFFF">Alerta por e-mail e WhatsApp antes de estourar, e o caso sobe para quem decide.</span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:13px">
+<div style="flex:1 1 300px;min-width:0;background:#F2F6FB;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:#4B5563">HOJE</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Relatório que alguém precisa montar toda semana.</span>
+</div>
+<div style="flex:1 1 300px;min-width:0;background:#02132D;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:{{accent}}">COM O VENDOR</span>
+<span style="font-size:16px;line-height:1.5;color:#FFFFFF">Painel de compras como primeira tela do gestor. Ninguém precisa pedir relatório.</span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:13px">
+<div style="flex:1 1 300px;min-width:0;background:#F2F6FB;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:#4B5563">HOJE</span>
+<span style="font-size:16px;line-height:1.5;color:#1F2937">Contratos, pedidos e pagamentos em sistemas diferentes.</span>
+</div>
+<div style="flex:1 1 300px;min-width:0;background:#02132D;border-radius:8px;padding:21px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<span style="font-size:16px;font-weight:700;letter-spacing:2px;color:{{accent}}">COM O VENDOR</span>
+<span style="font-size:16px;line-height:1.5;color:#FFFFFF">Tudo no mesmo fluxo, mantendo o seu ERP: o dado chega à etapa certa, sem redigitação.</span>
+</div>
+</div>
 </div>
 </div>
 </section>
@@ -186,9 +324,14 @@ html{scroll-behavior:smooth}
 </div>
 <div style="flex:618 1 460px;min-width:0;display:flex;flex-direction:column;gap:34px">
 <div style="display:flex;flex-wrap:wrap;gap:13px">
-<sc-for list="{{ steps }}" as="s" hint-placeholder-count="8">
-<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">{{ s.n }}</span>{{ s.name }}</span>
-</sc-for>
+<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">1</span>Requisição</span>
+<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">2</span>Aprovação por alçada</span>
+<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">3</span>Cotação</span>
+<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">4</span>Pedido</span>
+<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">5</span>Contrato</span>
+<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">6</span>Recebimento e nota</span>
+<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">7</span>Fatura</span>
+<span style="display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #D8E1EE;border-radius:55px;padding:8px 21px 8px 8px;font-size:16px;font-weight:500;color:#02132D"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">8</span>Pagamento</span>
 </div>
 <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:21px">
 <li style="display:flex;flex-direction:column;gap:8px"><strong style="font-size:21px;font-family:Lato,sans-serif;color:#02132D">Você não troca o que já funciona</strong><span style="font-size:16px;line-height:1.5;color:#4B5563">Integra por API com SAP, TOTVS, Oracle, Dynamics 365, Senior, Sankhya e outros.</span></li>
@@ -322,7 +465,7 @@ pairs: [
 { before: 'Relatório que alguém precisa montar toda semana.', after: 'Painel de compras como primeira tela do gestor. Ninguém precisa pedir relatório.' },
 { before: 'Contratos, pedidos e pagamentos em sistemas diferentes.', after: 'Tudo no mesmo fluxo, mantendo o seu ERP: o dado chega à etapa certa, sem redigitação.' }
 ],
-tools: [{"name": "Raio-x do gasto", "does": "Suba a planilha dos seus gastos com fornecedores.", "sees": "Montamos a sua curva ABC e mostramos onde negociar e ganhar mais sinergias, melhorando o seu processo de compras."}, {"name": "Busca de fornecedores", "does": "Digite o produto ou serviço que você quer comprar.", "sees": "Até 10 empresas que fornecem, com nome, CNPJ e análise básica de conformidade federal: situação na Receita, CEIS, CNEP e trabalho escravo. O item segue direto para o pedido de cotação."}, {"name": "Pedido de cotação (RFQ)", "does": "Descreva, do seu jeito, o que precisa comprar.", "sees": "O agente de IA monta o pedido de cotação para você."}, {"name": "Comparador de cotações", "does": "Traga as propostas dos fornecedores.", "sees": "As propostas lado a lado, pelo custo real depois do crédito de CBS e IBS, com o motor de cálculo da Receita Federal."}, {"name": "CBS e IBS do item", "does": "Informe o NCM do produto ou o NBS do serviço.", "sees": "Quanto de imposto, com CBS e IBS, tem essa compra."}, {"name": "ICMS com IBS e CBS", "does": "Calcule o ICMS do item com IBS e CBS.", "sees": "A base nova do ICMS, que vale a partir de 2027."}, {"name": "Fornecedores na Reforma", "does": "Suba a sua carteira de fornecedores.", "sees": "O crédito ganho e perdido com cada fornecedor na Reforma."}, {"name": "Custo das compras até 2033", "does": "Planeje as suas compras ao longo da transição.", "sees": "O custo por fornecedor e por estado, com relatório para a área tributária."}].map((t, i) => ({ ...t, n: String(i + 1), open: s.open === i, sign: s.open === i ? '−' : '+', display: s.open === i ? 'flex' : 'none', toggle: () => this.setState({ open: s.open === i ? -1 : i }) })),
+...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => ['t' + (i + 1), { open: s.open === i, sign: s.open === i ? '−' : '+', display: s.open === i ? 'flex' : 'none', toggle: () => this.setState({ open: s.open === i ? -1 : i }) }])),
 steps: [
 { n: '1', name: 'Requisição' }, { n: '2', name: 'Aprovação por alçada' }, { n: '3', name: 'Cotação' }, { n: '4', name: 'Pedido' },
 { n: '5', name: 'Contrato' }, { n: '6', name: 'Recebimento e nota' }, { n: '7', name: 'Fatura' }, { n: '8', name: 'Pagamento' }
