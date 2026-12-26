@@ -83,6 +83,16 @@ section{padding:55px 0;scroll-margin:0}
 .cs p{grid-column:1/-1;max-width:44em}
 @media(min-width:760px){.cs article{grid-template-columns:minmax(0,1fr) minmax(0,2fr) 130px;gap:34px}.cs p{grid-column:2;grid-row:1}.cs img{grid-column:3;width:130px;object-position:right center}}
 .nt{font-size:14px;color:#4a5f7a;margin-top:13px}
+/* agentes de IA e governança */
+.ia{background:var(--tinta);color:#fff}
+.ia .g{display:grid;gap:34px;align-items:center}
+.ia .lead{font-size:clamp(18px,2.4vw,21px);line-height:1.5;margin-top:21px;max-width:34em}
+.ia h3{font-size:21px;line-height:1.25;margin-top:34px}
+.ia dl{margin:13px 0 0}.ia dl div{padding:13px 0;border-top:1px solid #35506f}.ia dt{font-weight:700;font-size:18px}.ia dd{margin:2px 0 0;color:#dbe7f4;max-width:36em}
+.lg{background:#fff;color:var(--tinta);border-radius:8px;padding:21px}
+.lg b.t{font-size:18px}.lg ul{list-style:none;margin:13px 0 0;padding:0}.lg li{padding:13px 0;border-top:1px solid var(--linha);line-height:1.4}
+.lg li strong{display:table;margin-top:5px;padding:3px 10px;border-radius:4px;font-size:14px}.lg .s1{background:#d9f2e8;color:#07583e}.lg .s2{background:#ffe9bf;color:#5c3b00}.lg .s3{background:#fbdedb;color:#8c1d18}
+@media(min-width:940px){.ia .g{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:55px}.lg{padding:34px}}
 .pg{background:var(--gelo)}.pg details{border-top:1px solid #9fbcd6}.pg details:last-of-type{border-bottom:1px solid #9fbcd6}
 .pg .l{margin-top:34px}.pg summary{padding:17px 34px 17px 0;font-weight:700;font-size:18px;cursor:pointer;list-style:none;position:relative}
 .pg summary::-webkit-details-marker{display:none}.pg summary::after{content:"+";position:absolute;right:5px;top:11px;font-size:26px;font-weight:400}.pg details[open] summary::after{content:"–"}
@@ -113,14 +123,14 @@ footer{background:var(--tinta);color:#dbe7f4;padding:34px 0;font-size:14px}foote
     <div class="qd" role="img" aria-label="Exemplo ilustrativo: a aprovação de um pedido está perto de vencer, a Deyel avisa a gerente por e-mail e WhatsApp, aciona o substituto e o pedido segue no prazo.">
       <header><b>Pedido 4471</b><span>Do pedido ao pagamento</span></header>
       <ol class="tr" id="tr"><li class="ok">Pedido</li><li class="ok">Estoque</li><li class="on">Aprovação</li><li>Entrega</li><li>Fatura</li></ol>
-      <div class="rl" id="rl"><output id="rg">00:40</output><p id="ms">Com a gerente, dentro do prazo.</p></div>
+      <div class="rl" id="rl"><output id="rg">00:40</output><p id="ms">Agente de IA conferiu o estoque. Agora está com a gerente.</p></div>
       <p class="ex">Exemplo ilustrativo</p>
     </div>
     <div class="fm" id="formulario">
       <h2>Conheça as automações</h2>
       <p>Escolha a que mais interessa à sua empresa. Nosso time entra em contato para explicar como ela funciona.</p>
       <form id="f" data-hs-do-not-collect="true" novalidate>
-        <label class="c" for="pr">Automação de interesse<select id="pr" name="processo"><option value="">Escolha uma</option><option>Compras, do pedido ao pagamento</option><option>Cotação</option><option>Homologação de fornecedores</option><option>Contratos</option><option>Ciclo de crédito</option><option>Sinistros de seguro</option><option>Processos em tempo real</option><option>Outra automação</option></select><span class="er" data-e="processo"></span></label>
+        <label class="c" for="pr">Automação de interesse<select id="pr" name="processo"><option value="">Escolha uma</option><option>Compras, do pedido ao pagamento</option><option>Cotação</option><option>Homologação de fornecedores</option><option>Contratos</option><option>Ciclo de crédito</option><option>Sinistros de seguro</option><option>Processos em tempo real</option><option>Agentes de IA com governança</option><option>Outra automação</option></select><span class="er" data-e="processo"></span></label>
         <label class="c" for="nm">Nome e sobrenome<input id="nm" name="nome" autocomplete="name" maxlength="200"><span class="er" data-e="nome"></span></label>
         <label class="c" for="em">E-mail corporativo<input id="em" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200"><span class="er" data-e="email"></span></label>
         <label class="c" for="co">Empresa<input id="co" name="company" autocomplete="organization" maxlength="200"><span class="er" data-e="company"></span></label>
@@ -133,6 +143,42 @@ footer{background:var(--tinta);color:#dbe7f4;padding:34px 0;font-size:14px}foote
     </div>
   </main>
 </div>
+
+<section><div class="w vd">
+  <div>
+    <h2>O atraso aparece antes de virar problema</h2>
+    <ol class="ps">
+      <li><b>Cada etapa tem um relógio</b><span>O tempo é medido e o prazo é definido, seja a tarefa de uma pessoa, de um sistema ou de um agente de IA.</span></li>
+      <li><b>A Deyel avisa antes</b><span>Quando o prazo está para estourar, o responsável recebe o alerta por WhatsApp e e-mail.</span></li>
+      <li><b>Sem resposta, o substituto entra</b><span>O caso passa para quem pode resolver, sem que alguém precise ligar para perguntar.</span></li>
+      <li><b>Você enxerga de ponta a ponta</b><span>Um painel em tempo real mostra etapas, gargalos, prazos em risco e com quem está cada tarefa.</span></li>
+    </ol>
+  </div>
+  <video controls playsinline preload="none" poster="m/relogio-do-processo.jpg" aria-label="Vídeo de 30 segundos sobre o relógio do processo na Deyel"><source src="m/relogio-do-processo.mp4" type="video/mp4"></video>
+</div></section>
+
+<section class="ia" id="agentes-de-ia"><div class="w g">
+  <div>
+    <h2>Agentes de IA trabalham no processo. Sua empresa continua no controle.</h2>
+    <p class="lead">Eles leem documentos, conferem dados e preparam decisões, ao lado das pessoas e dos sistemas. O relógio vale para todos.</p>
+    <h3>Toda ação de IA passa pela governança da Deyel</h3>
+    <dl>
+      <div><dt>Quem pode agir</dt><dd>A Deyel confere a identidade do agente antes de cada ação.</dd></div>
+      <div><dt>Até onde pode ir</dt><dd>As regras e os limites ficam na política da sua empresa, não no prompt.</dd></div>
+      <div><dt>Quando uma pessoa decide</dt><dd>Fora do limite, a ação é bloqueada ou vai para alguém aprovar.</dd></div>
+      <div><dt>O que foi feito</dt><dd>Cada decisão fica registrada em trilha de auditoria.</dd></div>
+    </dl>
+  </div>
+  <div class="lg">
+    <b class="t">O que os agentes fizeram no pedido 4471</b>
+    <ul>
+      <li>Leu a nota fiscal e conferiu com o pedido<strong class="s1">Executado</strong></li>
+      <li>Escolheu um fornecedor com preço acima da alçada<strong class="s2">Enviado à gerente para decidir</strong></li>
+      <li>Tentou mudar os dados bancários do fornecedor<strong class="s3">Bloqueado pela política</strong></li>
+    </ul>
+    <p class="ex">Exemplo ilustrativo</p>
+  </div>
+</div></section>
 
 <section id="automacoes"><div class="w">
   <h2>Automações que já rodam na Deyel</h2>
@@ -150,25 +196,13 @@ footer{background:var(--tinta);color:#dbe7f4;padding:34px 0;font-size:14px}foote
   <p class="nt">Resultados informados pelos clientes.</p>
 </div></section>
 
-<section><div class="w vd">
-  <div>
-    <h2>O atraso aparece antes de virar problema</h2>
-    <ol class="ps">
-      <li><b>Cada etapa tem um relógio</b><span>O tempo é medido e o prazo é definido, seja a tarefa de uma pessoa, de um sistema ou de um agente de IA.</span></li>
-      <li><b>A Deyel avisa antes</b><span>Quando o prazo está para estourar, o responsável recebe o alerta por WhatsApp e e-mail.</span></li>
-      <li><b>Sem resposta, o substituto entra</b><span>O caso passa para quem pode resolver, sem que alguém precise ligar para perguntar.</span></li>
-      <li><b>Você enxerga de ponta a ponta</b><span>Um painel em tempo real mostra etapas, gargalos, prazos em risco e com quem está cada tarefa.</span></li>
-    </ol>
-  </div>
-  <video controls playsinline preload="none" poster="m/relogio-do-processo.jpg" aria-label="Vídeo de 30 segundos sobre o relógio do processo na Deyel"><source src="m/relogio-do-processo.mp4" type="video/mp4"></video>
-</div></section>
-
 <section class="fr"><div class="w"><p>Controlar o evento é proteger o processo. E proteger o processo é faturar no prazo.</p></div></section>
 
 <section class="pg"><div class="w">
   <h2>Perguntas frequentes</h2>
   <div class="l">
     <details><summary>Preciso trocar meu ERP ou meu CRM?</summary><p>Não. A Deyel fica acima dos sistemas que a empresa já tem, como SAP, TOTVS, Oracle e Senior, e se liga a eles por conectores e APIs, inclusive em sistemas mais antigos.</p></details>
+    <details><summary>Posso usar a IA que minha empresa já contratou?</summary><p>Pode. A Deyel funciona com a IA que já vem na plataforma ou com o fornecedor de IA que a sua empresa escolher. As regras de governança são as mesmas.</p></details>
     <details><summary>Quem constrói os processos?</summary><p>Sua equipe, com a Diana, a IA da Deyel que cria aplicações e processos a partir de uma descrição em português. Se preferir, a fábrica de software da Optaris constrói com vocês.</p></details>
     <details><summary>Quanto custa a plataforma?</summary><p>O preço é mensal, fixo e em reais, a partir de R$ 2.570 por mês, com 1 aplicativo e 20 participantes, em contrato de 24 meses. O setup é de R$ 20 mil. Parametrização e customizações são cobradas à parte. O Vendor tem preço próprio, que nosso time informa.</p></details>
     <details><summary>O que acontece depois que eu envio?</summary><p>Nosso time entra em contato pelo celular ou pelo e-mail informado, explica como a automação funciona e responde às suas dúvidas.</p></details>
@@ -194,7 +228,7 @@ footer{background:var(--tinta);color:#dbe7f4;padding:34px 0;font-size:14px}foote
     rl.className='rl'+(fase===1||fase===2?' rs':fase===3?' ok':'');
     li[2].className=fase===3?'ok':'on'+(fase?' rs':'');li[3].className=fase===3?'on':'';
     var r=fase===3?'01:30':'00:'+(min<10?'0':'')+min;if(rg.textContent!==r)rg.textContent=r;
-    var m=['Com a gerente, dentro do prazo.','Vai atrasar. Gerente avisada por e-mail e WhatsApp.','Sem resposta. O substituto foi acionado.','Aprovado pelo substituto. O pedido segue no prazo.'][fase];if(ms.textContent!==m)ms.textContent=m;
+    var m=['Agente de IA conferiu o estoque. Agora está com a gerente.','Vai atrasar. Gerente avisada por e-mail e WhatsApp.','Sem resposta. O substituto foi acionado.','Aprovado pelo substituto. O pedido segue no prazo.'][fase];if(ms.textContent!==m)ms.textContent=m;
   }
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)cena(5);
   else{var ini=Date.now();cena(0);setInterval(function(){if(!d.hidden)cena(((Date.now()-ini)/1000)%15);},250);}
