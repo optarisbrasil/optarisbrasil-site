@@ -9,6 +9,11 @@ var DIANA = CFG.diana || 'https://diana-ocqi7adrrq-rj.a.run.app';
 var CONSENT = 'Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar o acesso e entrar em contato por WhatsApp e e-mail sobre as ferramentas e as soluções da Deyel (para parar, responda SAIR), conforme a LGPD e a Política de Privacidade.';
 var SUB_ONE = 336630888;
 function hutk(){ var m=document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/); return m?m[1]:''; }
+// 26/12/2026: evento LeadDecisor, só no pixel das campanhas, quando o cargo é de quem decide a compra.
+// Leva só a faixa do cargo; nenhum dado da pessoa. Dispara junto com o Lead (HubSpot aceitou o envio).
+var PIXEL = '897747875326962';
+var DECISOR = {'Coordenador ou gerente de compras':'coordenador_gerente', 'Diretor ou VP de suprimentos':'diretor_vp'};
+function decisor(cargo){ try { var c = DECISOR[cargo]; if (c && window.fbq) window.fbq('trackSingleCustom', PIXEL, 'LeadDecisor', {cargo:c}); } catch(e){} }
 function tel(v){ var d=String(v||'').replace(/\D/g,''); return d ? '+55 '+d.slice(0,2)+' '+d.slice(2) : ''; }
 window.LP_ENVIAR = function(d){
   var utm = d.utm || {};
@@ -23,7 +28,7 @@ window.LP_ENVIAR = function(d){
   var corpo = {fields:campos, context:ctx, legalConsentOptions:{consent:{consentToProcess:true, text:CONSENT,
     communications:[{value:true, subscriptionTypeId:SUB_ONE, text:'Quero receber o acesso às ferramentas.'}]}}};
   var hs = CFG.semHubSpot ? Promise.resolve() :
-    fetch(HS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}).catch(function(){});
+    fetch(HS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}).then(function(r){ if (r && r.ok) decisor(d.cargo); }).catch(function(){});
   return hs.then(function(){
     return fetch(DIANA + '/acesso/pedido', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({
       email:d.email, telefone:d.telefone, nome:d.nome, empresa:d.empresa, cargo:d.cargo,
