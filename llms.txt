@@ -130,3 +130,6 @@ Página: https://www.optarisbrasil.com/publicacoes/
   - Deploy nº 1 (08/10/2026), "O código estava congelado. Só no chat.": https://www.optarisbrasil.com/publicacoes/deploy-01-codigo-congelado/
   - Contraparte nº 2 (15/10/2026), "Quem leu o contrato?": https://www.optarisbrasil.com/publicacoes/contraparte-02-quem-leu-o-contrato/
   - Contraparte nº 1 (02/10/2026), "Dez minutos que custaram US$ 400 milhões": https://www.optarisbrasil.com/publicacoes/contraparte-01-dez-minutos/
+
+## Guias
+- [SLA de processos: como controlar prazos entre áreas](https://www.optarisbrasil.com/publicacoes/guia-sla-de-processos/): O que é SLA de processos, como definir o prazo de cada etapa, quais indicadores acompanhar e como agir antes do atraso, com exemplo de pedido ao pagamento.
