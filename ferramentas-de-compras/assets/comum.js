@@ -13,7 +13,7 @@ F.MOTOR = window.CALC_API_BASE || 'https://calculadora-rtc-proxy-ocqi7adrrq-rj.a
 F.HS_PORTAL = '45901870';
 F.HS_FORM = window.FERRAMENTAS_HS_FORM || '';
 F.SUB_ONE = 336630888; F.SUB_MKT = 336630886;
-F.PRIV = 'https://br.deyel.com/privacidade/';
+F.PRIV = 'https://www.optarisbrasil.com/politica-de-privacidade/';
 var BLOCKED=['gmail','googlemail','hotmail','outlook','live','msn','yahoo','ymail','icloud','me.com','mac.com','aol','proton','protonmail','gmx','zoho','uol','bol','terra','ig.com.br','globo.com','globomail','r7','oi.com.br','yandex','mail.com'];
 F.pessoal = function(em){ var d=(em.split('@')[1]||'').toLowerCase().trim(), label=d.split('.')[0]; return BLOCKED.some(function(b){ return b.indexOf('.')>-1 ? (d===b||d.slice(-(b.length+1))==='.'+b) : label===b; }); };
 

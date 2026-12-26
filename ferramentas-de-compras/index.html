@@ -219,7 +219,7 @@ html{scroll-behavior:smooth}
 <div role="alert" style="font-size:16px;line-height:1.4;color:#9B1C1C;background:#FDECEC;border-radius:4px;padding:13px">{{ error }}</div>
 </sc-if>
 <button type="submit" disabled="{{ sending }}" style="min-height:55px;border:0;border-radius:4px;background:{{accent}};color:#02132D;font-size:16px;font-weight:700;cursor:pointer">{{ btnLabel }}</button>
-<p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">Use o e-mail da empresa: endereços pessoais (Gmail, Hotmail, Outlook, Yahoo e similares) não são aceitos. {{ consent }} <a href="https://br.deyel.com/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">Use o e-mail da empresa: endereços pessoais (Gmail, Hotmail, Outlook, Yahoo e similares) não são aceitos. {{ consent }} <a href="https://www.optarisbrasil.com/politica-de-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
 </form>
 </sc-if>
 <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
@@ -450,7 +450,7 @@ error: s.error,
 name: s.name, email: s.email, company: s.company, role: s.role, cel: s.cel, sending: s.sending,
 btnLabel: s.sending ? 'Enviando…' : 'Receber o acesso por e-mail',
 consent: 'Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar o acesso e entrar em contato por WhatsApp e e-mail sobre as ferramentas e as soluções da Deyel (para parar, responda SAIR), conforme a LGPD e a',
-priv: 'https://br.deyel.com/privacidade/',
+priv: 'https://www.optarisbrasil.com/politica-de-privacidade/',
 firstName: first,
 utm: s.utm,
 campanha: 'lp-comprador|' + (s.utm.content || s.utm.campaign || 'direto'),

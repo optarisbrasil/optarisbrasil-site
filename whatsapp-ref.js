@@ -149,7 +149,7 @@
 
   // 4. "Falar com um especialista" (tráfego pago)
   var HS_PORTAL = '45901870', HS_FORM = 'ec61738a-2bf9-4522-8e45-6e0b9b41673d';
-  var PRIVACIDADE = 'https://br.deyel.com/privacidade/';
+  var PRIVACIDADE = 'https://www.optarisbrasil.com/politica-de-privacidade/';
   var PESSOAIS = ['gmail', 'googlemail', 'hotmail', 'outlook', 'live', 'msn', 'yahoo', 'ymail', 'icloud', 'me.com', 'mac.com', 'aol', 'proton', 'protonmail', 'gmx', 'zoho', 'uol', 'bol', 'terra', 'ig.com.br', 'globo.com', 'globomail', 'r7', 'oi.com.br', 'yandex', 'mail.com'];
   function pessoal(em) {
     var d = (em.split('@')[1] || '').toLowerCase().trim(), rot = d.split('.')[0];
