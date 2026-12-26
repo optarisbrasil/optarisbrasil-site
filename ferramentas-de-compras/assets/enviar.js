@@ -6,7 +6,7 @@
 var CFG = window.LP_CFG || {};
 var HS = 'https://api.hsforms.com/submissions/v3/integration/submit/45901870/bace2ec5-f157-4e89-b2db-1e907a1fab0b';
 var DIANA = CFG.diana || 'https://diana-ocqi7adrrq-rj.a.run.app';
-var CONSENT = 'Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar o acesso e entrar em contato por WhatsApp e e-mail sobre este assunto (para parar, responda SAIR), conforme a LGPD e a Política de Privacidade.';
+var CONSENT = 'Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para enviar o acesso e entrar em contato por WhatsApp e e-mail sobre as ferramentas e as soluções da Deyel (para parar, responda SAIR), conforme a LGPD e a Política de Privacidade.';
 var SUB_ONE = 336630888;
 function hutk(){ var m=document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/); return m?m[1]:''; }
 function tel(v){ var d=String(v||'').replace(/\D/g,''); return d ? '+55 '+d.slice(0,2)+' '+d.slice(2) : ''; }
