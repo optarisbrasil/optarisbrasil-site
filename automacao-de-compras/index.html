@@ -65,7 +65,7 @@ ol li i{grid-column:2;margin-bottom:6px}ol li::before{grid-row:span 3}
 .v{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 55px;margin-top:30px}.v p{margin-top:6px}.erp h3{color:var(--gold)}.q p{color:var(--mut)}
 @media(max-width:860px){.z{grid-template-columns:minmax(0,1fr);padding:26px 21px;gap:21px}.pl{grid-template-columns:minmax(0,1fr)}.pl>div{grid-template-columns:100px 1fr}.pl .lg{max-width:100px}.v{grid-template-columns:minmax(0,1fr)}.case li{padding-inline:0;gap:10px;grid-template-columns:72px 1fr auto}.case .now{padding-inline:8px}.hero{padding:28px 0 34px}.hero .w{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "f" "i";grid-template-rows:none}.card{padding:21px}ol{grid-template-columns:minmax(0,1fr)}li{padding-bottom:18px}.g{grid-template-columns:minmax(0,1fr)}section{padding:42px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style><script src="/automacao-de-compras/enviar.js"></script>
+</style><script src="/automacao-de-compras/enviar.js?v=2"></script>
 <script src="/whatsapp-ref.js" defer></script>
 </head><body>
 <header><div class="w"><b>OPTARIS DO BRASIL S.A.</b><span>Fabricante do Deyel Vendor Management</span></div></header>
@@ -101,11 +101,11 @@ ol li i{grid-column:2;margin-bottom:6px}ol li::before{grid-row:span 3}
 <footer><div class="w">Optaris do Brasil S.A. · 56 anos · 3 continentes · 10 países<br>Optaris do Brasil Serviços de Tecnologia S.A. · CNPJ 60.815.759/0001-54</div></footer>
 <script>{
 const $=i=>document.getElementById(i);
-const livres=['gmail.com','googlemail.com','hotmail.com','hotmail.com.br','outlook.com','outlook.com.br','live.com','live.com.br','msn.com','yahoo.com','yahoo.com.br','icloud.com','me.com','bol.com.br','uol.com.br','terra.com.br','ig.com.br','globo.com','globomail.com','r7.com','oi.com.br','aol.com','proton.me','protonmail.com','zoho.com','gmx.com','mail.com'];
+const pessoal=d=>{const r=d.split('.')[0];return ['gmail','googlemail','hotmail','outlook','live','msn','yahoo','ymail','rocketmail','icloud','me.com','mac.com','aol','proton','protonmail','pm.me','gmx','zoho','uol','bol','terra','ig.com.br','globo.com','globomail','r7','oi.com.br','yandex','mail.com','gmai','gamil','gmil','gmal','gmial','gmaio','gmaiil','hotmai','hotmal','hotmial','outlok','autlook'].some(b=>b.includes('.')?d===b||d.endsWith('.'+b):r===b)};
 const cel=()=>{let d=$('f-cel').value.replace(/\D/g,'');return d.startsWith('55')&&d.length>11?d.slice(2):d};
 $('f').addEventListener('submit',e=>{e.preventDefault();
 const m=$('f-email').value.trim().toLowerCase(),n=$('f-name').value.trim();
-const r=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)?['Informe um e-mail válido.','f-email']:livres.includes(m.split('@')[1])?['Use o e-mail corporativo. Gmail, Hotmail, Outlook, Yahoo e similares não são aceitos.','f-email']:n.length<2?['Informe o seu nome.','f-name']:$('f-company').value.trim().length<2?['Informe a empresa.','f-company']:!$('f-role').value?['Escolha o seu cargo.','f-role']:!/^[1-9][1-9]9\d{8}$/.test(cel())?['Informe o celular com DDD, no formato (00) 00000-0000.','f-cel']:null;
+const r=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)?['Informe um e-mail válido.','f-email']:pessoal(m.split('@')[1])?['Use o e-mail corporativo. Gmail, Hotmail, Outlook, Yahoo e similares não são aceitos.','f-email']:n.length<2?['Informe o seu nome.','f-name']:$('f-company').value.trim().length<2?['Informe a empresa.','f-company']:!$('f-role').value?['Escolha o seu cargo.','f-role']:!/^[1-9][1-9]9\d{8}$/.test(cel())?['Informe o celular com DDD, no formato (00) 00000-0000.','f-cel']:null;
 $('err').hidden=!r;if(r){$('err').textContent=r[0];$(r[1]).focus();return}
 const bt=$('f').querySelector('button'),tx=bt.textContent;bt.disabled=true;bt.textContent='Enviando…';
 window.LP_DEMO_ENVIAR({email:m,nome:n,empresa:$('f-company').value.trim(),cargo:$('f-role').value,celular:cel()}).then(()=>{

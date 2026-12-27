@@ -272,12 +272,12 @@ const campo = (id, atual) => { const el = document.getElementById(id); return el
 let celTela = String(campo('f-cel', this.state.cel) || '').replace(/\D/g, ''); if (celTela.indexOf('55') === 0 && celTela.length > 11) celTela = celTela.slice(2);
 const s = Object.assign({}, this.state, { email: campo('f-email', this.state.email), name: campo('f-name', this.state.name), company: campo('f-company', this.state.company), role: campo('f-role', this.state.role), cel: celTela.slice(0, 11) });
 this.setState({ email: s.email, name: s.name, company: s.company, role: s.role, cel: s.cel });
-const free = ['gmail.com','googlemail.com','hotmail.com','hotmail.com.br','outlook.com','outlook.com.br','live.com','live.com.br','msn.com','yahoo.com','yahoo.com.br','icloud.com','me.com','bol.com.br','uol.com.br','terra.com.br','ig.com.br','globo.com','globomail.com','r7.com','oi.com.br','aol.com','proton.me','protonmail.com','zoho.com','gmx.com','mail.com'];
+const pessoal = d=>{const r=d.split('.')[0];return ['gmail','googlemail','hotmail','outlook','live','msn','yahoo','ymail','rocketmail','icloud','me.com','mac.com','aol','proton','protonmail','pm.me','gmx','zoho','uol','bol','terra','ig.com.br','globo.com','globomail','r7','oi.com.br','yandex','mail.com','gmai','gamil','gmil','gmal','gmial','gmaio','gmaiil','hotmai','hotmal','hotmial','outlok','autlook'].some(b=>b.includes('.')?d===b||d.endsWith('.'+b):r===b)};
 const email = s.email.trim().toLowerCase();
 const domain = email.split('@')[1] || '';
 let error = '';
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) error = 'Informe um e-mail válido.';
-else if (free.indexOf(domain) >= 0) error = 'Use o e-mail corporativo. Gmail, Hotmail, Outlook, Yahoo e similares não são aceitos.';
+else if (pessoal(domain)) error = 'Use o e-mail corporativo. Gmail, Hotmail, Outlook, Yahoo e similares não são aceitos.';
 else if (s.name.trim().length < 2) error = 'Informe o seu nome.';
 else if (s.company.trim().length < 2) error = 'Informe a empresa.';
 else if (!s.role) error = 'Escolha o seu cargo.';
