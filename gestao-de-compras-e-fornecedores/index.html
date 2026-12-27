@@ -450,6 +450,16 @@ body{overflow-x:clip}
     }
     @media(max-width:700px){.oq-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:460px){.oq-cards{grid-template-columns:minmax(0,1fr)}}
+    .vx{display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:21px 55px;align-items:center;margin-top:34px;padding-top:34px;border-top:1px solid #dbe6f3;scroll-margin-top:118px}
+    .vx-h{margin:0;font-family:Lato,sans-serif;font-weight:900;font-size:clamp(22px,2.4vw,30px);line-height:1.2;color:#02132d;text-wrap:pretty}
+    .vx-h span{color:#0068b4}
+    .vx-p{margin:13px 0 0;font-size:16px;line-height:1.5;color:#4a5568;text-wrap:pretty}
+    .vx-c{display:flex;flex-wrap:wrap;gap:8px}
+    .vx-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #dbe6f3;border-radius:8px;padding:8px 13px;font-family:Lato,sans-serif;font-weight:700;font-size:14px;line-height:1.2;color:#1f2a3d;white-space:nowrap}
+    .vx-chip i{width:8px;height:8px;border-radius:50%;flex:none}
+    .vx-d{margin:13px 0 0;font-size:14px;line-height:1.5;color:#4a5568;text-wrap:pretty}
+    @media(max-width:900px){.vx{grid-template-columns:minmax(0,1fr);margin-top:21px;padding-top:21px}}
+    @media(max-width:460px){.oq-cards{gap:8px}.oq-card{padding:8px 13px;border-radius:8px}.oq-card h3{font-size:16px}}
   </style>
   <div style="max-width:1200px;margin:0 auto;padding:0 24px">
     <div class="oq">
@@ -475,32 +485,24 @@ body{overflow-x:clip}
       </div>
       </div>
     </div>
-    <div data-reveal="" style="margin-top:40px;padding-top:32px;border-top:1px solid #dbe6f3;max-width:980px"><p style="font-family:Lato,sans-serif;font-weight:900;font-size:clamp(26px,3.2vw,40px);line-height:1.12;color:#02132d;text-wrap:balance">O Deyel Vendor Management organiza todo o seu processo de trabalho.</p><p style="margin-top:12px;font-size:clamp(18px,1.9vw,23px);line-height:1.4;color:#0068b4;font-weight:500;text-wrap:balance">Informações, riscos, prazos e controles automatizados e na sua mão.</p></div>
-  </div>
-</section>
-
-<section id="integracao-erp" data-screen-label="01b Integração com os sistemas" data-noprint="" style="padding:30px 0;background:#fff;border-bottom:1px solid #e5e7eb">
-  <style>
-    .vx{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:18px 32px;flex-wrap:wrap}
-    .vx-t{flex:1 1 400px;max-width:470px}
-    .vx-c{flex:1 1 480px;display:flex;flex-wrap:wrap;gap:8px}
-    .vx-chip{display:inline-flex;align-items:center;gap:8px;background:#f4f8fd;border:1px solid #dbe6f3;border-radius:10px;padding:8px 12px;font-family:Lato,sans-serif;font-weight:700;font-size:14px;line-height:1.2;color:#1f2a3d;white-space:nowrap}
-    .vx-chip i{width:8px;height:8px;border-radius:50%;flex:none}
-  </style>
-  <div class="vx">
-    <div class="vx-t" data-reveal="">
-      <p style="font-family:Lato,sans-serif;font-weight:900;font-size:19px;line-height:1.25;color:#02132d;text-wrap:balance">Mantém o seu ERP. Completa o que ele não faz.</p>
-      <p style="font-size:15px;line-height:1.5;color:#555;margin-top:6px;text-wrap:pretty">Você não troca o que já funciona. Capturamos o dado onde ele estiver, no ERP, na contabilidade, no CRM ou na logística, e ele chega ao fluxo de compras na etapa em que é necessário, sem redigitação. A conexão é por API REST e SOAP.</p>
-    </div>
-    <div class="vx-c" data-reveal="" role="list" aria-label="Sistemas com os quais o Deyel Vendor Management se integra" style="transition-delay:.1s">
-      <span class="vx-chip" role="listitem"><i style="background:#0FAAFF"></i>SAP</span>
-      <span class="vx-chip" role="listitem"><i style="background:#1f8fff"></i>TOTVS</span>
-      <span class="vx-chip" role="listitem"><i style="background:#C74634"></i>Oracle</span>
-      <span class="vx-chip" role="listitem"><i style="background:#1b3a6b"></i>Oracle NetSuite</span>
-      <span class="vx-chip" role="listitem"><i style="background:#0067b8"></i>Dynamics 365</span>
-      <span class="vx-chip" role="listitem"><i style="background:#e30613"></i>Senior</span>
-      <span class="vx-chip" role="listitem"><i style="background:#00a859"></i>Sankhya</span>
-      <span role="listitem" style="align-self:center;padding:0 6px;font-size:14px;color:#555">e outros</span>
+    <div class="vx" id="integracao-erp">
+      <div class="vx-t" data-reveal="">
+        <p class="vx-h">O Deyel Vendor Management organiza todo o seu processo de trabalho. <span>Mantém o seu ERP e completa o que ele não faz.</span></p>
+        <p class="vx-p">Informações, riscos, prazos e controles automatizados na sua mão.</p>
+      </div>
+      <div class="vx-s" data-noprint="" data-reveal="" style="transition-delay:.1s">
+        <div class="vx-c" role="list" aria-label="Sistemas com os quais o Deyel Vendor Management se integra">
+          <span class="vx-chip" role="listitem"><i style="background:#0FAAFF"></i>SAP</span>
+          <span class="vx-chip" role="listitem"><i style="background:#1f8fff"></i>TOTVS</span>
+          <span class="vx-chip" role="listitem"><i style="background:#C74634"></i>Oracle</span>
+          <span class="vx-chip" role="listitem"><i style="background:#1b3a6b"></i>Oracle NetSuite</span>
+          <span class="vx-chip" role="listitem"><i style="background:#0067b8"></i>Dynamics 365</span>
+          <span class="vx-chip" role="listitem"><i style="background:#e30613"></i>Senior</span>
+          <span class="vx-chip" role="listitem"><i style="background:#00a859"></i>Sankhya</span>
+          <span role="listitem" style="align-self:center;padding:0 6px;font-size:14px;color:#555">e outros</span>
+        </div>
+        <p class="vx-d">Capturamos o dado onde ele estiver: no ERP, na contabilidade, no CRM ou na logística.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -669,6 +671,7 @@ body{overflow-x:clip}
     .jc-l li{display:flex;flex-wrap:wrap;gap:3px 21px;padding:13px 0;border-top:1px solid rgba(255,255,255,.22)}
     .jc-l strong{flex:0 0 221px;font-size:16px;line-height:1.5;font-weight:700;color:#fff}
     .jc-l span{flex:1 1 300px;min-width:0;font-size:16px;line-height:1.5;color:#dbe6f3;text-wrap:pretty}
+    @media(max-width:760px){.jc-l li{padding:8px 0}.jc-l strong{flex:1 1 100%}.jc-l span{display:none}}
     .jc-a{flex:382 1 280px;min-width:0;display:flex;flex-direction:column;gap:13px;position:sticky;top:144px}
     .jc-b{display:flex;align-items:center;justify-content:center;min-height:55px;padding:0 34px;border-radius:4px;background:#0496FF;color:#02132D;font-size:16px;font-weight:700;text-decoration:none}
     .jc-b:hover,.jc-b:focus-visible{background:#fff;outline:none}
