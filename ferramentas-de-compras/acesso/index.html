@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suas 8 ferramentas de compras | Deyel Vendor Management</title>
+<title>Suas 9 ferramentas de compras | Deyel Vendor Management</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@ var F=[
 ['ICMS com IBS e CBS','A base nova do ICMS, que vale a partir de 2027.','/ferramentas-de-compras/calculadora-icms/'],
 ['Fornecedores na Reforma','Suba a sua carteira e veja o crédito ganho e perdido com cada fornecedor.','/ferramentas-de-compras/fornecedores-na-reforma/'],
 ['Custo das compras até 2033','O custo por fornecedor e por estado, com relatório para a área tributária.','/ferramentas-de-compras/fornecedores-na-reforma/'],
-['Bônus: calculadora de PPV','Quanto você pagou a mais ou a menos que o preço de referência, e o efeito no CMV.','/ferramentas-de-compras/calculadora-ppv/']
+['Calculadora de PPV','Quanto você pagou a mais ou a menos que o preço de referência, e o efeito no CMV.','/ferramentas-de-compras/calculadora-ppv/']
 ];
 function $(i){return document.getElementById(i);}
 function mostrarHub(){
@@ -67,11 +67,11 @@ function mostrarHub(){
     var n=document.createElement('i'); n.textContent=String(i+1); var h=document.createElement('h3'); h.textContent=f[0];
     var p=document.createElement('p'); p.textContent=f[1]; var u=document.createElement('u'); u.textContent='Abrir a ferramenta';
     a.appendChild(n); a.appendChild(h); a.appendChild(p); a.appendChild(u); g.appendChild(a); });
-  $('titulo').textContent='Suas 8 ferramentas do Deyel Vendor Management';
+  $('titulo').textContent='Suas 9 ferramentas do Deyel Vendor Management';
   $('sub').textContent='Use uma por vez ou siga a jornada de A a Z, com os dados da sua operação. Este navegador já fica com o acesso guardado.';
   $('selo').hidden=false; $('hub').hidden=false; $('vendor').hidden=false;
 }
-function negar(t,p){ $('titulo').textContent='Acesso às 8 ferramentas'; $('sub').textContent='O acesso é pelo link enviado para o seu e-mail corporativo.';
+function negar(t,p){ $('titulo').textContent='Acesso às 9 ferramentas'; $('sub').textContent='O acesso é pelo link enviado para o seu e-mail corporativo.';
   $('aviso-t').textContent=t; $('aviso-p').textContent=p; $('aviso').hidden=false; }
 var q=new URLSearchParams(location.search), novo=q.get('t'), guardado=Acesso.ler();
 if(novo){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }

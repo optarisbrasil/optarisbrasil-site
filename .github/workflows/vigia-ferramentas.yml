@@ -92,7 +92,7 @@ jobs:
               ("k", "/ferramentas-de-compras/calculadora-ppv/", "Calculadora de PPV",
                ["Calculadora de PPV: variação do preço de compra", TRAVA]),
               ("i", LP, "LP de cadastro das ferramentas (destino dos anúncios)",
-               ["Preencha para ter acesso a todas as 8 ferramentas", "/ferramentas-de-compras/assets/enviar.js"]),
+               ["Preencha para ter acesso a todas as 9 ferramentas", "/ferramentas-de-compras/assets/enviar.js"]),
               ("j", "/ferramentas-de-compras/acesso/", "Página de entrada das ferramentas (link do e-mail)",
                ["/ferramentas-de-compras/assets/acesso.js"] + CARTOES),
           ]
