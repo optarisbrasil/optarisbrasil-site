@@ -147,6 +147,26 @@
     try { a.href = linkFinal(a.href, ok && ok.email); } catch (e) { /* mantém o link original */ }
   }, true);
 
+  // 27/12/2026: caixa opcional "Autorizo ... falar comigo por WhatsApp" (id ob-wa) dos formulários de contato.
+  // Marcada, a autorização vai na mensagem e no texto de consentimento do envio ao HubSpot. Qualquer erro aqui
+  // manda o envio original, sem mudança: o lead nunca se perde por causa da caixa.
+  var TXT_WA = 'Autorizo a Optaris do Brasil a falar comigo por WhatsApp sobre este pedido.';
+  function comAutorizacao(url, op) {
+    try {
+      var cx = document.getElementById('ob-wa');
+      if (!cx || !cx.checked || !op || typeof op.body !== 'string' || String(url).indexOf('api.hsforms.com/submissions/v3/integration/submit/') < 0) return op;
+      var c = JSON.parse(op.body), m = c.fields.filter(function (x) { return x.name === 'message'; })[0];
+      if (!m) return op;
+      m.value += ' [WhatsApp: autorizado]';
+      c.legalConsentOptions.consent.text += ' ' + TXT_WA;
+      return Object.assign({}, op, { body: JSON.stringify(c) });
+    } catch (e) { return op; }
+  }
+  if (window.fetch) {
+    var fetchOriginal = window.fetch;
+    window.fetch = function (url, op) { return fetchOriginal.call(window, url, comAutorizacao(url, op)); };
+  }
+
   // 4. "Falar com um especialista" (tráfego pago)
   var HS_PORTAL = '45901870', HS_FORM = 'ec61738a-2bf9-4522-8e45-6e0b9b41673d';
   var PRIVACIDADE = 'https://www.optarisbrasil.com/politica-de-privacidade/';
