@@ -662,20 +662,19 @@ body{overflow-x:clip}
 <section id="ferramentas-vendor" data-screen-label="02b Ferramentas grátis" style="position:relative;color:#fff;background:linear-gradient(180deg,#02234a 0%,#03458a 100%);padding:clamp(34px,4vw,55px) 0">
   <style>
     .jn{scroll-margin-top:89px}
-    .jc{max-width:1200px;margin:0 auto;padding:0 21px;display:flex;flex-wrap:wrap;gap:34px 55px;align-items:flex-start;box-sizing:border-box}
-    .jc-t{flex:618 1 420px;min-width:0}
+    .jc{max-width:1200px;margin:0 auto;padding:0 21px;box-sizing:border-box}
     .jc-t small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7cc4ff;margin-bottom:13px}
     .jc-t h2{font-family:Lato,sans-serif;font-weight:900;font-size:clamp(26px,3.2vw,42px);line-height:1.15;color:#fff;margin:0 0 13px;text-wrap:balance}
-    .jc-t p{margin:0;font-size:16px;line-height:1.55;color:#dbe6f3;text-wrap:pretty}
-    .jc-l{list-style:none;margin:21px 0 0;padding:0;border-bottom:1px solid rgba(255,255,255,.22)}
-    .jc-l li{display:flex;flex-wrap:wrap;gap:3px 21px;padding:13px 0;border-top:1px solid rgba(255,255,255,.22)}
-    .jc-l strong{flex:0 0 221px;font-size:16px;line-height:1.5;font-weight:700;color:#fff}
-    .jc-l span{flex:1 1 300px;min-width:0;font-size:16px;line-height:1.5;color:#dbe6f3;text-wrap:pretty}
-    @media(max-width:760px){.jc-l li{padding:8px 0}.jc-l strong{flex:1 1 100%}.jc-l span{display:none}}
-    .jc-a{flex:382 1 280px;min-width:0;display:flex;flex-direction:column;gap:13px;position:sticky;top:144px}
+    .jc-t p{margin:0;max-width:890px;font-size:16px;line-height:1.55;color:#dbe6f3;text-wrap:pretty}
+    .jc-l{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 55px;margin:21px 0 0;padding:0}
+    .jc-l li{padding:13px 0;border-top:1px solid rgba(255,255,255,.22)}
+    .jc-l strong{display:block;margin-bottom:3px;font-size:16px;line-height:1.5;font-weight:700;color:#fff}
+    .jc-l span{display:block;font-size:16px;line-height:1.5;color:#dbe6f3;text-wrap:pretty}
+    .jc-l .jc-a{display:flex;flex-direction:column;justify-content:center;gap:8px}
+    @media(max-width:760px){.jc-l{grid-template-columns:minmax(0,1fr)}.jc-l li{padding:8px 0}.jc-l strong{margin:0}.jc-l li:not(.jc-a) span{display:none}.jc-l .jc-a{padding:21px 0 0}}
     .jc-b{display:flex;align-items:center;justify-content:center;min-height:55px;padding:0 34px;border-radius:4px;background:#0496FF;color:#02132D;font-size:16px;font-weight:700;text-decoration:none}
     .jc-b:hover,.jc-b:focus-visible{background:#fff;outline:none}
-    .jc-a span{font-size:14px;line-height:1.5;color:#dbe6f3;text-align:center}
+    .jc-l .jc-a span{font-size:14px;line-height:1.5;color:#dbe6f3;text-align:center}
   </style>
   <div class="jn jc" id="teste-o-vendor"><span id="ferramentas" style="position:absolute"></span><span id="calculadora" style="position:absolute"></span>
     <div class="jc-t">
@@ -692,11 +691,11 @@ body{overflow-x:clip}
         <li><strong>Fornecedores na Reforma</strong><span>Mostra o efeito da Reforma em cada fornecedor. Suba a lista do que você compra e veja quanto crédito a sua empresa recupera e quanto perde com cada um.</span></li>
         <li><strong>Custo das compras até 2033</strong><span>Projeta o seu custo ano a ano na transição. Com a mesma lista, veja o custo por fornecedor e por estado, com relatório para a área tributária.</span></li>
         <li><strong>Calculadora de PPV</strong><span>Mede a variação do preço de compra. Informe o preço de referência e o preço pago, e veja quanto pagou a mais ou a menos e o efeito no CMV e na margem.</span></li>
+        <li class="jc-a">
+          <a class="jc-b" href="/ferramentas-de-compras/">Testar as 9 ferramentas grátis</a>
+          <span>Cadastro com e-mail corporativo. Leva menos de um minuto.</span>
+        </li>
       </ul>
-    </div>
-    <div class="jc-a">
-      <a class="jc-b" href="/ferramentas-de-compras/">Testar as 9 ferramentas grátis</a>
-      <span>Cadastro com e-mail corporativo. Leva menos de um minuto.</span>
     </div>
   </div>
 </section>
