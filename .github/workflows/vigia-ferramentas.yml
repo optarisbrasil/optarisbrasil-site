@@ -2,13 +2,13 @@
 # calculadoras precisa ser controlada").
 #
 # O que faz: 4 vezes por dia (5h37, 10h37, 15h37 e 20h37 de Brasília), a partir
-# dos servidores do GitHub, abre as 10 páginas do site, a lista de UF da
+# dos servidores do GitHub, abre as 11 páginas do site, a lista de UF da
 # calculadora (pelo proxy do motor), o teste de saúde do serviço das ferramentas e o validador do link de
 # acesso (Diana). Só faz leituras (GET), as mesmas que um visitante faz; não publica nada, não altera o site
 # e não usa segredos.
 #
 # Desde 20/12/2026 as ferramentas ficam atrás de um cadastro: a LP /ferramentas-de-compras/ pede e-mail
-# corporativo e celular, o link de acesso chega por e-mail e abre /ferramentas-de-compras/acesso/, e as 7
+# corporativo e celular, o link de acesso chega por e-mail e abre /ferramentas-de-compras/acesso/, e as 8
 # páginas das ferramentas levam para a LP quem não tem o acesso (assets/acesso.js com data-exigir). A página
 # do Vendor tem só uma chamada para a LP. A vigia confere esse desenho: se a trava sair de uma página, ou a
 # chamada sair do Vendor, é falha.
@@ -65,6 +65,7 @@ jobs:
               "/calculadora-reforma-tributaria/",
               "/ferramentas-de-compras/fornecedores-na-reforma/",
               "/ferramentas-de-compras/calculadora-icms/",
+              "/ferramentas-de-compras/calculadora-ppv/",
               "/ferramentas-de-compras/comparador-de-cotacoes/",
               "/ferramentas-de-compras/gerador-de-rfq/",
               "/ferramentas-de-compras/buscador-de-fornecedores/",
@@ -88,6 +89,8 @@ jobs:
                ["Ache 5 fornecedores para cotar", TRAVA]),
               ("h", "/ferramentas-de-compras/calculadora-icms/", "Calculadora de ICMS com IBS e CBS",
                ["Calculadora de ICMS com IBS e CBS", TRAVA]),
+              ("k", "/ferramentas-de-compras/calculadora-ppv/", "Calculadora de PPV",
+               ["Calculadora de PPV: variação do preço de compra", TRAVA]),
               ("i", LP, "LP de cadastro das ferramentas (destino dos anúncios)",
                ["Preencha para ter acesso a todas as 8 ferramentas", "/ferramentas-de-compras/assets/enviar.js"]),
               ("j", "/ferramentas-de-compras/acesso/", "Página de entrada das ferramentas (link do e-mail)",
