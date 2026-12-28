@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Página sem rastreadores (Analytics, Clarity, Meta, LinkedIn, HubSpot), de propósito: aqui a pessoa abre um arquivo dela.
+     connect-src 'none' faz o próprio navegador bloquear qualquer envio de dados por script. Não acrescentar scripts externos. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://www.optaris.com; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testar o diagnóstico de compras com um arquivo SPED | Optaris do Brasil</title>
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://www.optarisbrasil.com/diagnostico-de-compras-sped/testar/">
+<link rel="icon" href="https://www.optaris.com/wp-content/uploads/2025/07/favicon-25-25.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ferramentas-de-compras/assets/ferramentas.css">
+<link rel="stylesheet" href="/diagnostico-de-compras-sped/relatorio.css?v=1">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="/"><img src="https://www.optaris.com/wp-content/uploads/2025/07/Logo-nuevo.png" alt="Optaris do Brasil" width="140" height="28"><span>BRASIL</span></a>
+  <a class="nav" href="/gestao-de-compras-e-fornecedores/"><span>Conheça o Deyel Vendor Management</span><b>→</b></a>
+</div></header>
+
+<section class="hero"><div class="in">
+  <span class="kicker">Diagnóstico de compras pelo SPED</span>
+  <h1>Teste com um arquivo seu</h1>
+  <p>Não precisa ser o SPED real da empresa. Baixe o nosso exemplo, troque nomes, preços e quantidades no Bloco de Notas e veja o relatório mudar.</p>
+</div></section>
+
+<main class="page">
+  <section class="card">
+    <label class="arq" for="arquivos"><strong>Escolha o arquivo do SPED Fiscal (.txt), um ou vários meses</strong>
+      <input type="file" id="arquivos" accept=".txt,text/plain" multiple></label>
+    <div class="acts"><a class="btn sec inline" href="../sped-exemplo-ficticio.txt" download>Baixar o SPED de exemplo</a><button class="btn sec inline" type="button" id="btnExemplo">Voltar ao exemplo</button></div>
+    <p class="info">O arquivo é lido no seu navegador e não é enviado a lugar nenhum. Esta página não tem rastreadores e bloqueia o envio de dados. Se quiser conferir, desligue a internet depois que ela abrir: tudo continua funcionando.</p>
+  </section>
+
+  <div class="rel" id="relatorio"></div>
+
+  <section class="cta"><h3>Quer fazer isso com os dados reais da sua empresa?</h3>
+    <p>Marcamos uma primeira conversa e depois fazemos o diagnóstico junto com você, no seu computador.</p>
+    <a class="p" href="../#quero-ver">Quero ver com os meus dados</a></section>
+</main>
+
+<div class="legal"><b>Aviso.</b> Este diagnóstico é uma simulação para apoiar a área de compras, não uma apuração fiscal. Os impostos mostrados são os destacados nas notas do arquivo; esta versão ainda não consulta o motor de cálculo publicado pela Receita Federal. Confira todos os valores com um contador antes de usá-los em uma decisão. <a href="/codigo-de-etica/">Código de Ética</a>|<a href="/politica-de-privacidade/">Política de Privacidade</a>.</div>
+<footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="/ferramentas-de-compras/">Ferramentas gratuitas</a></footer>
+<script src="../nucleo.js?v=1"></script>
+<script src="../relatorio.js?v=1"></script>
+</body>
+</html>
