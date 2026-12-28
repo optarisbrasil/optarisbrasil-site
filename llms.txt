@@ -91,6 +91,11 @@ Página: https://www.optarisbrasil.com/seguranca/
 - IA governada: nenhum agente de IA toca os sistemas diretamente; o AI Runtime confere identidade, política e limites antes de cada ação e leva para aprovação humana o que estiver fora da alçada.
 - Documentação técnica e releases: https://www.deyel.com/documentacion2/ e https://www.deyel.com/novedades/
 
+## Diagnóstico de compras pelo SPED (indústria)
+Página: https://www.optarisbrasil.com/diagnostico-de-compras-sped/
+- Relatório de exemplo, com dados fictícios, montado a partir do SPED Fiscal (EFD ICMS/IPI): cubo de gasto, variação do preço de compra (PPV), curva ABC, matriz de Kraljic, fornecedores e cobertura de estoque.
+- O arquivo é lido no navegador e não é enviado. É simulação para apoiar compras, não apuração fiscal; os valores devem ser conferidos com um contador.
+
 ## Deyel 9.4 (versão lançada em outubro de 2026)
 Página: https://www.optarisbrasil.com/plataforma-deyel/ (as novidades da 9.4 estão integradas à página da Plataforma de Automação Deyel)
 - Agentes de IA Empresariais: agentes modelados em Low-Code como parte nativa da aplicação (identidade, comportamento, conhecimento, contexto, ferramentas, provedor e modelo de IA), usando os mesmos dados, regras, processos e permissões; governados pela AI Governance Policy e executados pelo AI Runtime, com auditoria no Console de Execução de Aplicações.
