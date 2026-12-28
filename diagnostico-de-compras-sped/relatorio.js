@@ -78,12 +78,14 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
 </section>
 
 <section class="sec" id="estoque">
-  <header><h2>Estoque: o que está parado e o que pode faltar</h2>
+  <header><h2>Estoque: o que parece sobrar e o que pode faltar (estimativa)</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tEst">Copiar tabela</button></div></header>
   ${faixa('estoque')}
+  <p class="como" id="estComo"></p>
   <div class="scroll"><table id="tEst"></table></div>
   <p class="note" id="estNote"></p>
-  ${olhar('Quanto há de cada item e por quantos dias ele dura no ritmo das compras.','Do inventário e da quantidade comprada nas notas.','O consumo da produção e os pedidos que ainda vão chegar.')}
+  ${olhar('Quanto há de cada item e por quantos dias ele dura no ritmo das compras.','Do inventário e da quantidade comprada nas notas.','Em geral, o que saiu do estoque, item por item, e os pedidos que ainda vão chegar. Por isso o resultado é uma estimativa.')}
+  ${alem('Mais preciso com<br>outros dados','Cruze o SPED com o que saiu do estoque','Com o relatório de vendas ou as saídas de estoque do seu sistema, dá para trocar a estimativa pelo que saiu de verdade. Para matéria-prima, o que conta é o consumo da produção. Esta página lê só o SPED: esse cruzamento ainda não é feito aqui.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
 </section>
 
 <section class="sec" id="projecao">
@@ -121,12 +123,12 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <p id="resumoLeitura"></p>
   <ul class="achados" id="achados"></ul>
   <p class="note">Não some os valores: o mesmo item pode aparecer em mais de um ponto. Confira cada ponto antes de decidir. Se você mudar os filtros ou corrigir o risco de um item, este relatório muda junto.</p>
-  ${olhar('Todos os quadros desta página juntos. Por exemplo: um item que ficou mais caro e também está parado em estoque.','Só do seu arquivo. As conclusões seguem regras fixas, iguais para todas as empresas. Aqui não usamos inteligência artificial.','Preço de mercado, contratos e pedidos em aberto.')}
+  ${olhar('Todos os quadros desta página juntos. Por exemplo: um item que ficou mais caro e também tem estoque alto.','Só do seu arquivo. As conclusões seguem regras fixas, iguais para todas as empresas. Aqui não usamos inteligência artificial.','Preço de mercado, contratos e pedidos em aberto.')}
   ${alem('Só no Vendor','Acompanhe os gastos todo dia, sem esperar o SPED do mês','No Vendor, cada pedido de compra já entra na categoria certa. Você vê o gasto por categoria e por fornecedor sempre atualizado.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
 </section>
 <section class="sec">
   <h2>De onde vieram estes números</h2>
-  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, C100, C170, H005 e H010.</p>
+  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como o relatório de vendas, as saídas de estoque e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, C100, C170, H005 e H010.</p>
 </section>`;
 const $=id=>document.getElementById(id);
 const fR=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -193,8 +195,12 @@ function desenhar(){
   if(an.estoque.length){
     $('tEst').innerHTML='<thead><tr><th>Item</th><th class="num">Quantidade</th><th>Un</th><th class="num">Valor</th><th class="num">Dura quantos dias</th><th>Atenção</th></tr></thead><tbody>'+
       an.estoque.slice(0,40).map(x=>{const c=x.cobertura;return '<tr><td class="t">'+esc(x.descr)+'</td><td class="num">'+fN(x.qtd)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.vl)+'</td><td class="num">'+(c==null?'':fN(c))+'</td><td>'+(c==null?'<span class="muted">Sem compra no período</span>':c>90?'<span class="flag">Acima de 90 dias</span>':'')+'</td></tr>';}).join('')+'</tbody>';
-    $('estNote').textContent='Inventário de '+dataBR(an.dtInv)+'. Para saber quantos dias o estoque dura, dividimos a quantidade guardada pela média comprada por dia. É uma aproximação, porque o SPED mostra o que foi comprado, não o que a fábrica usou.';
-  } else { $('tEst').innerHTML=''; $('estNote').textContent='Estes arquivos não trazem o inventário. Ele costuma vir na escrituração de fevereiro, com a posição de 31 de dezembro.'; }
+    $('estNote').textContent='O inventário é a foto de um só dia: '+dataBR(an.dtInv)+'. O que entrou ou saiu depois não aparece aqui.';
+    const e=parado(an)[0]||an.estoque.find(x=>x.cobertura!=null);
+    $('estComo').innerHTML='<b>Como estimamos.</b> Este relatório não lê o que saiu do estoque. Usamos o ritmo das compras no lugar do consumo: dividimos a quantidade no inventário pela média comprada por dia.'+
+      (e?' Exemplo: há '+fN(e.qtd)+' '+esc(e.un)+' de '+esc(e.descr)+' e a empresa compra, em média, '+fP(e.qtd/e.cobertura)+' '+esc(e.un)+' por dia. Dá para '+fN(e.cobertura)+' dias.':'')+
+      ' Se a empresa comprou muito mais ou muito menos do que usou, a conta erra. Confirme com as saídas do seu sistema antes de decidir.';
+  } else { $('tEst').innerHTML=''; $('estComo').textContent=''; $('estNote').textContent='Estes arquivos não trazem o inventário. Ele costuma vir na escrituração de fevereiro, com a posição de 31 de dezembro.'; }
 }
 
 // Matriz de Kraljic: quadros, gráfico e tabela
@@ -241,7 +247,7 @@ function desenharKraljic(an){
   });
   $('krSvg').setAttribute('viewBox','0 0 '+W+' '+H); $('krSvg').innerHTML=g+pts;
   const vis=K.filter(x=>!krFiltro||x.quad===krFiltro);
-  $('tKr').innerHTML='<thead><tr><th>Item</th><th>Quadro</th><th class="num">Gasto</th><th>Classe</th><th class="num">Fornec.</th><th class="num">Maior fornec.</th><th class="num">Variação do preço</th><th class="num">Estoque (dias)</th><th class="num">Risco</th><th>Corrigir o risco</th></tr></thead><tbody>'+
+  $('tKr').innerHTML='<thead><tr><th>Item</th><th>Quadro</th><th class="num">Gasto</th><th>Classe</th><th class="num">Fornec.</th><th class="num">Maior fornec.</th><th class="num">Variação do preço</th><th class="num">Estoque (dias, estimado)</th><th class="num">Risco</th><th>Corrigir o risco</th></tr></thead><tbody>'+
     vis.map(x=>'<tr data-linha="'+esc(x.cod)+'"'+(krSel===x.cod?' class="sel"':'')+'><td class="t">'+esc(x.descr)+'</td><td>'+QUAD[x.quad][0]+'</td><td class="num">'+fN(x.v)+'</td><td><span class="pill p'+x.classe+'">'+x.classe+'</span></td><td class="num">'+x.nForn+'</td><td class="num">'+fN(x.maior*100)+'%</td>'+subiuCaiu(x.varp,false)+'<td class="num">'+(x.cobertura==null?'':fN(x.cobertura))+'</td><td class="num" title="Concentração '+fN(x.pConc)+', preço '+fN(x.pPreco)+', estoque '+fN(x.pEst)+'">'+fN(x.auto)+'</td><td><select data-risco="'+esc(x.cod)+'" aria-label="Risco de '+esc(x.descr)+'">'+[['','Automático'],['alto','Alto'],['baixo','Baixo']].map(o=>'<option value="'+o[0]+'"'+(x.aj===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td></tr>').join('')+'</tbody>';
 }
 function krEscolher(cod,rolar){
@@ -310,14 +316,14 @@ function leitura(d,an,K){
   const alto=parado(an);
   if(alto.length){
     const vE=alto.reduce((s,e)=>s+e.exc,0), caro=alto.map(e=>an.itens.find(x=>x.cod===e.cod)).filter(x=>x&&x.varp>=.1).slice(0,3);
-    add('agir','estoque','Dinheiro parado em estoque','Há '+fR(vE)+' acima de 90 dias de consumo (estimado pelas compras) em '+conta(alto.length,'item','itens')+'. '+(alto.length===1?'É ':'O maior é ')+alto[0].descr+', com estoque para '+fN(alto[0].cobertura)+' dias.'+
+    add('agir','estoque','Estoque acima de 90 dias (estimativa)','Pelo ritmo das compras, há '+fR(vE)+' além do necessário para 90 dias em '+conta(alto.length,'item','itens')+'. '+(alto.length===1?'É ':'O maior é ')+alto[0].descr+', com estoque para '+fN(alto[0].cobertura)+' dias.'+
       (caro.length?' Atenção: '+lista(caro.map(x=>x.descr+' (+'+pc(x.varp)+')'))+(caro.length===1?' também ficou mais caro':' também ficaram mais caros')+' no período.':''),
-      caro.length?'Reduza as próximas compras desses itens. Se você comprou antes para fugir de um aumento, confira se valeu a pena.':'Compre menos desses itens até o estoque voltar ao normal.',vE,'acima de 90 dias');
+      caro.length?'Confirme com as saídas de estoque do seu sistema. Se sobrar mesmo, reduza as próximas compras desses itens. Se você comprou antes para fugir de um aumento, confira se valeu a pena.':'Confirme com as saídas de estoque do seu sistema. Se sobrar mesmo, compre menos desses itens até o estoque voltar ao normal.',vE,'acima de 90 dias');
   }
   // 7. Pouco estoque e um só fornecedor
   const falta=K.filter(x=>x.nForn===1&&x.cobertura!=null&&x.cobertura<21).sort((a,b)=>a.cobertura-b.cobertura);
   if(falta.length) add('agir','kraljic','Risco de faltar material',
-    listaMax(falta.map(x=>x.descr+' ('+fN(x.cobertura)+' dias)'),4)+(falta.length===1?' tem':' têm')+' menos de 21 dias de estoque e um só fornecedor.',
+    listaMax(falta.map(x=>x.descr+' ('+fN(x.cobertura)+' dias)'),4)+(falta.length===1?' tem':' têm')+' estoque para menos de 21 dias, pelo ritmo das compras, e um só fornecedor.',
     'Confirme as próximas entregas e defina um estoque mínimo. Um item barato também pode parar a produção.',falta.reduce((s,x)=>s+x.v,0),'em compras desses itens');
   // 8. Cauda
   const cauda=an.itens.filter(x=>x.classe==='C'), vC=cauda.reduce((s,x)=>s+x.v,0);
@@ -325,7 +331,7 @@ function leitura(d,an,K){
   // 9. Dados a conferir antes de usar
   const est2=an.itens.filter(x=>x.serie.length>1&&(Math.max(...x.serie.map(q=>q.p))/Math.min(...x.serie.map(q=>q.p))>3));
   if(est2.length) add('conferir','precos','Preço que varia mais de três vezes',listaMax(est2.map(x=>x.descr),3)+(est2.length===1?' tem':' têm')+' preço mensal com diferença grande demais para ser só mercado.','Confira se o item foi comprado em unidades diferentes, como caixa e quilo.');
-  if(!an.estoque.length) add('conferir','estoque','Sem inventário nestes arquivos','O relatório não avalia estoque parado nem risco de falta, porque o arquivo não traz o inventário.','Inclua o arquivo de fevereiro, que costuma trazer a posição de 31 de dezembro.');
+  if(!an.estoque.length) add('conferir','estoque','Sem inventário nestes arquivos','O relatório não estima sobra de estoque nem risco de falta, porque o arquivo não traz o inventário.','Inclua o arquivo de fevereiro, que costuma trazer a posição de 31 de dezembro.');
   if(an.meses.length<6) add('conferir','precos','Período curto',(an.meses.length===1?'Há só 1 mês':'Há só '+an.meses.length+' meses')+' de compras. Com tão pouco tempo, a variação de preço e os dias de estoque ficam pouco confiáveis.','Carregue 12 meses para uma leitura mais segura.');
   const ord={agir:0,acompanhar:1,conferir:2};
   R.sort((a,b)=>ord[a.tipo]-ord[b.tipo]||b.valor-a.valor);
@@ -361,9 +367,9 @@ function desenharDestaques(an,K){
   poe('abc',conta(A.length,'item','itens'),(A.length===1?'responde':'respondem')+' por '+P(A.reduce((s,x)=>s+x.v,0)/an.total)+' do gasto','São '+fN(an.itens.length)+' itens comprados. Comece por '+listaMax(A.map(x=>x.descr),3)+'.');
   poe('kraljic',vUn?fR(vUn):'','em itens importantes que você compra de um só fornecedor',listaMax(un.map(x=>x.descr),3)+(un.length===1?' não tem':' não têm')+' outro fornecedor nas notas do período.');
   poe('fornecedores',an.forn.length>3?P(p3):'','do gasto fica com três fornecedores',lista(t3.map(x=>x.nome))+'. Trate os três em uma negociação anual, não pedido a pedido.');
-  poe('estoque',exc?fR(exc):'','parados em estoque que dura mais de 90 dias',alto.length?'O maior é '+alto[0].descr+', com estoque para '+fN(alto[0].cobertura)+' dias.':'');
+  poe('estoque',exc?fR(exc):'','em estoque acima de 90 dias (estimativa)',alto.length?'O maior é '+alto[0].descr+', com estoque para '+fN(alto[0].cobertura)+' dias no ritmo atual das compras.':'');
   poe('projecao',fR(pj.T),'é o que custam os próximos 12 meses, se o volume se repetir','São '+fR(Math.abs(pj.dif))+(pj.dif>=0?' a mais':' a menos')+' que o mesmo volume ao preço médio do período.'+(pj.top.fut-pj.top.hoje>=1?' '+pj.top.x.descr+' é o item que mais aumenta a conta.':''));
-  const c=[]; if(pior&&an.meses.length>1) c.push([fR(an.ppv),'pagos a mais porque os preços subiram','precos']); if(an.pot>=1) c.push([fR(an.pot),'que você pouparia comprando do fornecedor mais barato','precos']); if(exc) c.push([fR(exc),'parados em estoque que dura mais de 90 dias','estoque']); if(vUn) c.push([fR(vUn),'em itens importantes comprados de um só fornecedor','kraljic']);
+  const c=[]; if(pior&&an.meses.length>1) c.push([fR(an.ppv),'pagos a mais porque os preços subiram','precos']); if(an.pot>=1) c.push([fR(an.pot),'que você pouparia comprando do fornecedor mais barato','precos']); if(exc) c.push([fR(exc),'em estoque acima de 90 dias (estimativa)','estoque']); if(vUn) c.push([fR(vUn),'em itens importantes comprados de um só fornecedor','kraljic']);
   $('topo').innerHTML=c.length?'<h2>Diagnóstico dos gastos</h2><div>'+c.map(x=>'<a href="#'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></a>').join('')+'</div><p>Calculamos estes valores com o que está no arquivo. Não some um com o outro, porque o mesmo item pode aparecer em mais de um. <a href="#leitura">Ver o que fazer em cada ponto</a>, <a href="#projecao">ver a projeção das próximas compras</a> ou <a href="#meta">calcular a sua meta de economia</a></p>':'';
 }
 // ---- Meta de economia: o orçamento informado contra a projeção ----
