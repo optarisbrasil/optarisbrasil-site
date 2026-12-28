@@ -39,7 +39,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   ${faixa('precos')}
   ${alem('Em desenvolvimento<br>no Vendor','Compare os seus preços com os do mercado','O SPED mostra que o preço subiu, mas não se subiu para todo mundo. Estamos desenvolvendo no Vendor a comparação com o mercado. Este relatório ainda não faz essa conta.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
   <div class="scroll"><table id="tPrecos"></table></div>
-  <p class="note">Como ler: "Pago a mais" compara o preço de cada mês com o do primeiro mês e multiplica a diferença pela quantidade comprada. Os compradores chamam essa conta de PPV. "Economia possível" é quanto você pouparia comprando tudo do fornecedor mais barato daquele item. Antes de trocar, confira prazo, qualidade e capacidade de entrega.</p>
+  <p class="note">Como ler: "Pago por causa do preço" compara o preço de cada mês com o do primeiro mês e multiplica a diferença pela quantidade comprada. Em vermelho, você pagou a mais. Em verde, pagou a menos. Os compradores chamam essa conta de PPV. "Economia possível" é quanto você pouparia comprando tudo do fornecedor mais barato daquele item. Antes de trocar, confira prazo, qualidade e capacidade de entrega.</p>
   ${olhar('O preço médio de cada item, mês a mês e por fornecedor.','Da quantidade e do valor de cada item nas notas de compra.','O preço que você combinou em contrato ou previu no orçamento. Por isso comparamos com o primeiro mês de compra.','<a href="/ferramentas-de-compras/calculadora-ppv/" data-leva="ppv">Comparar com o preço do seu contrato ou orçamento, na nossa calculadora</a>')}
 </section>
 
@@ -113,6 +113,9 @@ const fR=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFra
 const fP=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:n<10?4:2});
 const fN=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:0});
 const fPct=n=>(n>0?'+':'')+(n*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+// Ganho e perda sem sinal: a cor e a palavra dizem o sentido (verde, a menos; vermelho, a mais).
+const maisMenos=n=>Math.abs(n)<.5?'<td class="num">0</td>':'<td class="num '+(n>0?'up':'down')+'">'+fN(Math.abs(n))+' <small>a '+(n>0?'mais':'menos')+'</small></td>';
+const subiuCaiu=(n,cor)=>Math.abs(n)<.0005?'<td class="num">igual</td>':'<td class="num'+(cor?n>0?' up':' down':'')+'"><small>'+(n>0?'subiu':'caiu')+'</small> '+fPct(Math.abs(n)).replace('+','')+'</td>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mesBR=m=>m.slice(5)+'/'+m.slice(2,4);
 const dataBR=d=>d?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):'';
@@ -136,7 +139,7 @@ function desenhar(){
   const k=[['Gasto analisado',fR(an.total),an.meses.length+' meses',''],
     ['Fornecedores',fN(an.forn.length),an.forn[0]?'Maior: '+fPct(an.forn[0].part).replace('+','')+' do gasto':'',''],
     ['Itens comprados',fN(an.itens.length),fN(an.notas)+' notas de entrada',''],
-    ['Pago a mais por preço',fR(an.ppv),an.total?fPct(an.ppv/an.total)+' do gasto':'',an.ppv>0?'bad':'ok'],
+    ['Pago a '+(an.ppv>=0?'mais':'menos')+' por preço',fR(Math.abs(an.ppv)),an.total?fPct(Math.abs(an.ppv/an.total)).replace('+','')+' do gasto':'',an.ppv>0?'bad':'ok'],
     ['Economia possível',fR(an.pot),'Comprando do mais barato de cada item',''],
     ['Impostos nas notas',fR(an.impostos),an.bruto?fPct(an.impostos/an.bruto).replace('+','')+' do valor comprado':'',''],
     ['Estoque no inventário',an.vlEstoque?fR(an.vlEstoque):'Sem inventário',an.dtInv?'Em '+dataBR(an.dtInv):'O arquivo não traz','']];
@@ -150,8 +153,8 @@ function desenhar(){
 
   // Preço e PPV
   const pr=[...an.itens].sort((a,b)=>Math.abs(b.ppv)+b.pot-(Math.abs(a.ppv)+a.pot)).slice(0,40);
-  $('tPrecos').innerHTML='<thead><tr><th>Item</th><th>Un</th><th class="num">Gasto</th><th class="num">Preço inicial</th><th class="num">Preço final</th><th class="num">Variação</th><th>Preço por mês</th><th class="num">Pago a mais</th><th class="num">Fornec.</th><th>Mais barato</th><th class="num">Economia possível</th></tr></thead><tbody>'+
-    pr.map(x=>'<tr><td class="t">'+esc(x.descr)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+fP(x.base)+'</td><td class="num">'+fP(x.ult)+'</td><td class="num '+(x.varp>0.005?'up':x.varp<-0.005?'down':'')+'">'+fPct(x.varp)+'</td><td>'+spark(x.serie)+'</td><td class="num '+(x.ppv>0?'up':x.ppv<0?'down':'')+'">'+fN(x.ppv)+'</td><td class="num">'+x.nForn+'</td><td class="t">'+(x.nForn>1?esc((dados.parts[x.melhor]||{}).nome||x.melhor):'<span class="muted">Um só fornecedor</span>')+'</td><td class="num">'+(x.pot?fN(x.pot):'')+'</td></tr>').join('')+'</tbody>';
+  $('tPrecos').innerHTML='<thead><tr><th>Item</th><th>Un</th><th class="num">Gasto</th><th class="num">Preço inicial</th><th class="num">Preço final</th><th class="num">Variação</th><th>Preço por mês</th><th class="num">Pago por causa do preço</th><th class="num">Fornec.</th><th>Mais barato</th><th class="num">Economia possível</th></tr></thead><tbody>'+
+    pr.map(x=>'<tr><td class="t">'+esc(x.descr)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+fP(x.base)+'</td><td class="num">'+fP(x.ult)+'</td>'+subiuCaiu(x.varp,true)+'<td>'+spark(x.serie)+'</td>'+maisMenos(x.ppv)+'<td class="num">'+x.nForn+'</td><td class="t">'+(x.nForn>1?esc((dados.parts[x.melhor]||{}).nome||x.melhor):'<span class="muted">Um só fornecedor</span>')+'</td><td class="num">'+(x.pot?fN(x.pot):'')+'</td></tr>').join('')+'</tbody>';
 
   // ABC
   const cls={A:{n:0,v:0},B:{n:0,v:0},C:{n:0,v:0}}; for(const x of an.itens){cls[x.classe].n++;cls[x.classe].v+=x.v;}
@@ -219,7 +222,7 @@ function desenharKraljic(an){
   $('krSvg').setAttribute('viewBox','0 0 '+W+' '+H); $('krSvg').innerHTML=g+pts;
   const vis=K.filter(x=>!krFiltro||x.quad===krFiltro);
   $('tKr').innerHTML='<thead><tr><th>Item</th><th>Quadro</th><th class="num">Gasto</th><th>Classe</th><th class="num">Fornec.</th><th class="num">Maior fornec.</th><th class="num">Variação do preço</th><th class="num">Estoque (dias)</th><th class="num">Risco</th><th>Corrigir o risco</th></tr></thead><tbody>'+
-    vis.map(x=>'<tr data-linha="'+esc(x.cod)+'"'+(krSel===x.cod?' class="sel"':'')+'><td class="t">'+esc(x.descr)+'</td><td>'+QUAD[x.quad][0]+'</td><td class="num">'+fN(x.v)+'</td><td><span class="pill p'+x.classe+'">'+x.classe+'</span></td><td class="num">'+x.nForn+'</td><td class="num">'+fN(x.maior*100)+'%</td><td class="num">'+fPct(x.varp)+'</td><td class="num">'+(x.cobertura==null?'':fN(x.cobertura))+'</td><td class="num" title="Concentração '+fN(x.pConc)+', preço '+fN(x.pPreco)+', estoque '+fN(x.pEst)+'">'+fN(x.auto)+'</td><td><select data-risco="'+esc(x.cod)+'" aria-label="Risco de '+esc(x.descr)+'">'+[['','Automático'],['alto','Alto'],['baixo','Baixo']].map(o=>'<option value="'+o[0]+'"'+(x.aj===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td></tr>').join('')+'</tbody>';
+    vis.map(x=>'<tr data-linha="'+esc(x.cod)+'"'+(krSel===x.cod?' class="sel"':'')+'><td class="t">'+esc(x.descr)+'</td><td>'+QUAD[x.quad][0]+'</td><td class="num">'+fN(x.v)+'</td><td><span class="pill p'+x.classe+'">'+x.classe+'</span></td><td class="num">'+x.nForn+'</td><td class="num">'+fN(x.maior*100)+'%</td>'+subiuCaiu(x.varp,false)+'<td class="num">'+(x.cobertura==null?'':fN(x.cobertura))+'</td><td class="num" title="Concentração '+fN(x.pConc)+', preço '+fN(x.pPreco)+', estoque '+fN(x.pEst)+'">'+fN(x.auto)+'</td><td><select data-risco="'+esc(x.cod)+'" aria-label="Risco de '+esc(x.descr)+'">'+[['','Automático'],['alto','Alto'],['baixo','Baixo']].map(o=>'<option value="'+o[0]+'"'+(x.aj===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td></tr>').join('')+'</tbody>';
 }
 function krEscolher(cod,rolar){
   krSel=krSel===cod?'':cod;
@@ -318,7 +321,7 @@ function parado(an){ return an.estoque.filter(e=>e.cobertura!=null&&e.cobertura>
 function desenharProjecao(an){
   const m=an.meses.length, f=m?12/m:0, r=Math.min(1,Math.max(-.5,(parseFloat($('reaj').value)||0)/100));
   const L=an.itens.map(x=>({x,q:x.q*f,hoje:x.v*f,fut:x.q*f*x.ult*(1+r)})).sort((a,b)=>b.fut-a.fut), H=L.reduce((s,l)=>s+l.hoje,0), T=L.reduce((s,l)=>s+l.fut,0);
-  const linha=(n,un,q,h,p,t,c)=>'<tr'+c+'><td class="t">'+n+'</td><td class="num">'+q+'</td><td>'+un+'</td><td class="num">'+fN(h)+'</td><td class="num">'+p+'</td><td class="num"><b>'+fN(t)+'</b></td><td class="num '+(t-h>=1?'up':t-h<=-1?'down':'')+'">'+fN(t-h)+'</td></tr>', resto=L.slice(20);
+  const linha=(n,un,q,h,p,t,c)=>'<tr'+c+'><td class="t">'+n+'</td><td class="num">'+q+'</td><td>'+un+'</td><td class="num">'+fN(h)+'</td><td class="num">'+p+'</td><td class="num"><b>'+fN(t)+'</b></td>'+maisMenos(t-h)+'</tr>', resto=L.slice(20);
   $('tProj').innerHTML=m?'<thead><tr><th>Item</th><th class="num">Quantidade em 12 meses</th><th>Un</th><th class="num">Gasto ao preço médio</th><th class="num">Preço usado</th><th class="num">Projeção</th><th class="num">Diferença</th></tr></thead><tbody>'+
     L.slice(0,20).map(l=>linha(esc(l.x.descr),esc(l.x.un),fN(l.q),l.hoje,fP(l.x.ult*(1+r)),l.fut,'')).join('')+
     (resto.length?linha('Outros ('+resto.length+')','','',resto.reduce((s,l)=>s+l.hoje,0),'',resto.reduce((s,l)=>s+l.fut,0),''):'')+linha('Total','','',H,'',T,' class="tot"')+'</tbody>':'';
