@@ -71,6 +71,8 @@ svg.sp{display:block}
 /* página */
 .hero .acts{margin-top:21px}
 .hero .btn{width:auto;margin:0}
+.hero .sem-sped{font-size:16px;margin-top:21px}
+.hero .sem-sped a{color:inherit;font-weight:700;text-decoration:underline}
 .etapas{list-style:none;counter-reset:e;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
 .etapas li{counter-increment:e;display:grid;grid-template-columns:34px 1fr;gap:13px;font-size:15px}
 .etapas li:before{content:counter(e);width:34px;height:34px;border-radius:50%;background:#02132d;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
