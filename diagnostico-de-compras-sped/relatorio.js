@@ -85,7 +85,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div class="scroll"><table id="tEst"></table></div>
   <p class="note" id="estNote"></p>
   ${olhar('Quanto há de cada item e por quantos dias ele dura no ritmo das compras.','Do inventário e da quantidade comprada nas notas.','Em geral, o que saiu do estoque, item por item, e os pedidos que ainda vão chegar. Por isso o resultado é uma estimativa.')}
-  ${alem('Mais preciso com<br>outros dados','Cruze o SPED com o que saiu do estoque','Com o relatório de vendas ou as saídas de estoque do seu sistema, dá para trocar a estimativa pelo que saiu de verdade. Para matéria-prima, o que conta é o consumo da produção. Esta página lê só o SPED: esse cruzamento ainda não é feito aqui.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
+  ${alem('Mais preciso com<br>outros dados','Com a posição de estoque de cada mês, dá para saber quanto você usa','A conta é simples: o que havia no começo do mês, mais o que você comprou, menos o que sobrou no fim. O resultado é o que saiu do estoque, para a produção ou para a venda. Com esse ritmo, a projeção das próximas compras também melhora. O relatório de vendas ajuda a confirmar. Esta página ainda não faz esse cruzamento: ela usa só as notas de compra e o inventário do SPED.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
 </section>
 
 <section class="sec" id="projecao">
@@ -128,7 +128,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
 </section>
 <section class="sec">
   <h2>De onde vieram estes números</h2>
-  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como o relatório de vendas, as saídas de estoque e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, C100, C170, H005 e H010.</p>
+  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como a posição de estoque de cada mês, o relatório de vendas e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, C100, C170, H005 e H010.</p>
 </section>`;
 const $=id=>document.getElementById(id);
 const fR=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -351,7 +351,7 @@ function desenharProjecao(an){
   $('tProj').innerHTML=m?'<thead><tr><th>Item</th><th class="num">Quantidade em 12 meses</th><th>Un</th><th class="num">Gasto ao preço médio</th><th class="num">Preço usado</th><th class="num">Projeção</th><th class="num">Diferença</th></tr></thead><tbody>'+
     L.slice(0,20).map(l=>linha(esc(l.x.descr),esc(l.x.un),fN(l.q),l.hoje,fP(l.x.ult*(1+r)),l.fut,'')).join('')+
     (resto.length?linha('Outros ('+resto.length+')','','',resto.reduce((s,l)=>s+l.hoje,0),'',resto.reduce((s,l)=>s+l.fut,0),''):'')+linha('Total','','',H,'',T,' class="tot"')+'</tbody>':'';
-  $('projNote').textContent='A projeção repete o volume '+(m===12?'dos 12 meses do arquivo':'de '+conta(m,'mês','meses')+', levado a 12 meses')+' ao último preço pago por item'+(r?', com '+fPct(r)+' de reajuste':'')+'. É uma simulação para planejar o caixa e a negociação, não uma previsão.'+(m&&m<12?' Com menos de 12 meses, a sazonalidade distorce o resultado.':'');
+  $('projNote').textContent='A projeção repete o volume '+(m===12?'dos 12 meses do arquivo':'de '+conta(m,'mês','meses')+', levado a 12 meses')+' ao último preço pago por item'+(r?', com '+fPct(r)+' de reajuste':'')+'. É uma simulação para planejar o caixa e a negociação, não uma previsão. Com a posição de estoque de cada mês, a projeção poderia seguir o que a empresa usa, e não só o que ela comprou.'+(m&&m<12?' Com menos de 12 meses, a sazonalidade distorce o resultado.':'');
   return m?{T,dif:T-H,top:[...L].sort((a,b)=>(b.fut-b.hoje)-(a.fut-a.hoje))[0],r}:null;
 }
 // ---- Faixas de destaque: a conclusão de cada quadro, com o valor na frente ----
