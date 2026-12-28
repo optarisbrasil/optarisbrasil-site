@@ -91,10 +91,10 @@ Página: https://www.optarisbrasil.com/seguranca/
 - IA governada: nenhum agente de IA toca os sistemas diretamente; o AI Runtime confere identidade, política e limites antes de cada ação e leva para aprovação humana o que estiver fora da alçada.
 - Documentação técnica e releases: https://www.deyel.com/documentacion2/ e https://www.deyel.com/novedades/
 
-## Diagnóstico de compras pelo SPED (indústria)
+## Diagnóstico dos gastos pelo SPED e projeção de compras (indústria)
 Página: https://www.optarisbrasil.com/diagnostico-de-compras-sped/
-- Relatório de exemplo, com dados fictícios, montado a partir do SPED Fiscal (EFD ICMS/IPI): cubo de gasto, variação do preço de compra (PPV), curva ABC, matriz de Kraljic, fornecedores e cobertura de estoque.
-- O arquivo é lido no navegador e não é enviado. É simulação para apoiar compras, não apuração fiscal; os valores devem ser conferidos com um contador.
+- Relatório de exemplo, com dados fictícios, montado a partir do SPED Fiscal (EFD ICMS/IPI): cubo de gasto, variação do preço de compra (PPV), curva ABC, matriz de Kraljic, fornecedores, cobertura de estoque e projeção das compras em 12 meses.
+- O conteúdo do arquivo é lido no navegador e não é enviado nem guardado. É simulação para apoiar compras, não apuração fiscal; os valores devem ser conferidos com um contador.
 
 ## Deyel 9.4 (versão lançada em outubro de 2026)
 Página: https://www.optarisbrasil.com/plataforma-deyel/ (as novidades da 9.4 estão integradas à página da Plataforma de Automação Deyel)
@@ -141,5 +141,5 @@ Página: https://www.optarisbrasil.com/publicacoes/
 - [Homologação de fornecedores: documentos, etapas e validade](https://www.optarisbrasil.com/publicacoes/guia-homologacao-de-fornecedores/): Checklist de homologação de fornecedores no Brasil: quais documentos pedir, onde consultar, por quanto tempo valem e como manter a base em dia.
 - [Reforma tributária em compras: como calcular o custo real com CBS e IBS](https://www.optarisbrasil.com/publicacoes/guia-reforma-tributaria-em-compras/): Como comparar propostas de fornecedores em 2027 com CBS e IBS: alíquotas, crédito do Simples Nacional, exemplo calculado e o que pedir na cotação.
 - [Plataforma low-code com IA: como comparar as opções](https://www.optarisbrasil.com/publicacoes/guia-plataforma-low-code-com-ia/): Como comparar plataformas low-code com IA para empresas: a diferença para assistentes de código e geradores de apps, critérios de escolha e um teste prático.
-- [Análise de SPED Fiscal para compras: o que o arquivo mostra e como ler](https://www.optarisbrasil.com/publicacoes/guia-analise-de-sped-para-compras/): Como usar o SPED Fiscal para analisar compras: quais registros ler, o que dá para ver de preço, fornecedor e estoque, um exemplo e os limites do arquivo.
+- [Análise de SPED Fiscal: como diagnosticar os gastos e projetar as compras](https://www.optarisbrasil.com/publicacoes/guia-analise-de-sped-para-compras/): Como usar o SPED Fiscal para diagnosticar os gastos e projetar as compras: registros, passo a passo, exemplo com números e limites do arquivo.
 - [SLA de processos: como controlar prazos entre áreas](https://www.optarisbrasil.com/publicacoes/guia-sla-de-processos/): O que é SLA de processos, como definir o prazo de cada etapa, quais indicadores acompanhar e como agir antes do atraso, com exemplo de pedido ao pagamento.

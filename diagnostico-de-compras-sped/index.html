@@ -10,13 +10,13 @@
 <script type="text/javascript" id="hs-script-loader" async defer src="https://js.hs-scripts.com/45901870.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diagnóstico de compras pelo SPED: veja um relatório pronto | Optaris do Brasil</title>
-<meta name="description" content="Relatório pronto de uma indústria fictícia: gasto por fornecedor, variação de preço, matriz de Kraljic e estoque parado, tudo a partir do SPED Fiscal.">
+<title>Diagnóstico dos gastos pelo SPED e projeção de compras | Optaris do Brasil</title>
+<meta name="description" content="Diagnóstico dos gastos de uma indústria fictícia, feito com o SPED Fiscal: onde o preço subiu, o que está parado em estoque e quanto custam as próximas compras.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://www.optarisbrasil.com/diagnostico-de-compras-sped/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Veja o que o SPED diz sobre as suas compras">
-<meta property="og:description" content="Relatório pronto de uma indústria fictícia: gasto por fornecedor, variação de preço, matriz de Kraljic e estoque parado, tudo a partir do SPED Fiscal.">
+<meta property="og:title" content="Veja o diagnóstico dos seus gastos e projete as suas compras">
+<meta property="og:description" content="Diagnóstico dos gastos de uma indústria fictícia, feito com o SPED Fiscal: onde o preço subiu, o que está parado em estoque e quanto custam as próximas compras.">
 <meta property="og:url" content="https://www.optarisbrasil.com/diagnostico-de-compras-sped/">
 <meta property="og:image" content="https://www.optarisbrasil.com/og-vendor-management-v1.jpg">
 <link rel="icon" href="https://www.optaris.com/wp-content/uploads/2025/07/favicon-25-25.png">
@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ferramentas-de-compras/assets/ferramentas.css">
-<link rel="stylesheet" href="/diagnostico-de-compras-sped/relatorio.css?v=2">
+<link rel="stylesheet" href="/diagnostico-de-compras-sped/relatorio.css?v=3">
 <!-- Meta Pixel (Deyel_Brasil) -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','915285856819493');fbq('init','897747875326962');fbq('track','PageView');</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=915285856819493&ev=PageView&noscript=1"></noscript>
@@ -37,10 +37,10 @@
 </div></header>
 
 <section class="hero"><div class="in">
-  <span class="kicker">Para compras e financeiro da indústria</span>
-  <h1>Veja o que o SPED diz sobre as suas compras</h1>
-  <p>Onde está o gasto, quanto o preço variou, quais itens têm mais risco e onde há estoque parado, a partir do arquivo fiscal que a sua empresa já entrega. Abaixo está um relatório pronto, de uma indústria de alimentos fictícia.</p>
-  <div class="acts"><a class="btn" href="#quero-ver">Quero ver com os meus dados</a><a class="btn sec" href="testar/">Testar com um arquivo</a></div>
+  <span class="kicker">Para financeiro e compras da indústria</span>
+  <h1>Veja o diagnóstico dos seus gastos e projete as suas compras</h1>
+  <p>O SPED Fiscal que a sua empresa já entrega traz cada item comprado, com preço e quantidade. Com ele, mostramos onde o gasto subiu, o que está parado em estoque e quanto custam os próximos 12 meses. Abaixo está um relatório pronto, de uma indústria de alimentos fictícia.</p>
+  <div class="acts"><a class="btn" href="#quero-ver">Quero ver com os meus dados</a><a class="btn sec" href="testar/">Testar com um SPED fictício</a></div>
 </div></section>
 
 <main class="page">
@@ -55,7 +55,7 @@
         <li><span><b>O diagnóstico, junto com você.</b> Em uma reunião, o arquivo é aberto no seu computador. Ele não é enviado para nós.</span></li>
         <li><span><b>A leitura do resultado.</b> Você sai com os pontos para negociar e o relatório em mãos.</span></li>
       </ol>
-      <p class="hint" style="font-size:14px;margin-top:21px">Quer experimentar antes? <a href="testar/">Teste com um arquivo de dados fictícios</a>. Ou leia <a href="/publicacoes/guia-analise-de-sped-para-compras/">como funciona a análise de SPED para compras</a>.</p>
+      <p class="hint" style="font-size:14px;margin-top:21px">Quer experimentar antes? <a href="testar/">Teste com um arquivo de dados fictícios</a>. Ou leia <a href="/publicacoes/guia-analise-de-sped-para-compras/">como funciona a análise de SPED</a>.</p>
     </div>
     <form id="qform" novalidate data-hs-do-not-collect="true">
       <label for="q-firstname">Nome</label><input id="q-firstname" name="firstname" type="text" autocomplete="given-name" placeholder="" maxlength="120">
@@ -71,10 +71,10 @@
   </section>
 </main>
 
-<div class="legal"><b>Aviso.</b> Este diagnóstico é uma simulação para apoiar a área de compras, não uma apuração fiscal. Os impostos mostrados são os destacados nas notas do arquivo; esta versão ainda não consulta o motor de cálculo publicado pela Receita Federal. Confira todos os valores com um contador antes de usá-los em uma decisão. <a href="/codigo-de-etica/">Código de Ética</a>|<a href="/politica-de-privacidade/">Política de Privacidade</a>.</div>
+<div class="legal"><b>Aviso.</b> Este diagnóstico é uma simulação para apoiar as áreas de compras e financeira, não uma apuração fiscal. Os impostos mostrados são os destacados nas notas do arquivo; esta versão ainda não consulta o motor de cálculo publicado pela Receita Federal. Confira todos os valores com um contador antes de usá-los em uma decisão. <a href="/codigo-de-etica/">Código de Ética</a>|<a href="/politica-de-privacidade/">Política de Privacidade</a>.</div>
 <footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="/ferramentas-de-compras/">Ferramentas gratuitas</a></footer>
 <script src="nucleo.js?v=1"></script>
-<script src="relatorio.js?v=3"></script>
+<script src="relatorio.js?v=4"></script>
 <script src="eventos.js?v=2"></script>
 <script src="quero-ver.js?v=2"></script>
 <script src="/linkedin-insight.js"></script>
