@@ -21,7 +21,7 @@ window.LP_ENVIAR = function(d){
     {name:'email',value:d.email},{name:'firstname',value:d.nome},{name:'company',value:d.empresa},{name:'jobtitle',value:d.cargo},
     {name:'phone',value:tel(d.telefone)},{name:'fonte_do_lead',value:'Site Vendor'},{name:'diana_consentimento_whatsapp',value:'true'},
     {name:'origem',value:'Ferramentas de compras'},{name:'ferramenta_usada',value:'LP Comprador'},
-    {name:'ferramenta_resumo',value:('Pediu o acesso às 9 ferramentas pela LP' + (utm.content ? ' | anúncio: ' + utm.content : '')).slice(0,1000)}
+    {name:'ferramenta_resumo',value:('Pediu o acesso às 10 ferramentas pela LP' + (utm.content ? ' | anúncio: ' + utm.content : '')).slice(0,1000)}
   ];
   if (utm.campaign) campos.push({name:'campanha',value:utm.campaign});
   var ctx = {pageUri:location.href, pageName:document.title}, k = hutk(); if (k) ctx.hutk = k;

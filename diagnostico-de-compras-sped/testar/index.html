@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script src="/ferramentas-de-compras/assets/acesso.js" data-exigir></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPNFCFG29B"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPNFCFG29B');gtag('config','AW-18586933782');(function(){var L='AW-18586933782/TyEaCJ7MvbwdEJa0-J5F',D='AW-18586933782/LLV2CJL6wrwdEJa0-J5F',W='AW-18586933782/R30qCJX6wrwdEJa0-J5F';function cv(s){try{gtag('event','conversion',{send_to:s});}catch(e){}}function rc(k){var t=Date.now();if(window[k]&&t-window[k]<8000)return true;window[k]=t;return false;}function ga(n,p){try{gtag('event',n,p||{});}catch(e){}}function ld(o){if(!rc('__lead'))cv(L);if(!rc('__gl'))ga('generate_lead',{lead_source:o,page_path:location.pathname});setTimeout(function(){if(!rc('__fbl')){try{if(window.fbq)fbq('track','Lead',{content_name:location.pathname,content_category:'formulario_site'});}catch(e){}}},300);}window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='hsFormCallback'&&(d.eventName==='onFormSubmitted'||d.eventName==='onFormSubmit'))ld('formulario');});var f=window.fetch;if(f){window.fetch=function(u,o){var p=f.apply(this,arguments);try{if(String(u&&u.url||u).indexOf('api.hsforms.com/submissions')>-1){p.then(function(r){if(r&&r.ok)ld('formulario');},function(){});}}catch(e){}return p;};}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'';if(/calendly\.com\//.test(h)){cv(D);ga('agendar_reuniao',{page_path:location.pathname});try{if(window.fbq)fbq('track','Schedule',{content_name:'calendly',content_category:location.pathname});}catch(e){}}else if(/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//.test(h)){cv(W);ga('contato_whatsapp',{page_path:location.pathname});try{if(window.fbq)fbq('track','Contact',{content_name:'whatsapp',content_category:location.pathname});}catch(e){}}},true);})();</script>
@@ -43,7 +44,7 @@
     <label class="arq" for="arquivos"><strong>Escolha o arquivo do SPED Fiscal (.txt), um ou vários meses</strong>
       <input type="file" id="arquivos" data-clarity-mask="true" accept=".txt,text/plain" multiple></label>
     <div class="acts"><a class="btn sec inline" href="../sped-exemplo-ficticio.txt" download>Baixar o SPED de exemplo</a><button class="btn sec inline" type="button" id="btnExemplo">Voltar ao exemplo</button></div>
-    <p class="info">O arquivo é lido no seu computador. O conteúdo dele não é enviado nem guardado, e nós não ficamos com nenhum dado. Quer conferir? Desligue a internet depois que a página abrir: o relatório continua funcionando. Só se você clicar para levar as compras a outra ferramenta nossa é que valem as regras escritas nela.</p>
+    <p class="info">O arquivo é lido no seu computador. O conteúdo dele não é enviado nem guardado, e nós não ficamos com nenhum dado do arquivo. Quer conferir? Desligue a internet depois que a página abrir: o relatório continua funcionando. Só se você clicar para levar as compras a outra ferramenta nossa é que valem as regras escritas nela.</p>
   </section>
 
   <div class="rel" id="relatorio" data-clarity-mask="true"></div>
@@ -57,7 +58,7 @@
 <footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="/ferramentas-de-compras/">Ferramentas gratuitas</a></footer>
 <script src="../nucleo.js?v=1"></script>
 <script src="../relatorio.js?v=6"></script>
-<script src="../eventos.js?v=2"></script>
+<script src="../eventos.js?v=3"></script>
 <script src="/linkedin-insight.js"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://px.ads.linkedin.com/collect/?pid=11434825&fmt=gif"></noscript>
 </body>
