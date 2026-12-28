@@ -103,6 +103,9 @@ $('usarCola').addEventListener('click', function(){ var t=$('cola').value; if(!t
 
 F.destino($('uf'), $('mun'));
 
+// Compras trazidas do diagnóstico por SPED (/diagnostico-de-compras-sped/), pela própria aba. Sem acesso liberado, espera o cadastro.
+try{ var doSped=(!window.Acesso||Acesso.codigo())&&JSON.parse(sessionStorage.getItem('sped_reforma')||'null'); if(doSped&&doSped.length>1){ sessionStorage.removeItem('sped_reforma'); lerLinhas(doSped,'do seu SPED'); F.evento('ferramenta_sped',{ferramenta:FERRAMENTA}); } }catch(e){}
+
 $('go').addEventListener('click', function(){
   var btn=this, res=$('res');
   function erro(msg){ res.hidden=false; res.textContent=''; res.appendChild(el('h2','Resultado')); res.appendChild(el('div',msg,'info err')); res.scrollIntoView({behavior:'smooth',block:'nearest'}); }

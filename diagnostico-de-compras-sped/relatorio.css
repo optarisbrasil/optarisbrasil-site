@@ -85,3 +85,10 @@ svg.sp{display:block}
 .arq strong{display:block;font:700 18px Lato,sans-serif;color:#02132d;margin-bottom:8px}
 .arq input{border:0;background:none;padding:6px 0;min-height:0}
 @media print{.quero{display:none}}
+.olhar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 20px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.olhar p b{display:block;color:#02132d}
+.olhar .acao{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.olhar .acao a{color:var(--accent);font-weight:500}
+.olhar .acao small{flex-basis:100%;font-size:13px;color:var(--muted)}
+.olhar .btn:disabled{opacity:.5;cursor:default}
+.ia{font:600 11px var(--body);color:var(--accent);border:1px solid currentColor;border-radius:4px;padding:0 4px}

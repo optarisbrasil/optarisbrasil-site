@@ -1,5 +1,9 @@
 'use strict';
 // ---- Página: leitura dos arquivos e desenho das tabelas ----
+// Quadro "de onde veio": o que foi olhado, a fonte no SPED, o que o arquivo não traz e a ferramenta que completa.
+const VER=document.getElementById('arquivos')?'../#quero-ver':'#quero-ver', IA=' <span class="ia" title="Usa inteligência artificial">IA</span>';
+const olhar=(a,b,c,acao)=>'<div class="olhar"><p><b>O que olhamos</b>'+a+'</p><p><b>De onde veio</b>'+b+'</p><p><b>O que o SPED não traz</b>'+c+'</p><div class="acao">'+acao+'</div></div>';
+const LEVA=' <small>Os dados passam por dentro do seu navegador. A ferramenta só os envia quando você pede a análise. É grátis, com um cadastro.</small>';
 document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div id="origem"></div>
   <div class="filtros">
@@ -20,6 +24,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
       <button class="btn" type="button" data-copy="tCubo">Copiar tabela</button></div></header>
   <div class="scroll"><table id="tCubo"></table></div>
   <p class="note">Gasto por mês de entrada da nota. A intensidade da cor acompanha o valor da célula. Mostra as 15 maiores linhas e soma o restante em Outros.</p>
+  ${olhar('Todos os itens das notas de entrada, mês a mês, por fornecedor, tipo, NCM e estado. É a base de uma análise de gasto (spend analysis).','Notas de entrada (C100 e C170) e cadastros de fornecedores e itens (0150 e 0200).','As compras do mês em andamento. O SPED chega depois que o mês fecha.','<a href="/gestao-de-compras-e-fornecedores/" data-leva="vendor">Ver como o Vendor Management acompanha o gasto a cada pedido</a>')}
 </section>
 
 <section class="sec" id="precos">
@@ -27,6 +32,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
     <div class="ctl"><button class="btn" type="button" data-copy="tPrecos">Copiar tabela</button></div></header>
   <div class="scroll"><table id="tPrecos"></table></div>
   <p class="note">PPV é a variação do preço de compra: o quanto se pagou a mais ou a menos em relação ao preço do primeiro mês em que o item aparece, multiplicado pela quantidade comprada depois. Potencial entre fornecedores é o que se economizaria comprando tudo ao preço médio do fornecedor mais barato do item; não considera prazo, qualidade nem capacidade.</p>
+  ${olhar('O preço médio de cada item, mês a mês e por fornecedor.','Quantidade e valor de cada item nas notas (C170).','O preço que estava combinado em contrato ou no orçamento. Aqui a referência é o primeiro mês de compra.','<a href="/ferramentas-de-compras/calculadora-ppv/" data-leva="ppv">Comparar com o seu preço de referência na calculadora de PPV</a>')}
 </section>
 
 <section class="sec" id="abc">
@@ -35,6 +41,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div class="abcbar" id="abcbar"></div>
   <div class="scroll"><table id="tAbc"></table></div>
   <p class="note">Classe A reúne os itens que somam até 80% do gasto, B até 95% e C o restante.</p>
+  ${olhar('Quais itens concentram o gasto.','Os mesmos itens de nota do cubo de gasto.','A categoria de compra, como embalagem, manutenção ou limpeza. A NCM é uma classificação fiscal e não responde isso.','<button type="button" class="btn" data-leva="raio-x">Levar para o Raio-x do gasto</button>'+IA+' <span>Ele separa os itens em categorias e mostra onde consolidar fornecedores.</span>'+LEVA)}
 </section>
 
 <section class="sec" id="kraljic">
@@ -45,6 +52,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div id="krFig"><svg id="krSvg" role="group" aria-label="Itens por gasto e risco de fornecimento"></svg><div id="krDica" hidden></div></div>
   <div class="scroll"><table id="tKr"></table></div>
   <p class="note">As regras são gerais e podem ser ajustadas à sua empresa. O peso no gasto é alto para os itens da classe A. O risco vai de 0 a 100 e é alto a partir de 50: até 60 pontos pela concentração no maior fornecedor (fonte única vale 60), até 25 pela alta de preço no período e até 15 por estoque baixo. O SPED mostra de quem a empresa compra, não quem mais poderia fornecer: um item com fonte única pode ter muitos fornecedores no mercado. Por isso o comprador pode corrigir o risco na última coluna. A correção se perde ao recarregar a página.</p>
+  ${olhar('O peso de cada item no gasto e três sinais de risco: dependência de um fornecedor, alta de preço e estoque baixo.','Notas de entrada (C170) e inventário (H010).','Quem mais poderia fornecer o item.','<button type="button" class="btn" data-leva="busca">Procurar uma segunda fonte</button>'+IA+' <span id="krBusca"></span>'+LEVA)}
 </section>
 
 <section class="sec" id="fornecedores">
@@ -52,6 +60,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
     <div class="ctl"><button class="btn" type="button" data-copy="tForn">Copiar tabela</button></div></header>
   <div class="scroll"><table id="tForn"></table></div>
   <p class="note">Os impostos são os valores destacados nos itens das notas de cada fornecedor. Mostram o teto do crédito, não o crédito efetivo: o que a empresa pode de fato aproveitar depende do regime dela e do fornecedor, da situação tributária de cada item e do destino da mercadoria. Material de uso e consumo, por exemplo, em regra não gera crédito de ICMS.</p>
+  ${olhar('Gasto, número de notas e impostos destacados de cada fornecedor.','Cadastro (0150) e itens das notas (C170).','O regime tributário do fornecedor, se é do Simples Nacional ou do regime regular. Isso muda o crédito da sua empresa. Esta página não confere o regime.','<a href="/ferramentas-de-compras/comparador-de-cotacoes/" data-leva="comparador">Conferir o regime pelo CNPJ no Comparador de cotações</a> <button type="button" class="btn" data-leva="reforma">Simular o crédito de CBS e IBS destes fornecedores</button> <span>Na simulação, você informa o regime de cada um. Sem ele, o cálculo considera o regime regular.</span>'+LEVA)}
 </section>
 
 <section class="sec" id="estoque">
@@ -59,6 +68,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
     <div class="ctl"><button class="btn" type="button" data-copy="tEst">Copiar tabela</button></div></header>
   <div class="scroll"><table id="tEst"></table></div>
   <p class="note" id="estNote"></p>
+  ${olhar('Quanto há de cada item e por quantos dias ele dura no ritmo das compras.','Inventário (H005 e H010) e quantidade comprada (C170).','O consumo da produção e os pedidos que ainda vão chegar.','<a href="'+VER+'">Fazer essa conta com os dados da minha empresa</a>')}
 </section>
 
 <section class="sec" id="leitura">
@@ -67,10 +77,11 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <p id="resumoLeitura"></p>
   <ul class="achados" id="achados"></ul>
   <p class="note">Texto montado por regras fixas a partir das tabelas acima, neste navegador, sem enviar dados a lugar nenhum. Muda junto com os filtros e com o risco corrigido pelo comprador. Os valores não se somam: o mesmo item pode aparecer em mais de um ponto. São indícios para investigar, não conclusões.</p>
+  ${olhar('Os quadros desta página, cruzados entre si: preço com volume, estoque com alta de preço, fornecedor único com peso no gasto.','Só do arquivo. As conclusões saem de regras fixas, sem inteligência artificial e sem consulta a outra fonte.','Preço de mercado, contratos e pedidos em aberto. No diagnóstico assistido, essas informações podem entrar na conversa.','<a href="'+VER+'">Quero ver com os meus dados</a>')}
 </section>
 <section class="sec">
   <h2>O que esta leitura cobre</h2>
-  <p class="note">Usa os registros 0000, 0150, 0200, C100 e C170 (itens das notas de entrada) e H005 e H010 (inventário) da EFD ICMS/IPI. Prazo de entrega e pontualidade do fornecedor não aparecem aqui, porque dependem do pedido de compra, que o SPED não traz. Notas canceladas, denegadas e complementares ficam de fora. O IPI não entra no valor do item.</p>
+  <p class="note">Usa os registros 0000, 0150, 0200, C100 e C170 (itens das notas de entrada) e H005 e H010 (inventário) da EFD ICMS/IPI. Prazo de entrega e pontualidade do fornecedor não aparecem aqui, porque dependem do pedido de compra, que o SPED não traz. Notas canceladas, denegadas e complementares ficam de fora. O IPI não entra no valor do item. Esta página não consulta nenhuma fonte fora do arquivo.</p>
 </section>`;
 const $=id=>document.getElementById(id);
 const fR=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -143,7 +154,7 @@ const QUAD={estrategico:['Estratégico','Gasto alto, risco alto','Contrato longo
   alavancagem:['Alavancagem','Gasto alto, risco baixo','Cotação competitiva e volume concentrado para baixar preço.'],
   gargalo:['Gargalo','Gasto menor, risco alto','Garantir o abastecimento: estoque de segurança e fonte alternativa.'],
   rotina:['Não crítico','Gasto menor, risco baixo','Simplificar: catálogo, pedido automático e menos fornecedores.']};
-let krAjuste={}, krFiltro='', krSel='', krAn=null;
+let krAjuste={}, krFiltro='', krSel='', krAn=null, krBuscaItem='';
 const f1=n=>n.toFixed(1).replace('.',',');
 function desenharKraljic(an){
   krAn=an;
@@ -151,6 +162,9 @@ function desenharKraljic(an){
   desenharLeitura(an,K);
   $('krQuads').innerHTML=Object.keys(QUAD).map(q=>{const l=K.filter(x=>x.quad===q),v=l.reduce((s,x)=>s+x.v,0);
     return '<button type="button" class="quad" data-quad="'+q+'" aria-pressed="'+(krFiltro===q)+'"><b>'+QUAD[q][0]+'</b><span>'+QUAD[q][1]+'</span><div>'+l.length+(l.length===1?' item, ':' itens, ')+fR(v)+' ('+(an.total?f1(v/an.total*100):0)+'%)</div><span>'+QUAD[q][2]+'</span></button>';}).join('');
+  const uns=K.filter(x=>x.nForn===1), alvo=uns.find(x=>x.cod===krSel)||uns.filter(x=>x.alto)[0]||uns[0];
+  krBuscaItem=alvo?alvo.descr:''; $('kraljic').querySelector('[data-leva="busca"]').disabled=!alvo;
+  $('krBusca').textContent=alvo?'A busca abre com '+alvo.descr+', que só tem um fornecedor nas notas. Clique em outro item de fonte única para trocar.':'Nenhum item tem fornecedor único nas notas.';
   if(!K.length){ $('krSvg').innerHTML=''; $('tKr').innerHTML=''; return; }
   // Gráfico: risco na horizontal, gasto na vertical em escala logarítmica. No celular o desenho é mais estreito.
   const W=innerWidth<600?380:900,H=W<600?420:460,l=W<600?52:58,rr=W-12,t=28,b=H-44;
@@ -285,8 +299,24 @@ function desenharLeitura(an,K){
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#"]'),t=a&&$(a.getAttribute('href').slice(1)); if(t){ev.preventDefault();t.scrollIntoView({block:'start'});}});
 $('btnLeitura').addEventListener('click',()=>{
   if(!lt) return; const b=$('btnLeitura');
-  const txt=['Relatório de inteligência de compras'+(exemplo?' (exemplo fictício)':''),(dados.empresa||{}).nome||'',$('base').textContent,'',lt.resumo,''].concat(lt.achados.map((x,i)=>(i+1)+'. ['+TIPOA[x.tipo][0]+'] '+x.titulo+'\n'+x.texto+'\nO que fazer: '+x.acao+'\n'),['Os valores não se somam: o mesmo item pode aparecer em mais de um ponto. Simulação para apoiar compras, não é apuração fiscal. Confira os valores com um contador.']).join('\n');
+  const txt=['Relatório de inteligência de compras'+(exemplo?' (exemplo fictício)':''),(dados.empresa||{}).nome||'',$('base').textContent,'',lt.resumo,''].concat(lt.achados.map((x,i)=>(i+1)+'. ['+TIPOA[x.tipo][0]+'] '+x.titulo+'\n'+x.texto+'\nO que fazer: '+x.acao+'\n'),['Fonte: SPED Fiscal da empresa (notas de entrada, cadastros e inventário). Conclusões por regras fixas, sem IA. O regime tributário dos fornecedores não foi conferido.','Os valores não se somam: o mesmo item pode aparecer em mais de um ponto. Simulação para apoiar compras, não é apuração fiscal. Confira os valores com um contador.']).join('\n');
   navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copiado';},()=>{b.textContent='Não foi possível copiar';}).finally(()=>setTimeout(()=>b.textContent='Copiar relatório',1600));
+});
+// Leva as compras para outra ferramenta do site, pelo sessionStorage da aba nova. Nada é enviado aqui.
+function somar(chave,valor){
+  const m=new Map(); for(const l of krAn.linhas){ const k=l.item+'|'+l.part, a=m.get(k)||{l,v:0}; a.v+=valor(l); m.set(k,a); }
+  return [...m.values()].sort((a,b)=>b.v-a.v).slice(0,chave).map(a=>({v:Math.round(a.v*100)/100,i:dados.itens[a.l.item]||{},f:dados.parts[a.l.part]||{},cod:a.l.item,part:a.l.part}));
+}
+function levar(url,chave,valor){
+  try{ sessionStorage.setItem(chave,JSON.stringify(valor)); }catch(e){ $('erro').textContent='Não consegui levar os dados para a outra ferramenta neste navegador.'; $('erro').scrollIntoView({block:'center'}); return; }
+  const w=window.open(url,'_blank'); if(w) sessionStorage.removeItem(chave); else location.href=url;
+}
+$('relatorio').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-leva]'); if(!b||!krAn||!krAn.linhas.length) return;
+  const P='/ferramentas-de-compras/';
+  if(b.dataset.leva==='raio-x') levar(P+'spend-analysis/','sped_spend',[['Descrição','Fornecedor','Valor (R$)']].concat(somar(5000,l=>l.v).map(x=>[x.i.descr||x.cod,x.f.nome||x.part,x.v])));
+  if(b.dataset.leva==='reforma') levar(P+'fornecedores-na-reforma/','sped_reforma',[['Fornecedor','CNPJ','Regime do fornecedor','NCM ou NBS','Descrição','Valor pago (R$)','UF do fornecedor']].concat(somar(500,l=>l.vl-l.desc).map(x=>[x.f.nome||x.part,x.f.doc||'','',x.i.ncm||'',x.i.descr||x.cod,x.v,x.f.uf||''])));
+  if(b.dataset.leva==='busca'&&krBuscaItem) levar(P+'buscador-de-fornecedores/','ob_jornada',{item:krBuscaItem});
 });
 let krLarg=innerWidth<600; addEventListener('resize',()=>{const n=innerWidth<600; if(n!==krLarg){krLarg=n; if(krAn) desenharKraljic(krAn);}});
 
