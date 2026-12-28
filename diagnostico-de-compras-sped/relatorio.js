@@ -6,106 +6,107 @@ const olhar=(a,b,c,acao)=>'<div class="olhar"><p><b>O que olhamos</b>'+a+'</p><p
 // Faixas: conclusão (tirada do SPED) e além do SPED (outra fonte, IA ou o Vendor).
 const faixa=id=>'<div class="faixa" id="fx-'+id+'"></div>';
 const alem=(selo,titulo,texto,acao)=>'<div class="alem"><span class="selo">'+selo+'</span><div><b>'+titulo+'</b><p>'+texto+'</p></div><div class="acao">'+acao+'</div></div>';
-const LEVA=' <small>Os dados passam por dentro do seu navegador. A ferramenta só os envia quando você pede a análise. É grátis, com um cadastro.</small>';
+const LEVA=' <small>É grátis, só pede um cadastro. A ferramenta abre já preenchida, e os dados só são enviados quando você pedir a análise.</small>';
 document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div id="origem"></div>
   <div class="filtros">
-    <label for="liquido"><input type="checkbox" id="liquido"> Preço líquido de ICMS, PIS e COFINS</label>
-    <label for="socompra"><input type="checkbox" id="socompra" checked> Só operações de compra (CFOP)</label>
-    <a class="ir" href="#leitura">Ir para o relatório de inteligência</a>
+    <label for="liquido"><input type="checkbox" id="liquido"> Mostrar os preços sem ICMS, PIS e COFINS</label>
+    <label for="socompra"><input type="checkbox" id="socompra" checked> Contar só compras (sem devoluções, transferências e remessas)</label>
+    <a class="ir" href="#leitura">Ir direto para o que fazer</a>
   </div>
   <p class="note" id="base"></p>
   <div id="erro" role="alert"></div>
 </div>
 <section class="topo" id="topo" aria-label="O que mais pesa"></section>
 <section class="kpis" id="kpis" aria-label="Resumo"></section>
-<p class="legenda"><span><i class="l1"></i>Conclusão tirada do SPED</span><span><i class="l2"></i>Além do SPED: outra fonte, inteligência artificial ou o Vendor</span><span><i class="l3"></i>O restante é dado do próprio arquivo</span></p>
+<p class="legenda"><span><i class="l1"></i>O que concluímos a partir do SPED</span><span><i class="l2"></i>O que fazemos além do SPED, com inteligência artificial ou no Vendor</span><span><i class="l3"></i>Os números que estão no próprio arquivo</span></p>
 
 
 <section class="sec" id="cubo">
-  <header><h2>Cubo de gasto</h2>
+  <header><h2>Onde a empresa gasta, mês a mês</h2>
     <div class="ctl"><label for="dim">Linhas</label>
       <select id="dim"><option value="tipo">Tipo de item</option><option value="forn">Fornecedor</option><option value="uf">UF do fornecedor</option><option value="ncm">Capítulo da NCM</option><option value="cfop">CFOP</option><option value="item">Item</option></select>
       <button class="btn" type="button" data-copy="tCubo">Copiar tabela</button></div></header>
   ${faixa('cubo')}
   <div class="scroll"><table id="tCubo"></table></div>
-  <p class="note">Gasto por mês de entrada da nota. A intensidade da cor acompanha o valor da célula. Mostra as 15 maiores linhas e soma o restante em Outros.</p>
-  ${olhar('Todos os itens das notas de entrada, mês a mês, por fornecedor, tipo, NCM e estado. É a base de uma análise de gasto (spend analysis).','Notas de entrada (C100 e C170) e cadastros de fornecedores e itens (0150 e 0200).','As compras do mês em andamento. O SPED chega depois que o mês fecha.')}
+  <p class="note">Cada linha mostra quanto a empresa gastou por mês. Quanto mais escura a cor, maior o gasto. No campo Linhas, você troca a visão para fornecedor, estado ou item.</p>
+  ${olhar('Todos os itens de todas as notas de compra, somados por mês. É o que o mercado chama de análise de gastos, ou spend analysis.','Das notas de compra e dos cadastros de fornecedores e itens que estão no SPED.','As compras do mês em andamento. O SPED chega depois que o mês fecha.')}
 </section>
 
 <section class="sec" id="precos">
-  <header><h2>Preço e PPV por item</h2>
+  <header><h2>Quais preços subiram e quanto isso custou</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tPrecos">Copiar tabela</button></div></header>
   ${faixa('precos')}
+  ${alem('Em desenvolvimento<br>no Vendor','Compare os seus preços com os do mercado','O SPED mostra que o preço subiu, mas não se subiu para todo mundo. Estamos desenvolvendo no Vendor a comparação com o mercado. Este relatório ainda não faz essa conta.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
   <div class="scroll"><table id="tPrecos"></table></div>
-  <p class="note">PPV é a variação do preço de compra: o quanto se pagou a mais ou a menos em relação ao preço do primeiro mês em que o item aparece, multiplicado pela quantidade comprada depois. Potencial entre fornecedores é o que se economizaria comprando tudo ao preço médio do fornecedor mais barato do item; não considera prazo, qualidade nem capacidade.</p>
-  ${olhar('O preço médio de cada item, mês a mês e por fornecedor.','Quantidade e valor de cada item nas notas (C170).','O preço que estava combinado em contrato ou no orçamento. Aqui a referência é o primeiro mês de compra.','<a href="/ferramentas-de-compras/calculadora-ppv/" data-leva="ppv">Comparar com o seu preço de referência na calculadora de PPV</a>')}
+  <p class="note">Como ler: "Pago a mais" compara o preço de cada mês com o do primeiro mês e multiplica a diferença pela quantidade comprada. Os compradores chamam essa conta de PPV. "Economia possível" é quanto você pouparia comprando tudo do fornecedor mais barato daquele item. Antes de trocar, confira prazo, qualidade e capacidade de entrega.</p>
+  ${olhar('O preço médio de cada item, mês a mês e por fornecedor.','Da quantidade e do valor de cada item nas notas de compra.','O preço que você combinou em contrato ou previu no orçamento. Por isso comparamos com o primeiro mês de compra.','<a href="/ferramentas-de-compras/calculadora-ppv/" data-leva="ppv">Comparar com o preço do seu contrato ou orçamento, na nossa calculadora</a>')}
 </section>
 
 <section class="sec" id="abc">
-  <header><h2>Curva ABC</h2>
+  <header><h2>Os itens que mais pesam no gasto (curva ABC)</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tAbc">Copiar tabela</button></div></header>
   ${faixa('abc')}
-  ${alem('Além do SPED'+IA,'Gasto por categoria e onde consolidar fornecedores','O Raio-x do gasto lê a descrição de cada item, separa por categoria e aponta onde há fornecedores demais.','<button type="button" class="btn" data-leva="raio-x">Levar para o Raio-x do gasto</button>'+LEVA)}
+  ${alem('Além do SPED'+IA,'Veja o gasto por categoria e onde você tem fornecedores demais','A inteligência artificial lê a descrição de cada item, separa em categorias, como embalagem ou manutenção, e mostra onde vale juntar compras em menos fornecedores.','<button type="button" class="btn" data-leva="raio-x">Levar para o Raio-x do gasto</button>'+LEVA)}
   <div class="abcbar" id="abcbar"></div>
   <div class="scroll"><table id="tAbc"></table></div>
-  <p class="note">Classe A reúne os itens que somam até 80% do gasto, B até 95% e C o restante.</p>
-  ${olhar('Quais itens concentram o gasto.','Os mesmos itens de nota do cubo de gasto.','A categoria de compra, como embalagem, manutenção ou limpeza. A NCM é uma classificação fiscal e não responde isso.')}
+  <p class="note">Como ler: a classe A reúne os poucos itens que somam cerca de 80% do gasto. É neles que vale gastar tempo negociando. A classe B vai até 95%, e a C é o restante: muitos itens de pouco valor.</p>
+  ${olhar('Quais itens concentram o gasto.','Das mesmas notas de compra do primeiro quadro.','A categoria de cada compra, como embalagem, manutenção ou limpeza. O SPED só traz o código fiscal do produto.')}
 </section>
 
 <section class="sec" id="kraljic">
-  <header><h2>Matriz de Kraljic</h2>
+  <header><h2>Quais itens pedem mais cuidado na compra (matriz de Kraljic)</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tKr">Copiar tabela</button></div></header>
   ${faixa('kraljic')}
-  ${alem('Além do SPED'+IA,'Outros fornecedores para o item de fonte única','<span id="krBusca"></span>','<button type="button" class="btn" data-leva="busca">Procurar uma segunda fonte</button>'+LEVA)}
-  <p class="note">Separa os itens por peso no gasto e por risco de fornecimento, para decidir como comprar cada um. Clique em um quadro para filtrar ou em um ponto para achar o item na tabela.</p>
+  ${alem('Além do SPED'+IA,'Encontre outros fornecedores para um item que só tem um','<span id="krBusca"></span>','<button type="button" class="btn" data-leva="busca">Buscar outros fornecedores</button>'+LEVA)}
+  <p class="note">Este quadro separa os itens por duas perguntas: ele pesa no gasto? Há risco de faltar ou de encarecer? A resposta indica como comprar cada um. Clique em um dos quatro grupos para ver só os itens dele, ou em um ponto do gráfico para achar o item na tabela.</p>
   <div class="quads" id="krQuads"></div>
   <div id="krFig"><svg id="krSvg" role="group" aria-label="Itens por gasto e risco de fornecimento"></svg><div id="krDica" hidden></div></div>
   <div class="scroll"><table id="tKr"></table></div>
-  <p class="note">As regras são gerais e podem ser ajustadas à sua empresa. O peso no gasto é alto para os itens da classe A. O risco vai de 0 a 100 e é alto a partir de 50: até 60 pontos pela concentração no maior fornecedor (fonte única vale 60), até 25 pela alta de preço no período e até 15 por estoque baixo. O SPED mostra de quem a empresa compra, não quem mais poderia fornecer: um item com fonte única pode ter muitos fornecedores no mercado. Por isso o comprador pode corrigir o risco na última coluna. A correção se perde ao recarregar a página.</p>
-  ${olhar('O peso de cada item no gasto e três sinais de risco: dependência de um fornecedor, alta de preço e estoque baixo.','Notas de entrada (C170) e inventário (H010).','Quem mais poderia fornecer o item.')}
+  <p class="note">Como o risco é calculado: a nota vai de 0 a 100, e a partir de 50 o risco é alto. Depender de um só fornecedor soma até 60 pontos, a alta de preço soma até 25 e o estoque baixo, até 15. Se você sabe que há outros fornecedores no mercado, corrija o risco na última coluna. A correção vale até você recarregar a página.</p>
+  ${olhar('O peso de cada item no gasto e três sinais de risco: dependência de um fornecedor, alta de preço e estoque baixo.','Das notas de compra e do inventário.','Quem mais poderia fornecer o item.')}
 </section>
 
 <section class="sec" id="fornecedores">
-  <header><h2>Fornecedores</h2>
+  <header><h2>Quanto você compra de cada fornecedor</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tForn">Copiar tabela</button></div></header>
   ${faixa('fornecedores')}
-  ${alem('Só no Vendor','Regime e retorno tributário de cada fornecedor','No Vendor Management, a homologação guarda o regime de cada fornecedor, e as propostas são comparadas pelo custo depois do crédito.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
+  ${alem('Só no Vendor','Saiba quanto de imposto você recupera em cada fornecedor','Um fornecedor do Simples Nacional e um do regime regular geram créditos diferentes. O Vendor guarda o regime de cada um e compara as propostas pelo custo que sobra depois do crédito.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
   <div class="scroll"><table id="tForn"></table></div>
-  <p class="note">Os impostos são os valores destacados nos itens das notas de cada fornecedor. Mostram o teto do crédito, não o crédito efetivo: o que a empresa pode de fato aproveitar depende do regime dela e do fornecedor, da situação tributária de cada item e do destino da mercadoria. Material de uso e consumo, por exemplo, em regra não gera crédito de ICMS.</p>
-  ${olhar('Gasto, número de notas e impostos destacados de cada fornecedor.','Cadastro (0150) e itens das notas (C170).','O regime tributário do fornecedor. Ele muda o crédito da sua empresa e o custo real da compra. Esta demonstração não confere o regime.')}
+  <p class="note">Os impostos desta tabela são os que aparecem nas notas de cada fornecedor. Isso não quer dizer que a sua empresa recupera tudo: o crédito depende do regime tributário dela e do fornecedor, e do uso que ela dá ao material. Um contador deve conferir.</p>
+  ${olhar('Quanto foi comprado de cada fornecedor, em quantas notas e com quanto de imposto.','Do cadastro de fornecedores e das notas de compra.','O regime tributário do fornecedor. Ele muda o crédito da sua empresa e o custo real da compra. Esta demonstração não confere o regime.')}
 </section>
 
 <section class="sec" id="estoque">
-  <header><h2>Estoque e cobertura</h2>
+  <header><h2>Estoque: o que está parado e o que pode faltar</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tEst">Copiar tabela</button></div></header>
   ${faixa('estoque')}
   <div class="scroll"><table id="tEst"></table></div>
   <p class="note" id="estNote"></p>
-  ${olhar('Quanto há de cada item e por quantos dias ele dura no ritmo das compras.','Inventário (H005 e H010) e quantidade comprada (C170).','O consumo da produção e os pedidos que ainda vão chegar.')}
+  ${olhar('Quanto há de cada item e por quantos dias ele dura no ritmo das compras.','Do inventário e da quantidade comprada nas notas.','O consumo da produção e os pedidos que ainda vão chegar.')}
 </section>
 
 <section class="sec" id="projecao">
-  <header><h2>Projeção das compras</h2>
+  <header><h2>Projeção: quanto custam as próximas compras</h2>
     <div class="ctl"><label for="reaj">Reajuste esperado (%)</label><input type="number" id="reaj" value="0" min="-50" max="100" step="0.5"><button class="btn" type="button" data-copy="tProj">Copiar tabela</button></div></header>
   ${faixa('projecao')}
   <div class="scroll"><table id="tProj"></table></div>
   <p class="note" id="projNote"></p>
-  ${olhar('A quantidade comprada de cada item e o último preço médio mensal pago.','Notas de entrada (C170).','O plano de produção, os contratos e o preço de mercado. A projeção repete o volume do período e não prevê alta nem queda da demanda.')}
+  ${olhar('A quantidade comprada de cada item e o último preço médio mensal pago.','Das notas de compra.','O plano de produção, os contratos e o preço de mercado. A projeção repete o volume do período e não prevê alta nem queda da demanda.')}
 </section>
 
 <section class="sec" id="leitura">
-  <header><h2>Relatório de inteligência</h2>
+  <header><h2>O que fazer com tudo isso: relatório de inteligência</h2>
     <div class="ctl"><button class="btn" type="button" id="btnLeitura">Copiar relatório</button></div></header>
   <p id="resumoLeitura"></p>
   <ul class="achados" id="achados"></ul>
-  <p class="note">Texto montado por regras fixas a partir das tabelas acima, neste navegador, sem enviar dados a lugar nenhum. Muda junto com os filtros e com o risco corrigido pelo comprador. Os valores não se somam: o mesmo item pode aparecer em mais de um ponto. Confira cada ponto antes de decidir.</p>
-  ${olhar('Os quadros desta página, cruzados entre si: preço com volume, estoque com alta de preço, fornecedor único com peso no gasto.','Só do arquivo. As conclusões saem de regras fixas, sem inteligência artificial e sem consulta a outra fonte.','Preço de mercado, contratos e pedidos em aberto.')}
-  ${alem('Só no Vendor','O gasto classificado a cada pedido, sem esperar o mês fechar','No Vendor Management, cada pedido já nasce classificado e o gasto por categoria e fornecedor fica atualizado.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
+  <p class="note">Não some os valores: o mesmo item pode aparecer em mais de um ponto. Confira cada ponto antes de decidir. Se você mudar os filtros ou corrigir o risco de um item, este relatório muda junto.</p>
+  ${olhar('Todos os quadros desta página juntos. Por exemplo: um item que ficou mais caro e também está parado em estoque.','Só do seu arquivo. As conclusões seguem regras fixas, iguais para todas as empresas. Aqui não usamos inteligência artificial.','Preço de mercado, contratos e pedidos em aberto.')}
+  ${alem('Só no Vendor','Acompanhe os gastos todo dia, sem esperar o SPED do mês','No Vendor, cada pedido de compra já entra na categoria certa. Você vê o gasto por categoria e por fornecedor sempre atualizado.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
 </section>
 <section class="sec">
-  <h2>O que esta leitura cobre</h2>
-  <p class="note">Usa os registros 0000, 0150, 0200, C100 e C170 (itens das notas de entrada) e H005 e H010 (inventário) da EFD ICMS/IPI. Prazo de entrega e pontualidade do fornecedor não aparecem aqui, porque dependem do pedido de compra, que o SPED não traz. Notas canceladas, denegadas e complementares ficam de fora. O IPI não entra no valor do item. Esta página não consulta nenhuma fonte fora do arquivo.</p>
+  <h2>De onde vieram estes números</h2>
+  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, C100, C170, H005 e H010.</p>
 </section>`;
 const $=id=>document.getElementById(id);
 const fR=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -131,14 +132,14 @@ function desenhar(){
   const e=dados.empresa||{};
   $('origem').innerHTML=(exemplo?'<span class="tag warn">Exemplo fictício</span>':'<span class="tag">Seu arquivo</span>')+'<span>'+esc(e.nome||'Empresa não identificada')+'</span><span class="muted">'+dataBR(e.dtIni)+' a '+dataBR(e.dtFin)+' · '+dados.arquivos+' arquivo(s)</span>';
   $('base').textContent=($('liquido').checked?'Valores dos itens sem o ICMS, o PIS e a COFINS destacados nas notas.':'Valores dos itens com ICMS, PIS e COFINS inclusos.')+' IPI, ICMS-ST e frete ficam de fora. Ao comparar com um orçamento, veja se ele está com ou sem impostos: o que interessa é o valor total pago.';
-  if(!an.linhas.length){ $('erro').textContent='Nenhum item de nota de entrada foi encontrado com os filtros atuais. Confira se o arquivo é da EFD ICMS/IPI e se traz o registro C170, ou desmarque o filtro de CFOP.'; }
+  if(!an.linhas.length){ $('erro').textContent='Nenhum item de nota de entrada foi encontrado com os filtros atuais. Confira se o arquivo é o SPED Fiscal e se ele traz os itens das notas (registro C170), ou desmarque a opção "Contar só compras".'; }
   const k=[['Gasto analisado',fR(an.total),an.meses.length+' meses',''],
     ['Fornecedores',fN(an.forn.length),an.forn[0]?'Maior: '+fPct(an.forn[0].part).replace('+','')+' do gasto':'',''],
     ['Itens comprados',fN(an.itens.length),fN(an.notas)+' notas de entrada',''],
-    ['PPV no período',fR(an.ppv),an.total?fPct(an.ppv/an.total)+' do gasto':'',an.ppv>0?'bad':'ok'],
-    ['Potencial entre fornecedores',fR(an.pot),'Itens com mais de um fornecedor',''],
-    ['Impostos destacados',fR(an.impostos),an.bruto?fPct(an.impostos/an.bruto).replace('+','')+' do valor comprado':'',''],
-    ['Estoque no inventário',an.vlEstoque?fR(an.vlEstoque):'Sem inventário',an.dtInv?'Em '+dataBR(an.dtInv):'Bloco H ausente','']];
+    ['Pago a mais por preço',fR(an.ppv),an.total?fPct(an.ppv/an.total)+' do gasto':'',an.ppv>0?'bad':'ok'],
+    ['Economia possível',fR(an.pot),'Comprando do mais barato de cada item',''],
+    ['Impostos nas notas',fR(an.impostos),an.bruto?fPct(an.impostos/an.bruto).replace('+','')+' do valor comprado':'',''],
+    ['Estoque no inventário',an.vlEstoque?fR(an.vlEstoque):'Sem inventário',an.dtInv?'Em '+dataBR(an.dtInv):'O arquivo não traz','']];
   $('kpis').innerHTML=k.map(x=>'<div class="kpi '+x[3]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b><small class="muted">'+x[2]+'</small></div>').join('');
 
   // Cubo
@@ -149,8 +150,8 @@ function desenhar(){
 
   // Preço e PPV
   const pr=[...an.itens].sort((a,b)=>Math.abs(b.ppv)+b.pot-(Math.abs(a.ppv)+a.pot)).slice(0,40);
-  $('tPrecos').innerHTML='<thead><tr><th>Item</th><th>Un</th><th class="num">Gasto</th><th class="num">Preço inicial</th><th class="num">Preço final</th><th class="num">Variação</th><th>Preço por mês</th><th class="num">PPV</th><th class="num">Fornec.</th><th>Mais barato</th><th class="num">Potencial</th></tr></thead><tbody>'+
-    pr.map(x=>'<tr><td class="t">'+esc(x.descr)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+fP(x.base)+'</td><td class="num">'+fP(x.ult)+'</td><td class="num '+(x.varp>0.005?'up':x.varp<-0.005?'down':'')+'">'+fPct(x.varp)+'</td><td>'+spark(x.serie)+'</td><td class="num '+(x.ppv>0?'up':x.ppv<0?'down':'')+'">'+fN(x.ppv)+'</td><td class="num">'+x.nForn+'</td><td class="t">'+(x.nForn>1?esc((dados.parts[x.melhor]||{}).nome||x.melhor):'<span class="muted">Fonte única</span>')+'</td><td class="num">'+(x.pot?fN(x.pot):'')+'</td></tr>').join('')+'</tbody>';
+  $('tPrecos').innerHTML='<thead><tr><th>Item</th><th>Un</th><th class="num">Gasto</th><th class="num">Preço inicial</th><th class="num">Preço final</th><th class="num">Variação</th><th>Preço por mês</th><th class="num">Pago a mais</th><th class="num">Fornec.</th><th>Mais barato</th><th class="num">Economia possível</th></tr></thead><tbody>'+
+    pr.map(x=>'<tr><td class="t">'+esc(x.descr)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+fP(x.base)+'</td><td class="num">'+fP(x.ult)+'</td><td class="num '+(x.varp>0.005?'up':x.varp<-0.005?'down':'')+'">'+fPct(x.varp)+'</td><td>'+spark(x.serie)+'</td><td class="num '+(x.ppv>0?'up':x.ppv<0?'down':'')+'">'+fN(x.ppv)+'</td><td class="num">'+x.nForn+'</td><td class="t">'+(x.nForn>1?esc((dados.parts[x.melhor]||{}).nome||x.melhor):'<span class="muted">Um só fornecedor</span>')+'</td><td class="num">'+(x.pot?fN(x.pot):'')+'</td></tr>').join('')+'</tbody>';
 
   // ABC
   const cls={A:{n:0,v:0},B:{n:0,v:0},C:{n:0,v:0}}; for(const x of an.itens){cls[x.classe].n++;cls[x.classe].v+=x.v;}
@@ -167,17 +168,17 @@ function desenhar(){
 
   // Estoque
   if(an.estoque.length){
-    $('tEst').innerHTML='<thead><tr><th>Item</th><th class="num">Quantidade</th><th>Un</th><th class="num">Valor</th><th class="num">Cobertura (dias)</th><th>Leitura</th></tr></thead><tbody>'+
+    $('tEst').innerHTML='<thead><tr><th>Item</th><th class="num">Quantidade</th><th>Un</th><th class="num">Valor</th><th class="num">Dura quantos dias</th><th>Atenção</th></tr></thead><tbody>'+
       an.estoque.slice(0,40).map(x=>{const c=x.cobertura;return '<tr><td class="t">'+esc(x.descr)+'</td><td class="num">'+fN(x.qtd)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.vl)+'</td><td class="num">'+(c==null?'':fN(c))+'</td><td>'+(c==null?'<span class="muted">Sem compra no período</span>':c>90?'<span class="flag">Acima de 90 dias</span>':'')+'</td></tr>';}).join('')+'</tbody>';
-    $('estNote').textContent='Inventário de '+dataBR(an.dtInv)+'. A cobertura divide a quantidade em estoque pela compra média diária do período; é uma aproximação do consumo, porque usa compras e não produção.';
-  } else { $('tEst').innerHTML=''; $('estNote').textContent='Estes arquivos não trazem o Bloco H. O inventário costuma vir na escrituração de fevereiro, com a posição de 31 de dezembro.'; }
+    $('estNote').textContent='Inventário de '+dataBR(an.dtInv)+'. Para saber quantos dias o estoque dura, dividimos a quantidade guardada pela média comprada por dia. É uma aproximação, porque o SPED mostra o que foi comprado, não o que a fábrica usou.';
+  } else { $('tEst').innerHTML=''; $('estNote').textContent='Estes arquivos não trazem o inventário. Ele costuma vir na escrituração de fevereiro, com a posição de 31 de dezembro.'; }
 }
 
 // Matriz de Kraljic: quadros, gráfico e tabela
-const QUAD={estrategico:['Estratégico','Gasto alto, risco alto','Contrato longo, segunda fonte em homologação e acompanhamento próximo.'],
-  alavancagem:['Alavancagem','Gasto alto, risco baixo','Cotação competitiva e volume concentrado para baixar preço.'],
-  gargalo:['Gargalo','Gasto menor, risco alto','Garantir o abastecimento: estoque de segurança e fonte alternativa.'],
-  rotina:['Não crítico','Gasto menor, risco baixo','Simplificar: catálogo, pedido automático e menos fornecedores.']};
+const QUAD={estrategico:['Estratégico','Gasto alto, risco alto','Feche contrato longo, prepare um segundo fornecedor e acompanhe de perto.'],
+  alavancagem:['Alavancagem','Gasto alto, risco baixo','Peça várias cotações e compre volumes maiores para baixar o preço.'],
+  gargalo:['Gargalo','Gasto menor, risco alto','Não deixe faltar: guarde um estoque de segurança e tenha outro fornecedor.'],
+  rotina:['Não crítico','Gasto menor, risco baixo','Gaste pouco tempo: use catálogo, pedido automático e menos fornecedores.']};
 let krAjuste={}, krFiltro='', krSel='', krAn=null, krBuscaItem='';
 const f1=n=>n.toFixed(1).replace('.',',');
 function desenharKraljic(an){
@@ -188,7 +189,7 @@ function desenharKraljic(an){
     return '<button type="button" class="quad" data-quad="'+q+'" aria-pressed="'+(krFiltro===q)+'"><b>'+QUAD[q][0]+'</b><span>'+QUAD[q][1]+'</span><div>'+l.length+(l.length===1?' item, ':' itens, ')+fR(v)+' ('+(an.total?f1(v/an.total*100):0)+'%)</div><span>'+QUAD[q][2]+'</span></button>';}).join('');
   const uns=K.filter(x=>x.nForn===1), alvo=uns.find(x=>x.cod===krSel)||uns.filter(x=>x.alto)[0]||uns[0];
   krBuscaItem=alvo?alvo.descr:''; $('kraljic').querySelector('[data-leva="busca"]').disabled=!alvo;
-  $('krBusca').textContent=alvo?'A busca abre com '+alvo.descr+', que só tem um fornecedor nas notas. Clique em outro item de fonte única para trocar.':'Nenhum item tem fornecedor único nas notas.';
+  $('krBusca').textContent=alvo?'A inteligência artificial procura empresas que vendem '+alvo.descr+', que hoje você compra de um só fornecedor. Para buscar outro item, clique nele no gráfico abaixo.':'Todos os itens do arquivo já têm mais de um fornecedor.';
   if(!K.length){ $('krSvg').innerHTML=''; $('tKr').innerHTML=''; return; }
   // Gráfico: risco na horizontal, gasto na vertical em escala logarítmica. No celular o desenho é mais estreito.
   const W=innerWidth<600?380:900,H=W<600?420:460,l=W<600?52:58,rr=W-12,t=28,b=H-44;
@@ -217,7 +218,7 @@ function desenharKraljic(an){
   });
   $('krSvg').setAttribute('viewBox','0 0 '+W+' '+H); $('krSvg').innerHTML=g+pts;
   const vis=K.filter(x=>!krFiltro||x.quad===krFiltro);
-  $('tKr').innerHTML='<thead><tr><th>Item</th><th>Quadro</th><th class="num">Gasto</th><th>Classe</th><th class="num">Fornec.</th><th class="num">Maior fornec.</th><th class="num">Variação do preço</th><th class="num">Cobertura (dias)</th><th class="num">Risco</th><th>Risco pelo comprador</th></tr></thead><tbody>'+
+  $('tKr').innerHTML='<thead><tr><th>Item</th><th>Quadro</th><th class="num">Gasto</th><th>Classe</th><th class="num">Fornec.</th><th class="num">Maior fornec.</th><th class="num">Variação do preço</th><th class="num">Estoque (dias)</th><th class="num">Risco</th><th>Corrigir o risco</th></tr></thead><tbody>'+
     vis.map(x=>'<tr data-linha="'+esc(x.cod)+'"'+(krSel===x.cod?' class="sel"':'')+'><td class="t">'+esc(x.descr)+'</td><td>'+QUAD[x.quad][0]+'</td><td class="num">'+fN(x.v)+'</td><td><span class="pill p'+x.classe+'">'+x.classe+'</span></td><td class="num">'+x.nForn+'</td><td class="num">'+fN(x.maior*100)+'%</td><td class="num">'+fPct(x.varp)+'</td><td class="num">'+(x.cobertura==null?'':fN(x.cobertura))+'</td><td class="num" title="Concentração '+fN(x.pConc)+', preço '+fN(x.pPreco)+', estoque '+fN(x.pEst)+'">'+fN(x.auto)+'</td><td><select data-risco="'+esc(x.cod)+'" aria-label="Risco de '+esc(x.descr)+'">'+[['','Automático'],['alto','Alto'],['baixo','Baixo']].map(o=>'<option value="'+o[0]+'"'+(x.aj===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td></tr>').join('')+'</tbody>';
 }
 function krEscolher(cod,rolar){
@@ -275,8 +276,8 @@ function leitura(d,an,K){
   // 4. Fornecedor único com peso no gasto
   const unA=K.filter(x=>x.quad==='estrategico'&&x.nForn===1), vUn=unA.reduce((s,x)=>s+x.v,0);
   if(unA.length) add('agir','kraljic',unA.length===1?'Um item importante depende de um só fornecedor':'Itens importantes dependem de um só fornecedor',
-    listaMax(unA.map(x=>x.descr),4)+(unA.length===1?' soma ':' somam ')+fR(vUn)+', ou '+pc(vUn/an.total)+' do gasto, sem segunda fonte nas notas.',
-    'Procure uma segunda fonte, mesmo que com volume pequeno, e proteja o preço em contrato.',vUn,'comprados sem segunda fonte');
+    listaMax(unA.map(x=>x.descr),4)+(unA.length===1?' soma ':' somam ')+fR(vUn)+', ou '+pc(vUn/an.total)+' do gasto, sem outro fornecedor nas notas.',
+    'Procure um segundo fornecedor, mesmo que para comprar pouco dele, e combine o preço em contrato.',vUn,'comprados de um só fornecedor');
   // 5. Concentração por fornecedor
   const f0=an.forn[0], t3=an.forn.slice(0,3).reduce((s,x)=>s+x.part,0);
   if(f0&&an.forn.length>3) add(f0.part>=.3?'agir':'acompanhar','fornecedores','Três fornecedores ficam com '+pc(t3)+' do gasto',
@@ -286,9 +287,9 @@ function leitura(d,an,K){
   const alto=parado(an);
   if(alto.length){
     const vE=alto.reduce((s,e)=>s+e.exc,0), caro=alto.map(e=>an.itens.find(x=>x.cod===e.cod)).filter(x=>x&&x.varp>=.1).slice(0,3);
-    add('agir','estoque','Dinheiro parado em estoque','Há '+fR(vE)+' acima de 90 dias de consumo (estimado pelas compras) em '+conta(alto.length,'item','itens')+'. '+(alto.length===1?'É ':'O maior é ')+alto[0].descr+', com '+fN(alto[0].cobertura)+' dias de cobertura.'+
+    add('agir','estoque','Dinheiro parado em estoque','Há '+fR(vE)+' acima de 90 dias de consumo (estimado pelas compras) em '+conta(alto.length,'item','itens')+'. '+(alto.length===1?'É ':'O maior é ')+alto[0].descr+', com estoque para '+fN(alto[0].cobertura)+' dias.'+
       (caro.length?' Atenção: '+lista(caro.map(x=>x.descr+' (+'+pc(x.varp)+')'))+(caro.length===1?' também ficou mais caro':' também ficaram mais caros')+' no período.':''),
-      caro.length?'Reduza as próximas compras desses itens. Se o estoque alto foi antecipação de alta, confira se a conta fechou.':'Reduza as próximas compras desses itens até a cobertura voltar ao normal.',vE,'acima de 90 dias');
+      caro.length?'Reduza as próximas compras desses itens. Se você comprou antes para fugir de um aumento, confira se valeu a pena.':'Compre menos desses itens até o estoque voltar ao normal.',vE,'acima de 90 dias');
   }
   // 7. Pouco estoque e um só fornecedor
   const falta=K.filter(x=>x.nForn===1&&x.cobertura!=null&&x.cobertura<21).sort((a,b)=>a.cobertura-b.cobertura);
@@ -301,8 +302,8 @@ function leitura(d,an,K){
   // 9. Dados a conferir antes de usar
   const est2=an.itens.filter(x=>x.serie.length>1&&(Math.max(...x.serie.map(q=>q.p))/Math.min(...x.serie.map(q=>q.p))>3));
   if(est2.length) add('conferir','precos','Preço que varia mais de três vezes',listaMax(est2.map(x=>x.descr),3)+(est2.length===1?' tem':' têm')+' preço mensal com diferença grande demais para ser só mercado.','Confira se o item foi comprado em unidades diferentes, como caixa e quilo.');
-  if(!an.estoque.length) add('conferir','estoque','Sem inventário nestes arquivos','O relatório não avalia estoque parado nem risco de falta, porque o Bloco H não veio.','Inclua o arquivo de fevereiro, que costuma trazer a posição de 31 de dezembro.');
-  if(an.meses.length<6) add('conferir','precos','Período curto',(an.meses.length===1?'Há só 1 mês':'Há só '+an.meses.length+' meses')+' de compras. A variação de preço e a cobertura de estoque ficam pouco confiáveis.','Carregue 12 meses para uma leitura mais segura.');
+  if(!an.estoque.length) add('conferir','estoque','Sem inventário nestes arquivos','O relatório não avalia estoque parado nem risco de falta, porque o arquivo não traz o inventário.','Inclua o arquivo de fevereiro, que costuma trazer a posição de 31 de dezembro.');
+  if(an.meses.length<6) add('conferir','precos','Período curto',(an.meses.length===1?'Há só 1 mês':'Há só '+an.meses.length+' meses')+' de compras. Com tão pouco tempo, a variação de preço e os dias de estoque ficam pouco confiáveis.','Carregue 12 meses para uma leitura mais segura.');
   const ord={agir:0,acompanhar:1,conferir:2};
   R.sort((a,b)=>ord[a.tipo]-ord[b.tipo]||b.valor-a.valor);
   const cA=an.itens.filter(x=>x.classe==='A');
@@ -333,23 +334,23 @@ function desenharDestaques(an,K){
   const un=K.filter(x=>x.impacto&&x.nForn===1), vUn=un.reduce((s,x)=>s+x.v,0), t3=an.forn.slice(0,3), p3=t3.reduce((s,x)=>s+x.part,0), alto=parado(an), exc=alto.reduce((s,e)=>s+e.exc,0);
   const pior=an.ppv>0;
   poe('cubo',P(tipo.tot/an.total),'do gasto está em '+tipo.nome.toLowerCase(),fR(tipo.tot)+' de '+fR(an.total)+' no período. É aí que uma negociação rende mais.');
-  poe('precos',an.meses.length>1&&Math.abs(an.ppv)>=1?fR(Math.abs(an.ppv)):'',pior?'a mais por causa do preço':'a menos por causa do preço',(sobe?sobe.descr+' foi o que mais pesou: '+fR(sobe.ppv)+'. ':'')+'A conta compara cada compra com o preço do primeiro mês.');
+  poe('precos',an.meses.length>1&&Math.abs(an.ppv)>=1?fR(Math.abs(an.ppv)):'',pior?'foi o que você pagou a mais porque os preços subiram':'foi o que você pagou a menos porque os preços caíram',(sobe?sobe.descr+' foi o que mais pesou: '+fR(sobe.ppv)+'. ':'')+'Comparamos cada compra com o preço do primeiro mês.');
   poe('abc',conta(A.length,'item','itens'),(A.length===1?'responde':'respondem')+' por '+P(A.reduce((s,x)=>s+x.v,0)/an.total)+' do gasto','São '+fN(an.itens.length)+' itens comprados. Comece por '+listaMax(A.map(x=>x.descr),3)+'.');
-  poe('kraljic',vUn?fR(vUn):'','em itens de peso com um só fornecedor',listaMax(un.map(x=>x.descr),3)+(un.length===1?' não tem':' não têm')+' segunda fonte nas notas.');
+  poe('kraljic',vUn?fR(vUn):'','em itens importantes que você compra de um só fornecedor',listaMax(un.map(x=>x.descr),3)+(un.length===1?' não tem':' não têm')+' outro fornecedor nas notas do período.');
   poe('fornecedores',an.forn.length>3?P(p3):'','do gasto fica com três fornecedores',lista(t3.map(x=>x.nome))+'. Trate os três em uma negociação anual, não pedido a pedido.');
-  poe('estoque',exc?fR(exc):'','parados acima de 90 dias de estoque',alto.length?'O maior é '+alto[0].descr+', com '+fN(alto[0].cobertura)+' dias de cobertura.':'');
+  poe('estoque',exc?fR(exc):'','parados em estoque que dura mais de 90 dias',alto.length?'O maior é '+alto[0].descr+', com estoque para '+fN(alto[0].cobertura)+' dias.':'');
   poe('projecao',fR(pj.T),'é o que custam os próximos 12 meses, se o volume se repetir','São '+fR(Math.abs(pj.dif))+(pj.dif>=0?' a mais':' a menos')+' que o mesmo volume ao preço médio do período.'+(pj.top.fut-pj.top.hoje>=1?' '+pj.top.x.descr+' é o item que mais aumenta a conta.':''));
-  const c=[]; if(pior&&an.meses.length>1) c.push([fR(an.ppv),'pagos a mais por alta de preço','precos']); if(an.pot>=1) c.push([fR(an.pot),'de diferença entre fornecedores do mesmo item','precos']); if(exc) c.push([fR(exc),'parados em estoque acima de 90 dias','estoque']); if(vUn) c.push([fR(vUn),'em itens de peso com um só fornecedor','kraljic']);
-  $('topo').innerHTML=c.length?'<h2>Diagnóstico dos gastos</h2><div>'+c.map(x=>'<a href="#'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></a>').join('')+'</div><p>Conclusões calculadas a partir do arquivo. Os valores não se somam. <a href="#leitura">Ver o que fazer em cada ponto</a> ou <a href="#projecao">ver a projeção das próximas compras</a></p>':'';
+  const c=[]; if(pior&&an.meses.length>1) c.push([fR(an.ppv),'pagos a mais porque os preços subiram','precos']); if(an.pot>=1) c.push([fR(an.pot),'que você pouparia comprando do fornecedor mais barato','precos']); if(exc) c.push([fR(exc),'parados em estoque que dura mais de 90 dias','estoque']); if(vUn) c.push([fR(vUn),'em itens importantes comprados de um só fornecedor','kraljic']);
+  $('topo').innerHTML=c.length?'<h2>Diagnóstico dos gastos</h2><div>'+c.map(x=>'<a href="#'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></a>').join('')+'</div><p>Calculamos estes valores com o que está no arquivo. Não some um com o outro, porque o mesmo item pode aparecer em mais de um. <a href="#leitura">Ver o que fazer em cada ponto</a> ou <a href="#projecao">ver a projeção das próximas compras</a></p>':'';
 }
 const TIPOA={agir:['Agir','warn'],acompanhar:['Acompanhar',''],conferir:['Conferir o dado','']};
-const SECN={precos:'Preço e PPV por item',kraljic:'Matriz de Kraljic',fornecedores:'Fornecedores',estoque:'Estoque e cobertura',abc:'Curva ABC'};
+const SECN={precos:'quais preços subiram',kraljic:'quais itens pedem mais cuidado',fornecedores:'quanto você compra de cada fornecedor',estoque:'estoque',abc:'itens que mais pesam'};
 let lt=null;
 function desenharLeitura(an,K){
   if(!an.linhas.length){ lt=null; $('resumoLeitura').textContent='Sem compras para analisar com os filtros atuais.'; $('achados').innerHTML=''; return; }
   lt=leitura(dados,an,K);
   $('resumoLeitura').textContent=lt.resumo;
-  $('achados').innerHTML=lt.achados.map(x=>'<li class="achado"><span class="tag '+TIPOA[x.tipo][1]+'">'+TIPOA[x.tipo][0]+'</span><h3>'+esc(x.titulo)+'</h3>'+(x.valor>=1&&x.rotulo?'<div class="val"><strong>'+fR(x.valor)+'</strong> '+esc(x.rotulo)+'</div>':'')+'<p>'+esc(x.texto)+'</p><p><b>O que fazer:</b> '+esc(x.acao)+'</p><a href="#'+x.sec+'">Ver em '+SECN[x.sec]+'</a></li>').join('');
+  $('achados').innerHTML=lt.achados.map(x=>'<li class="achado"><span class="tag '+TIPOA[x.tipo][1]+'">'+TIPOA[x.tipo][0]+'</span><h3>'+esc(x.titulo)+'</h3>'+(x.valor>=1&&x.rotulo?'<div class="val"><strong>'+fR(x.valor)+'</strong> '+esc(x.rotulo)+'</div>':'')+'<p>'+esc(x.texto)+'</p><p><b>O que fazer:</b> '+esc(x.acao)+'</p><a href="#'+x.sec+'">Ver os números: '+SECN[x.sec]+'</a></li>').join('');
 }
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#"]'),t=a&&$(a.getAttribute('href').slice(1)); if(t){ev.preventDefault();t.scrollIntoView({block:'start'});}});
 $('btnLeitura').addEventListener('click',()=>{
