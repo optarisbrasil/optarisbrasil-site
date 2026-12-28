@@ -2,9 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<!-- Página sem rastreadores (Analytics, Clarity, Meta, LinkedIn, HubSpot), de propósito: aqui a pessoa abre um arquivo dela.
-     connect-src 'none' faz o próprio navegador bloquear qualquer envio de dados por script. Não acrescentar scripts externos. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://www.optaris.com; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SPNFCFG29B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SPNFCFG29B');gtag('config','AW-18586933782');(function(){var L='AW-18586933782/TyEaCJ7MvbwdEJa0-J5F',D='AW-18586933782/LLV2CJL6wrwdEJa0-J5F',W='AW-18586933782/R30qCJX6wrwdEJa0-J5F';function cv(s){try{gtag('event','conversion',{send_to:s});}catch(e){}}function rc(k){var t=Date.now();if(window[k]&&t-window[k]<8000)return true;window[k]=t;return false;}function ga(n,p){try{gtag('event',n,p||{});}catch(e){}}function ld(o){if(!rc('__lead'))cv(L);if(!rc('__gl'))ga('generate_lead',{lead_source:o,page_path:location.pathname});setTimeout(function(){if(!rc('__fbl')){try{if(window.fbq)fbq('track','Lead',{content_name:location.pathname,content_category:'formulario_site'});}catch(e){}}},300);}window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='hsFormCallback'&&(d.eventName==='onFormSubmitted'||d.eventName==='onFormSubmit'))ld('formulario');});var f=window.fetch;if(f){window.fetch=function(u,o){var p=f.apply(this,arguments);try{if(String(u&&u.url||u).indexOf('api.hsforms.com/submissions')>-1){p.then(function(r){if(r&&r.ok)ld('formulario');},function(){});}}catch(e){}return p;};}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'';if(/calendly\.com\//.test(h)){cv(D);ga('agendar_reuniao',{page_path:location.pathname});try{if(window.fbq)fbq('track','Schedule',{content_name:'calendly',content_category:location.pathname});}catch(e){}}else if(/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//.test(h)){cv(W);ga('contato_whatsapp',{page_path:location.pathname});try{if(window.fbq)fbq('track','Contact',{content_name:'whatsapp',content_category:location.pathname});}catch(e){}}},true);})();</script>
+<!-- Microsoft Clarity -->
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z33baql82n");</script>
+<!-- HubSpot tracking -->
+<script type="text/javascript" id="hs-script-loader" async defer src="https://js.hs-scripts.com/45901870.js"></script>
+<!-- A visita é medida, mas o conteúdo do arquivo não pode sair daqui: o relatório leva data-clarity-mask (a gravação do Clarity
+     não vê o texto), a coleta automática da Meta fica desligada (autoConfig) e nenhum evento leva dado do arquivo. Manter assim. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Testar o diagnóstico de compras com um arquivo SPED | Optaris do Brasil</title>
 <meta name="robots" content="noindex,follow">
@@ -15,6 +21,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ferramentas-de-compras/assets/ferramentas.css">
 <link rel="stylesheet" href="/diagnostico-de-compras-sped/relatorio.css?v=1">
+<!-- Meta Pixel (Deyel_Brasil) -->
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'915285856819493');fbq('set','autoConfig',false,'897747875326962');fbq('init','915285856819493');fbq('init','897747875326962');fbq('track','PageView');</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=915285856819493&ev=PageView&noscript=1"></noscript>
+<script src="/whatsapp-ref.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -31,12 +41,12 @@
 <main class="page">
   <section class="card">
     <label class="arq" for="arquivos"><strong>Escolha o arquivo do SPED Fiscal (.txt), um ou vários meses</strong>
-      <input type="file" id="arquivos" accept=".txt,text/plain" multiple></label>
+      <input type="file" id="arquivos" data-clarity-mask="true" accept=".txt,text/plain" multiple></label>
     <div class="acts"><a class="btn sec inline" href="../sped-exemplo-ficticio.txt" download>Baixar o SPED de exemplo</a><button class="btn sec inline" type="button" id="btnExemplo">Voltar ao exemplo</button></div>
-    <p class="info">O arquivo é lido no seu navegador e não é enviado a lugar nenhum. Esta página não tem rastreadores e bloqueia o envio de dados. Se quiser conferir, desligue a internet depois que ela abrir: tudo continua funcionando.</p>
+    <p class="info">O arquivo é lido no seu navegador. O conteúdo dele não é enviado nem guardado: não ficamos com nenhum dado do arquivo. Se quiser conferir, desligue a internet depois que a página abrir: o relatório continua funcionando.</p>
   </section>
 
-  <div class="rel" id="relatorio"></div>
+  <div class="rel" id="relatorio" data-clarity-mask="true"></div>
 
   <section class="cta"><h3>Quer fazer isso com os dados reais da sua empresa?</h3>
     <p>Marcamos uma primeira conversa e depois fazemos o diagnóstico junto com você, no seu computador.</p>
@@ -47,5 +57,8 @@
 <footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="/ferramentas-de-compras/">Ferramentas gratuitas</a></footer>
 <script src="../nucleo.js?v=1"></script>
 <script src="../relatorio.js?v=1"></script>
+<script src="../eventos.js?v=1"></script>
+<script src="/linkedin-insight.js"></script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://px.ads.linkedin.com/collect/?pid=11434825&fmt=gif"></noscript>
 </body>
 </html>
