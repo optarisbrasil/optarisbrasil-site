@@ -10,6 +10,7 @@ function el(i){ return document.getElementById(i); }
 function digitos(v){ var d=String(v||'').replace(/\D/g,''); if(d.indexOf('55')===0&&d.length>11) d=d.slice(2); return d.slice(0,11); }
 function mascara(v){ var d=digitos(v); if(!d) return ''; if(d.length<=2) return '('+d; if(d.length<=7) return '('+d.slice(0,2)+') '+d.slice(2); return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); }
 function pessoal(em){ var d=(em.split('@')[1]||'').toLowerCase(), r=d.split('.')[0]; return PESSOAIS.some(function(b){ return b.indexOf('.')>-1 ? (d===b||d.slice(-(b.length+1))==='.'+b) : r===b; }); }
+var camp=''; try{ camp=sessionStorage.getItem('sped_camp')||''; }catch(e){} // gravada por eventos.js
 var form=el('qform'), erro=el('q-erro'), btn=el('q-envia');
 el('q-phone').addEventListener('input',function(){ this.value=mascara(this.value); });
 function falha(msg,campo){ erro.textContent=msg; erro.hidden=false; if(campo) campo.focus(); }
@@ -24,7 +25,7 @@ form.addEventListener('submit',function(ev){
   if(!/^[1-9][1-9]9\d{8}$/.test(d)) return falha('Informe o celular com DDD, no formato (00) 00000-0000.',el('q-phone'));
   if(!el('q-ok').checked) return falha('Marque o consentimento para enviarmos o seu pedido.',el('q-ok'));
   v.phone='+55 '+d.slice(0,2)+' '+d.slice(2);
-  v.message='[Interesse: Vendor Management] Viu o exemplo do diagnóstico de compras por SPED e quer fazer com os dados da empresa.';
+  v.message='[Interesse: Vendor Management] Viu o exemplo do diagnóstico de compras por SPED e quer fazer com os dados da empresa.'+(camp?' | campanha: '+camp:'');
   var m=document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/), ctx={pageUri:location.href,pageName:document.title}; if(m) ctx.hutk=m[1];
   var corpo={fields:Object.keys(v).filter(function(k){ return v[k]; }).map(function(k){ return {name:k,value:v[k]}; }),context:ctx,legalConsentOptions:{consent:{consentToProcess:true,text:CONSENT}}};
   btn.disabled=true; btn.textContent='Enviando…';
