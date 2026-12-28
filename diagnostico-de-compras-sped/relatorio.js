@@ -95,6 +95,26 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   ${olhar('A quantidade comprada de cada item e o último preço médio mensal pago.','Das notas de compra.','O plano de produção, os contratos e o preço de mercado. A projeção repete o volume do período e não prevê alta nem queda da demanda.')}
 </section>
 
+<section class="sec" id="meta" data-clarity-mask="true">
+  <header><h2>Meta de economia: quanto falta para voltar ao orçamento</h2>
+    <div class="ctl"><button class="btn" type="button" data-copy="tMeta">Copiar tabela</button></div></header>
+  <div class="metaform">
+    <div class="modos" role="group" aria-label="Como você quer informar o orçamento"><button type="button" class="btn" data-modo="total" aria-pressed="true">Orçamento total</button><button type="button" class="btn" data-modo="item" aria-pressed="false">Preço orçado por item</button><button type="button" class="btn" data-modo="reduz" aria-pressed="false">Não tenho orçamento</button></div>
+    <div id="mTotal"><label for="orc">Orçamento de compras para 12 meses (R$)</label><input type="text" inputmode="decimal" id="orc" placeholder="Ex.: 37.500.000"></div>
+    <div id="mReduz" hidden><label for="reduz">Quero gastar quantos % a menos que no período do arquivo?</label><input type="number" id="reduz" value="5" min="0" max="90" step="0.5"></div>
+    <div id="mDiv"><label for="divisao">Como dividir a meta pelos itens</label><select id="divisao"><option value="peso">Pelo peso de cada item no gasto</option><option value="menor">Pelo menor preço que a empresa já pagou</option></select></div>
+    <div id="mItem" hidden><label for="orcItens">Um item por linha: descrição ou código, ponto e vírgula, preço orçado. Também aceita colar duas colunas do Excel.</label><textarea id="orcItens" rows="6" spellcheck="false" placeholder="Açúcar cristal; 3,30"></textarea><button type="button" class="btn" id="orcPreenche">Preencher com os 20 itens de maior gasto, ao preço médio do período</button></div>
+    <div><label for="receita">Receita líquida prevista para 12 meses (R$), se quiser ver o efeito na margem</label><input type="text" inputmode="decimal" id="receita" placeholder="Opcional"></div>
+  </div>
+  <p class="note" id="metaAviso" role="status"></p>
+  ${faixa('meta')}
+  <div class="kpis" id="metaKpis"></div>
+  <div class="scroll"><table id="tMeta"></table></div>
+  <p class="note" id="metaNote"></p>
+  ${alem('Além do SPED'+IA,'Do item para a negociação','A inteligência artificial busca fornecedores para o item e escreve o pedido de cotação. Use os botões de cada linha da tabela. O seu preço-alvo não é levado para a outra ferramenta nem aparece no pedido.','<small>É grátis, só pede um cadastro. A ferramenta abre já com o nome do item.</small>')}
+  ${olhar('A diferença entre o que as compras vão custar em 12 meses e o que estava no orçamento.','O gasto previsto vem do SPED e é o mesmo da projeção acima. O orçamento é o que você informa aqui, e ele não sai do seu navegador.','O orçamento, os serviços contratados, o frete e o IPI. Use um orçamento só de mercadorias, na mesma base de impostos escolhida no alto da página.')}
+</section>
+
 <section class="sec" id="leitura">
   <header><h2>O que fazer com tudo isso: relatório de inteligência</h2>
     <div class="ctl"><button class="btn" type="button" id="btnLeitura">Copiar relatório</button></div></header>
@@ -331,7 +351,7 @@ function desenharProjecao(an){
 // ---- Faixas de destaque: a conclusão de cada quadro, com o valor na frente ----
 function desenharDestaques(an,K){
   const poe=(id,valor,titulo,texto)=>{ const d=$('fx-'+id); d.hidden=!valor; d.innerHTML=valor?'<strong>'+esc(valor)+'</strong><div><b>'+esc(titulo)+'</b><p>'+esc(texto)+'</p></div>':''; };
-  const pj=desenharProjecao(an);
+  const pj=desenharProjecao(an); desenharMeta(an);
   if(!an.linhas.length){ for(const id of ['projecao','cubo','precos','abc','kraljic','fornecedores','estoque']) poe(id,''); $('topo').innerHTML=''; return; }
   const P=v=>fN(v*100)+'%', tipo=cubo(dados,an,'tipo',99)[0], sobe=an.itens.filter(x=>x.ppv>0).sort((a,b)=>b.ppv-a.ppv)[0], A=an.itens.filter(x=>x.classe==='A');
   const un=K.filter(x=>x.impacto&&x.nForn===1), vUn=un.reduce((s,x)=>s+x.v,0), t3=an.forn.slice(0,3), p3=t3.reduce((s,x)=>s+x.part,0), alto=parado(an), exc=alto.reduce((s,e)=>s+e.exc,0);
@@ -344,8 +364,44 @@ function desenharDestaques(an,K){
   poe('estoque',exc?fR(exc):'','parados em estoque que dura mais de 90 dias',alto.length?'O maior é '+alto[0].descr+', com estoque para '+fN(alto[0].cobertura)+' dias.':'');
   poe('projecao',fR(pj.T),'é o que custam os próximos 12 meses, se o volume se repetir','São '+fR(Math.abs(pj.dif))+(pj.dif>=0?' a mais':' a menos')+' que o mesmo volume ao preço médio do período.'+(pj.top.fut-pj.top.hoje>=1?' '+pj.top.x.descr+' é o item que mais aumenta a conta.':''));
   const c=[]; if(pior&&an.meses.length>1) c.push([fR(an.ppv),'pagos a mais porque os preços subiram','precos']); if(an.pot>=1) c.push([fR(an.pot),'que você pouparia comprando do fornecedor mais barato','precos']); if(exc) c.push([fR(exc),'parados em estoque que dura mais de 90 dias','estoque']); if(vUn) c.push([fR(vUn),'em itens importantes comprados de um só fornecedor','kraljic']);
-  $('topo').innerHTML=c.length?'<h2>Diagnóstico dos gastos</h2><div>'+c.map(x=>'<a href="#'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></a>').join('')+'</div><p>Calculamos estes valores com o que está no arquivo. Não some um com o outro, porque o mesmo item pode aparecer em mais de um. <a href="#leitura">Ver o que fazer em cada ponto</a> ou <a href="#projecao">ver a projeção das próximas compras</a></p>':'';
+  $('topo').innerHTML=c.length?'<h2>Diagnóstico dos gastos</h2><div>'+c.map(x=>'<a href="#'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></a>').join('')+'</div><p>Calculamos estes valores com o que está no arquivo. Não some um com o outro, porque o mesmo item pode aparecer em mais de um. <a href="#leitura">Ver o que fazer em cada ponto</a>, <a href="#projecao">ver a projeção das próximas compras</a> ou <a href="#meta">calcular a sua meta de economia</a></p>':'';
 }
+// ---- Meta de economia: o orçamento informado contra a projeção ----
+const ORC_EXEMPLO='37.500.000';
+let metaModo='total';
+function desenharMeta(an){
+  $('mTotal').hidden=metaModo!=='total'; $('mItem').hidden=metaModo!=='item'; $('mReduz').hidden=metaModo!=='reduz'; $('mDiv').hidden=metaModo==='item';
+  for(const b of $('meta').querySelectorAll('[data-modo]')) b.setAttribute('aria-pressed',b.dataset.modo===metaModo);
+  const limpa=t=>{ $('metaAviso').textContent=t; $('fx-meta').hidden=true; $('metaKpis').innerHTML=''; $('tMeta').innerHTML=''; $('metaNote').textContent=''; };
+  if(!an||!an.linhas.length) return limpa('');
+  const r=Math.min(1,Math.max(-.5,(parseFloat($('reaj').value)||0)/100)), reduz=metaModo==='reduz', red=parseFloat($('reduz').value)/100, orc=numeroBR($('orc').value), menor=$('divisao').value==='menor', li=metaModo==='item'?lerPrecosOrcados($('orcItens').value,an.itens):null;
+  if(reduz&&!(red>=0&&red<=.9)) return limpa('Informe uma redução entre 0% e 90%.');
+  if(!li&&!reduz&&!orc) return limpa('Informe o orçamento para calcular a meta.');
+  if(li&&!Object.keys(li.precos).length) return limpa(li.fora.length?'Nenhuma linha bateu com os itens do arquivo. Use a descrição ou o código que aparece nas tabelas acima.':'Informe pelo menos um preço orçado para calcular a meta.');
+  const M=metaEconomia(an,li?{precos:li.precos,r}:{orcamento:orc,reducao:reduz?red:null,divisao:$('divisao').value,r}), rec=numeroBR($('receita').value);
+  $('metaAviso').textContent=li&&li.fora.length?conta(li.fora.length,'linha não foi usada','linhas não foram usadas')+', porque o item não está no arquivo ou falta o preço: '+listaMax(li.fora,3)+'.':'';
+  const ok=M.meta<1, fx=$('fx-meta'); fx.hidden=false;
+  const margem=rec&&!ok?' Isso equivale a '+(M.meta/rec*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+' ponto(s) percentual(is) da receita, antes do efeito do estoque.':'';
+  const top=M.itens[0], igual=!li&&!menor;
+  fx.innerHTML='<strong>'+(ok?(li?'Dentro do orçado':fR(-M.falta)):fR(M.meta))+'</strong><div><b>'+(ok?(li?'nenhum item informado está acima do preço orçado':'é a sobra: as compras cabem '+(reduz?'na redução pedida':'no orçamento')):li?'é o que falta economizar nos itens acima do preço orçado':reduz?'é o que falta economizar em 12 meses para chegar lá':'é o que falta economizar em 12 meses para voltar ao orçamento')+'</b><p>'+
+    esc((ok?'':'São '+pc(M.meta/M.previsto)+' do gasto previsto.'+(top?' '+top.descr+' tem a maior meta'+(igual?', por pesar mais no gasto':'')+': '+fR(top.meta)+'.':''))+margem)+'</p></div>';
+  const k=li?[['Itens com preço orçado',fN(M.comPreco)+' de '+fN(an.itens.length),''],['Acima do orçado',fR(M.meta),M.meta>=1?'bad':''],['Abaixo do orçado',fR(M.abaixo),M.abaixo>=1?'ok':'']]
+    :[[reduz?'Gasto do período, menos '+pc(red):'Orçamento',fR(M.orcamento),''],['Gasto previsto em 12 meses',fR(M.previsto),''],[M.falta>0?'Falta economizar':'Sobra',fR(Math.abs(M.falta)),M.falta>0?'bad':'ok']];
+  if(M.semRef>=1) k.push(['Sem referência no arquivo',fR(M.semRef),'bad']);
+  $('metaKpis').innerHTML=k.map(x=>'<div class="kpi '+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+  const V=M.itens.slice(0,10), resto=M.itens.slice(10), soma=a=>a.reduce((s,l)=>s+l.meta,0);
+  $('tMeta').innerHTML=V.length?'<thead><tr><th>Item</th><th class="num">Meta em 12 meses</th><th>Un</th><th class="num">Preço atual</th><th class="num">Preço-alvo</th><th class="num">Reduzir</th><th class="num">Menor preço já pago</th><th>Próximo passo</th></tr></thead><tbody>'+
+    V.map(l=>'<tr><td class="t">'+esc(l.descr)+'</td><td class="num"><b>'+fN(l.meta)+'</b></td><td>'+esc(l.un)+'</td><td class="num">'+fP(l.preco)+'</td><td class="num"><b>'+fP(l.alvo)+'</b></td><td class="num">'+pc(1-l.alvo/l.preco)+'</td><td class="num">'+(l.temRef?fP(l.ref):'<span class="muted">Conferir unidade</span>')+'</td><td class="passo"><button type="button" class="btn" data-leva="busca" data-item="'+esc(l.descr)+'">Buscar fornecedores</button> <button type="button" class="btn" data-leva="rfq" data-item="'+esc(l.descr)+'">Pedir cotação</button></td></tr>').join('')+
+    (resto.length?'<tr><td>Outros ('+resto.length+')</td><td class="num">'+fN(soma(resto))+'</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>':'')+
+    '<tr class="tot"><td>Total</td><td class="num">'+fN(soma(M.itens))+'</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>':'';
+  $('metaNote').textContent=li?'Como ler: o preço-alvo é o preço orçado. Itens sem preço informado não entram na conta. O que ficou abaixo do orçado não foi descontado da meta.'
+    :ok?'':!menor?'Como ler: é uma sugestão. Cada item recebe uma parte da meta igual ao peso dele no gasto previsto, por isso a redução em % é a mesma para todos. Compare o preço-alvo com o menor preço que a empresa já pagou: se o alvo ficar abaixo dele, a negociação é mais difícil.':'Como ler: dividimos a meta pelos itens que hoje custam mais do que o menor preço que a sua empresa já pagou no período, no melhor mês ou no fornecedor mais barato. Quanto maior essa diferença, maior a meta do item.'+(M.semRef>=1?' Mesmo voltando todos ao menor preço, ainda faltam '+fR(M.semRef)+'. Para essa parte, será preciso buscar outros fornecedores, rever volumes ou trocar a especificação.':'')+' O preço-alvo é um ponto de partida para a negociação, não uma garantia.';
+}
+$('meta').addEventListener('input',()=>desenharMeta(krAn));
+$('meta').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-modo]'); if(b){ metaModo=b.dataset.modo; desenharMeta(krAn); }
+  if(ev.target.id==='orcPreenche'&&krAn){ $('orcItens').value=krAn.itens.slice(0,20).map(x=>x.descr.replace(/;/g,',')+'; '+fP(x.medio)).join('\n'); desenharMeta(krAn); }
+});
 const TIPOA={agir:['Agir','warn'],acompanhar:['Acompanhar',''],conferir:['Conferir o dado','']};
 const SECN={precos:'quais preços subiram',kraljic:'quais itens pedem mais cuidado',fornecedores:'quanto você compra de cada fornecedor',estoque:'estoque',abc:'itens que mais pesam'};
 let lt=null;
@@ -374,7 +430,9 @@ $('relatorio').addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-leva]'); if(!b||!krAn||!krAn.linhas.length) return;
   const P='/ferramentas-de-compras/';
   if(b.dataset.leva==='raio-x') levar(P+'spend-analysis/','sped_spend',[['Descrição','Fornecedor','Valor (R$)']].concat(somar(5000,l=>l.v).map(x=>[x.i.descr||x.cod,x.f.nome||x.part,x.v])));
-  if(b.dataset.leva==='busca'&&krBuscaItem) levar(P+'buscador-de-fornecedores/','ob_jornada',{item:krBuscaItem});
+  const item=b.dataset.item||krBuscaItem; // o preço-alvo nunca vai junto
+  if(b.dataset.leva==='busca'&&item) levar(P+'buscador-de-fornecedores/','ob_jornada',{item});
+  if(b.dataset.leva==='rfq'&&item) levar(P+'gerador-de-rfq/','ob_jornada',{item});
 });
 let krLarg=innerWidth<600; addEventListener('resize',()=>{const n=innerWidth<600; if(n!==krLarg){krLarg=n; if(krAn) desenharKraljic(krAn);}});
 
@@ -382,7 +440,8 @@ async function lerArquivo(f){
   const buf=await f.arrayBuffer();
   try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch(e){ return new TextDecoder('windows-1252').decode(buf); }
 }
-function usarExemplo(){ exemplo=true; krAjuste={}; krFiltro=''; krSel=''; $('erro').textContent=''; dados=juntar([parseSped(gerarExemplo())]); desenhar(); }
+function limparMeta(orc){ metaModo='total'; $('orc').value=orc; $('reduz').value='5'; $('divisao').value='peso'; $('orcItens').value=''; $('receita').value=''; }
+function usarExemplo(){ exemplo=true; limparMeta(ORC_EXEMPLO); krAjuste={}; krFiltro=''; krSel=''; $('erro').textContent=''; dados=juntar([parseSped(gerarExemplo())]); desenhar(); }
 
 // A página de teste (testar/) tem o campo de arquivo; a página principal mostra só o exemplo.
 if($('arquivos')){
@@ -393,7 +452,7 @@ $('arquivos').addEventListener('change',async ev=>{
     const partes=[]; for(const f of fs) partes.push(parseSped(await lerArquivo(f)));
     const j=juntar(partes);
     if(!j.empresa){ $('erro').textContent='Não reconheci estes arquivos como SPED. Eles precisam ser o .txt da EFD ICMS/IPI (o SPED Fiscal; EFD-Contribuições e ECD não servem), com linhas que começam por |0000|, |C100| e |C170|.'; return; }
-    dados=j; exemplo=false; document.dispatchEvent(new Event('sped-lido')); krAjuste={}; krFiltro=''; krSel=''; desenhar();
+    dados=j; exemplo=false; limparMeta(''); document.dispatchEvent(new Event('sped-lido')); krAjuste={}; krFiltro=''; krSel=''; desenhar();
   }catch(e){ $('erro').textContent='Não consegui ler os arquivos: '+e.message; }
 });
 $('btnExemplo').addEventListener('click',usarExemplo);

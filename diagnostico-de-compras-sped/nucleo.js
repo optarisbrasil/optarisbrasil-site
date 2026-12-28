@@ -118,6 +118,54 @@ function kraljic(an,ajuste){
   });
 }
 
+// Número digitado em português: 1.234,56, 48,20 ou 48.20. Um ponto seguido de três dígitos é milhar.
+function numeroBR(s){
+  s=String(s==null?'':s).replace(/[^\d.,]/g,'');
+  if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  const n=parseFloat(s); return isFinite(n)?n:0;
+}
+const semAcento=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+// Lista colada, uma linha por item: código ou descrição, separador (tabulação ou ponto e vírgula) e preço orçado.
+function lerPrecosOrcados(texto,itens){
+  const porNome={}; for(const x of itens){ porNome[semAcento(x.descr)]=x.cod; porNome[semAcento(x.cod)]=x.cod; }
+  const precos={}, fora=[];
+  for(const l of String(texto||'').split(/\r?\n/)){
+    if(!l.trim()) continue;
+    const p=l.split(/\t|;/).map(c=>c.trim()).filter(Boolean), v=p.length>1?numeroBR(p[p.length-1]):0, cod=p.slice(0,-1).map(c=>porNome[semAcento(c)]).find(Boolean);
+    if(cod&&v>0) precos[cod]=v; else fora.push(l.trim());
+  }
+  return {precos,fora};
+}
+// Meta de economia: quanto falta para as compras dos próximos 12 meses caberem no orçamento.
+//   Gasto previsto: volume do período levado a 12 meses, ao último preço médio pago, com o reajuste r. É a mesma conta da projeção.
+//   op.precos (por item): a meta de cada item leva o preço atual até o orçado. Item sem preço orçado fica fora.
+//   op.orcamento (total): a diferença é dividida pelos itens. Por padrão, na proporção do gasto previsto de cada um, o que dá a
+//   mesma redução percentual para todos. Com op.divisao='menor', na proporção da folga até o menor preço que a empresa já pagou
+//   (menor mês ou menor média entre os fornecedores); o que passar da folga volta em semRef, sem inventar preço-alvo. Item com
+//   preço mensal que varia mais de 3 vezes não tem menor preço confiável: pode ser unidade trocada.
+//   op.reducao (0 a 1), para quem não tem orçamento: o orçamento vira o gasto do período, em 12 meses, menos essa parte.
+function metaEconomia(an,op){
+  const m=an.meses.length, f=m?12/m:0, r=op.r||0;
+  const L=an.itens.map(x=>{
+    const ps=x.serie.map(s=>s.p), mn=Math.min(...ps), q=x.q*f, preco=x.ult*(1+r);
+    const ref=Math.max(...ps)/mn>3?preco:Math.min(preco,mn,x.pMelhor);
+    return {cod:x.cod,descr:x.descr,un:x.un,q,preco,previsto:q*preco,ref,temRef:Math.max(...ps)/mn<=3,folga:q*(preco-ref),meta:0,alvo:preco};
+  });
+  const previsto=L.reduce((s,l)=>s+l.previsto,0);
+  if(op.precos){
+    const S=L.filter(l=>op.precos[l.cod]>0); let abaixo=0;
+    for(const l of S){ const d=l.q*(l.preco-op.precos[l.cod]); l.orcado=op.precos[l.cod]; if(d>0){ l.meta=d; l.alvo=l.orcado; } else abaixo-=d; }
+    const acima=S.reduce((s,l)=>s+l.meta,0);
+    return {modo:'item',previsto,comPreco:S.length,meta:acima,abaixo,semRef:0,itens:S.filter(l=>l.meta>0).sort((a,b)=>b.meta-a.meta)};
+  }
+  const anual=an.total*f, orcamento=op.reducao!=null?anual*(1-op.reducao):op.orcamento||0, falta=previsto-orcamento;
+  const menor=op.divisao==='menor', peso=l=>menor?l.folga:l.previsto, soma=L.reduce((s,l)=>s+peso(l),0);
+  const usa=Math.min(Math.max(falta,0),soma), folga=L.reduce((s,l)=>s+l.folga,0);
+  for(const l of L) if(soma>0&&l.q>0){ l.meta=usa*peso(l)/soma; l.alvo=l.preco-l.meta/l.q; }
+  return {modo:'total',previsto,anual,orcamento,falta,meta:Math.max(falta,0),folga,semRef:Math.max(falta,0)-usa,itens:L.filter(l=>l.meta>=1).sort((a,b)=>b.meta-a.meta)};
+}
+
 function cubo(d,an,dim,limite){
   const chave={
     tipo:l=>TIPO[(d.itens[l.item]||{}).tipo]||'Sem tipo',
