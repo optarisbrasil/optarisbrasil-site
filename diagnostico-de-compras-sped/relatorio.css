@@ -128,3 +128,4 @@ svg.sp{display:block}
 .rel .metaform input{max-width:280px}.rel .metaform textarea{margin-bottom:8px;resize:vertical}
 .rel td.passo{white-space:nowrap}
 #metaAviso:empty,#metaNote:empty,#metaKpis:empty{display:none}
+.como{font-size:14px;max-width:95ch}.como:empty{display:none}
