@@ -59,6 +59,7 @@ html{scroll-behavior:smooth}
 <!-- As 9 ferramentas -->
 <section id="ferramentas" style="background:#FFFFFF">
 <div style="max-width:860px;margin:0 auto;padding:21px 21px 34px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<a href="#lead" style="display:flex;align-items:center;justify-content:center;min-height:55px;padding:0 21px;margin-bottom:8px;border-radius:4px;background:{{accent}};color:#02132D;font-size:16px;font-weight:700;text-decoration:none">Liberar as 9 ferramentas</a>
 <div style="border:1px solid #D8E1EE;border-radius:8px;background:#F2F6FB;overflow:hidden">
 <button type="button" onClick="{{ t1.toggle }}" aria-expanded="{{ t1.open }}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;background:transparent;text-align:left;cursor:pointer;box-sizing:border-box">
 <span style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#02132D;color:#FFFFFF;font-size:14px;font-weight:700">1</span>
@@ -197,6 +198,9 @@ html{scroll-behavior:smooth}
 <div style="display:flex;flex-direction:column;gap:8px">
 <label for="f-email" style="font-size:16px;font-weight:500">E-mail corporativo</label>
 <input id="f-email" name="email" type="email" autocomplete="email" placeholder="nome@suaempresa.com.br" value="{{ email }}" onChange="{{ onEmail }}" style="height:48px;padding:0 13px;font-size:16px;border:1px solid #6B7A90;border-radius:4px;box-sizing:border-box;width:100%">
+<sc-if value="{{ emailPessoal }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="font-size:16px;line-height:1.4;color:#9B1C1C;background:#FDECEC;border-radius:4px;padding:13px">Este é um e-mail pessoal. Use o da sua empresa: é para ele que enviamos o acesso.</div>
+</sc-if>
 </div>
 <div style="display:flex;flex-direction:column;gap:8px">
 <label for="f-name" style="font-size:16px;font-weight:500">Nome</label>
@@ -424,6 +428,10 @@ tela() {
 const v = (id, k) => { const el = document.getElementById(id); return el && typeof el.value === 'string' ? el.value : this.state[k]; };
 return { name: v('f-name', 'name'), email: v('f-email', 'email'), company: v('f-company', 'company'), role: v('f-role', 'role'), cel: v('f-cel', 'cel') };
 }
+// Domínios de e-mail pessoal, que o cadastro não aceita. Usado no envio e no aviso logo abaixo do campo.
+pessoal(d) {
+const r=d.split('.')[0];return ['gmail','googlemail','hotmail','outlook','live','msn','yahoo','ymail','rocketmail','icloud','me.com','mac.com','aol','proton','protonmail','pm.me','gmx','zoho','uol','bol','terra','ig.com.br','globo.com','globomail','r7','oi.com.br','yandex','mail.com','gmai','gamil','gmil','gmal','gmial','gmaio','gmaiil','hotmai','hotmal','hotmial','outlok','autlook'].some(b=>b.includes('.')?d===b||d.endsWith('.'+b):r===b);
+}
 submit(e) {
 if (e && e.preventDefault) e.preventDefault();
 // 21/12/2026: o preenchimento automático do celular às vezes muda o campo sem avisar a página. Lê o que está
@@ -432,12 +440,11 @@ const campo = (id, atual) => { const el = document.getElementById(id); return el
 let celTela = String(campo('f-cel', this.state.cel) || '').replace(/\D/g, ''); if (celTela.indexOf('55') === 0 && celTela.length > 11) celTela = celTela.slice(2);
 const s = Object.assign({}, this.state, { email: campo('f-email', this.state.email), name: campo('f-name', this.state.name), company: campo('f-company', this.state.company), role: campo('f-role', this.state.role), cel: celTela.slice(0, 11) });
 this.setState({ email: s.email, name: s.name, company: s.company, role: s.role, cel: s.cel });
-const pessoal = d=>{const r=d.split('.')[0];return ['gmail','googlemail','hotmail','outlook','live','msn','yahoo','ymail','rocketmail','icloud','me.com','mac.com','aol','proton','protonmail','pm.me','gmx','zoho','uol','bol','terra','ig.com.br','globo.com','globomail','r7','oi.com.br','yandex','mail.com','gmai','gamil','gmil','gmal','gmial','gmaio','gmaiil','hotmai','hotmal','hotmial','outlok','autlook'].some(b=>b.includes('.')?d===b||d.endsWith('.'+b):r===b)};
 const email = s.email.trim().toLowerCase();
 const domain = email.split('@')[1] || '';
 let error = '';
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) error = 'Informe um e-mail válido.';
-else if (pessoal(domain)) error = 'Use o e-mail corporativo. Gmail, Hotmail, Outlook, Yahoo e similares não são aceitos.';
+else if (this.pessoal(domain)) error = 'Use o e-mail corporativo. Gmail, Hotmail, Outlook, Yahoo e similares não são aceitos.';
 else if (s.name.trim().length < 2) error = 'Informe o seu nome.';
 else if (s.company.trim().length < 2) error = 'Informe a empresa.';
 else if (!s.role) error = 'Escolha o seu cargo.';
@@ -454,11 +461,13 @@ window.LP_ENVIAR(dados).then(() => this.setState({ sending: false, submitted: tr
 renderVals() {
 const s = this.state;
 const first = (s.name || '').trim().split(' ')[0];
+const dominio = (s.email || '').trim().toLowerCase().split('@')[1] || '';
 return {
 accent: this.props.accent ?? '#0496FF',
 notSubmitted: !s.submitted,
 submitted: s.submitted,
 hasError: !!s.error,
+emailPessoal: dominio.includes('.') && this.pessoal(dominio),
 error: s.error,
 name: s.name, email: s.email, company: s.company, role: s.role, cel: s.cel, sending: s.sending,
 btnLabel: s.sending ? 'Enviando…' : 'Receber o acesso por e-mail',
