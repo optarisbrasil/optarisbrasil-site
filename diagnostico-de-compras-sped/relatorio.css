@@ -116,3 +116,4 @@ svg.sp{display:block}
 .achado .val{font-size:14px;color:#02132d}.achado .val strong{font:900 21px/1.2 var(--display);margin-right:4px}
 @media(max-width:760px){.alem{grid-template-columns:1fr}.faixa strong,.topo strong{font-size:24px}}
 #reaj{width:80px;font:14px var(--body);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.rel td small{font-size:12px}
