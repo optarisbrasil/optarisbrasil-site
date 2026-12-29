@@ -60,13 +60,15 @@ var F=[
 ['Custo das compras até 2033','O custo por fornecedor e por estado, com relatório para a área tributária.','/ferramentas-de-compras/fornecedores-na-reforma/']
 ];
 function $(i){return document.getElementById(i);}
-function mostrarHub(){
+function mostrarHub(fim){
   var g=$('grade'); F.forEach(function(f,i){ var a=document.createElement('a'); a.className='card'; a.href=f[2];
     var n=document.createElement('i'); n.textContent=String(i+1); var h=document.createElement('h3'); h.textContent=f[0];
     var p=document.createElement('p'); p.textContent=f[1]; var u=document.createElement('u'); u.textContent='Abrir a ferramenta';
     a.appendChild(n); a.appendChild(h); a.appendChild(p); a.appendChild(u); g.appendChild(a); });
   $('titulo').textContent='Suas 8 ferramentas do Deyel Vendor Management';
   $('sub').textContent='Use uma por vez ou siga a jornada de A a Z, com os dados da sua operação. Este navegador já fica com o acesso guardado.';
+  /* convite com validade própria: mostra a data dele */
+  if(typeof fim==='string'&&/^\d{4}-\d\d-\d\dT/.test(fim)) $('selo').textContent='ACESSO LIBERADO ATÉ '+fim.slice(8,10)+'/'+fim.slice(5,7);
   $('selo').hidden=false; $('hub').hidden=false; $('vendor').hidden=false;
 }
 function negar(t,p){ $('titulo').textContent='Acesso às 8 ferramentas'; $('sub').textContent='O acesso é pelo link enviado para o seu e-mail corporativo.';
@@ -77,8 +79,8 @@ var t=novo||(guardado&&guardado.t);
 if(!t) return negar('Você ainda não tem acesso neste navegador','Peça o acesso com o seu e-mail corporativo. O link chega por e-mail em alguns minutos.');
 function recusar(){ Acesso.sair(); negar('Este link não vale mais','O acesso gratuito vai até 15/01, ou o link chegou incompleto. Peça um novo acesso ou fale com o time comercial.'); }
 Acesso.validar(t,true).then(function(j){
-  if(j&&j.ok){ Acesso.guardar(t,j.ate); mostrarHub(); return; }
-  if(novo&&guardado&&guardado.t!==novo) return Acesso.validar(guardado.t,true).then(function(k){ if(k&&k.ok) mostrarHub(); else recusar(); }, mostrarHub);
+  if(j&&j.ok){ Acesso.guardar(t,j.ate); mostrarHub(j.ate); return; }
+  if(novo&&guardado&&guardado.t!==novo) return Acesso.validar(guardado.t,true).then(function(k){ if(k&&k.ok) mostrarHub(k.ate); else recusar(); }, mostrarHub);
   recusar();
 }, function(){ if(novo) Acesso.guardar(novo,''); mostrarHub(); /* validador fora do ar: não barra quem tem link */ });
 })();
