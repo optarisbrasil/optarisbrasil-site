@@ -4,18 +4,21 @@ const UF={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI
 const TIPO={'00':'Mercadoria para revenda','01':'Matéria-prima','02':'Embalagem','03':'Produto em processo','04':'Produto acabado','05':'Subproduto','06':'Produto intermediário','07':'Uso e consumo','08':'Ativo imobilizado','09':'Serviços','10':'Outros insumos','99':'Outras'};
 const num=s=>s?(parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0):0;
 const mesDe=d=>d&&d.length===8?d.slice(4)+'-'+d.slice(2,4):'';
+const unid=u=>String(u||'').trim().toUpperCase();
 // CFOPs de entrada que representam compra: industrialização, comercialização, com ST, ativo, uso e consumo, combustíveis.
 const ehCompra=c=>/^[123](1(0[1-9]|1[0-8]|2[0-8])|40[1367]|55[16]|65[123])$/.test(c);
 
 function parseSped(text){
   const d={empresa:null,parts:{},itens:{},linhas:[],notas:0,inv:[],dtInv:''};
-  let nota=null;
+  let nota=null, item=null;
   for(const raw of text.split(/\r?\n/)){
     if(raw.charCodeAt(0)!==124) continue;
     const f=raw.split('|'), r=f[1];
     if(r==='0000'&&/^\d{8}$/.test(f[4])&&/^\d{8}$/.test(f[5])) d.empresa={nome:f[6],cnpj:f[7],dtIni:f[4],dtFin:f[5],uf:f[9]};
     else if(r==='0150') d.parts[f[2]]={nome:f[3],doc:f[5]||f[6]||'',uf:UF[(f[8]||'').slice(0,2)]||''};
-    else if(r==='0200') d.itens[f[2]]={descr:f[3],un:f[6],tipo:f[7],ncm:f[8]};
+    else if(r==='0200') item=d.itens[f[2]]={descr:f[3],un:f[6],tipo:f[7],ncm:f[8],conv:{}};
+    // 0220: por quanto multiplicar a quantidade de outra unidade para chegar à unidade do estoque. Vale para o 0200 logo acima.
+    else if(r==='0220'){ const k=num(f[3]); if(item&&unid(f[2])&&k>0) item.conv[unid(f[2])]=k; }
     else if(r==='C100'){
       const ok=f[2]==='0'&&(f[6]==='00'||f[6]==='01'||f[6]==='08');
       nota=ok?{part:f[4],id:f[4]+'/'+f[7]+'/'+f[8],mes:mesDe(f[11]||f[10])}:null;
@@ -39,7 +42,8 @@ function juntar(lista){
     if(p.empresa){ if(!d.empresa) d.empresa={...p.empresa};
       if(!ini||ord(p.empresa.dtIni)<ord(ini)) ini=p.empresa.dtIni;
       if(!fin||ord(p.empresa.dtFin)>ord(fin)) fin=p.empresa.dtFin; }
-    Object.assign(d.parts,p.parts); Object.assign(d.itens,p.itens);
+    Object.assign(d.parts,p.parts);
+    for(const c in p.itens){ const a=d.itens[c], b=p.itens[c]; d.itens[c]=a&&unid(a.un)===unid(b.un)?{...b,conv:{...a.conv,...b.conv}}:b; }
     for(const l of p.linhas) d.linhas.push(l);
     d.notas+=p.notas;
     if(p.inv.length&&ord(p.dtInv)>=ord(d.dtInv)){ d.inv=p.inv; d.dtInv=p.dtInv; }
@@ -48,15 +52,23 @@ function juntar(lista){
   return d;
 }
 
+// Fator que leva uma unidade à do estoque: 1 se já é a mesma, null se o arquivo não traz a conversão.
+function fatorUn(cad,un){
+  const a=unid(un), b=unid(cad&&cad.un);
+  return !a||!b||a===b?1:(cad.conv||{})[a]||null;
+}
+
 function analisar(d,op){
   const liq=!!op.liquido, so=!!op.soCompra;
-  const L=[];
+  const L=[], convertidos=new Set(), semConv={};
   for(const l of d.linhas){
     if(l.qtd<=0||!l.mes) continue;
     if(so&&!ehCompra(l.cfop)) continue;
     const v=l.vl-l.desc-(liq?l.icms+l.pis+l.cofins:0);
     if(v<=0) continue;
-    L.push({...l,v});
+    const cad=d.itens[l.item], k=fatorUn(cad,l.un);
+    if(k==null) semConv[l.item]=1; else if(unid(l.un)&&unid(cad&&cad.un)&&unid(l.un)!==unid(cad.un)) convertidos.add(l.item);
+    L.push({...l,v,qtd:l.qtd*(k||1)});
   }
   const meses=[...new Set(L.map(l=>l.mes))].sort();
   const total=L.reduce((s,l)=>s+l.v,0);
@@ -92,10 +104,10 @@ function analisar(d,op){
   const dias=Math.max(meses.length,1)*30;
   const estoque=d.inv.map(e=>{
     const a=it[e.item], cad=d.itens[e.item]||{};
-    const diario=a?a.q/dias:0;
-    return {cod:e.item,descr:cad.descr||e.item,un:e.un||cad.un||'',qtd:e.qtd,vl:e.vl,cobertura:diario>0?e.qtd/diario:null};
+    const diario=a?a.q/dias:0, k=fatorUn(cad,e.un), semUn=!!a&&(k==null||e.item in semConv);
+    return {cod:e.item,descr:cad.descr||e.item,un:e.un||cad.un||'',qtd:e.qtd,vl:e.vl,semUn,cobertura:diario>0&&!semUn?e.qtd*k/diario:null};
   }).sort((x,y)=>y.vl-x.vl);
-  return {meses,total,linhas:L,itens,forn,estoque,dtInv:d.dtInv,
+  return {meses,total,linhas:L,itens,forn,estoque,dtInv:d.dtInv,convertidos:[...convertidos],semConv:Object.keys(semConv),
     ppv:itens.reduce((s,x)=>s+x.ppv,0),pot:itens.reduce((s,x)=>s+x.pot,0),impostos:forn.reduce((s,x)=>s+x.imp,0),bruto:forn.reduce((s,x)=>s+x.bruto,0),
     notas:new Set(L.map(l=>l.nota)).size,vlEstoque:d.inv.reduce((s,e)=>s+e.vl,0)};
 }
