@@ -22,10 +22,14 @@ A.validar = function(t, entrada){
 A.uso = function(ferramenta){ var t=A.codigo(); if(!t || !ferramenta) return;
   try{ fetch(DIANA + '/acesso/uso', {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain'}, body:JSON.stringify({t:t, f:ferramenta})}).catch(function(){}); }catch(e){} };
 A.irParaCadastro = function(){ var q=location.search||''; location.replace(A.LP + q + (q?'&':'?') + 'de=' + encodeURIComponent(location.pathname)); };
-// Páginas das ferramentas: sem código guardado, ou com código vencido, vai para o cadastro.
+// Páginas das ferramentas: sem código guardado, ou com código recusado pela Diana, vai para o cadastro.
 if (eu && eu.hasAttribute('data-exigir')) {
   var v = A.ler();
-  if (!v || A.vencido(v)) { A.sair(); A.irParaCadastro(); }
-  else A.validar(v.t).then(function(j){ if (j && j.ok === false) { A.sair(); A.irParaCadastro(); } }).catch(function(){ /* validador fora: segue */ });
+  if (!v) A.irParaCadastro();
+  // 29/12/2026: quem decide se o código ainda vale é a Diana; a data guardada no navegador pode estar velha.
+  else A.validar(v.t).then(function(j){
+    if (j && j.ok === false) { A.sair(); A.irParaCadastro(); }
+    else if (j && j.ok) A.guardar(v.t, j.ate);
+  }).catch(function(){ /* validador fora: segue */ });
 }
 })();
