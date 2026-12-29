@@ -463,7 +463,7 @@ body{overflow-x:clip}
           <div style="overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)">
             <div style="display:flex;gap:36px;width:max-content;align-items:center;animation:marquee 140s linear infinite">
               <sc-for list="{{ logoList }}" as="ln" hint-placeholder-count="24">
-                <img src="{{ ln.src }}" alt="{{ ln.n }}" title="{{ ln.n }}" loading="lazy" decoding="async" style="height:44px;width:auto;max-width:170px;object-fit:contain;flex:0 0 auto">
+                <img sc-camel-src="{{ ln.src }}" alt="{{ ln.n }}" title="{{ ln.n }}" loading="lazy" decoding="async" style="height:44px;width:auto;max-width:170px;object-fit:contain;flex:0 0 auto">
               </sc-for>
             </div>
           </div>
@@ -548,9 +548,9 @@ body{overflow-x:clip}
         <div data-reveal="" data-tv="{{ tv.idx }}" style="transition-delay:{{ tv.delay }};display:flex;flex-direction:column;gap:7px">
           <button onClick="{{ tv.open }}" aria-label="Assistir com som" style="all:unset;cursor:pointer;display:block;padding:8px;border-radius:14px;background:linear-gradient(160deg,#16294a,#0a1a33);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 40px -18px rgba(0,0,0,.7);transition:box-shadow .3s,transform .3s" style-hover="box-shadow:0 0 0 2px #0496ff,0 0 32px rgba(4,150,255,.45),0 18px 40px -18px rgba(0,0,0,.7);transform:translateY(-3px)">
             <div style="position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000">
-              <img src="{{ tv.thumb }}" alt="{{ tv.alt }}" loading="lazy" decoding="async" width="480" height="360" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></img>
+              <img sc-camel-src="{{ tv.thumb }}" alt="{{ tv.alt }}" loading="lazy" decoding="async" width="480" height="360" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></img>
               <sc-if value="{{ tv.liveOn }}" hint-placeholder-val="{{ false }}">
-                <iframe src="{{ tv.live }}" title="{{ tv.alt }}" loading="lazy" allow="autoplay; encrypted-media" tabindex="-1" style="position:absolute;left:-12%;top:-12%;width:124%;height:124%;border:0;pointer-events:none"></iframe>
+                <iframe sc-camel-src="{{ tv.live }}" title="{{ tv.alt }}" loading="lazy" allow="autoplay; encrypted-media" tabindex="-1" style="position:absolute;left:-12%;top:-12%;width:124%;height:124%;border:0;pointer-events:none"></iframe>
               </sc-if>
               <div style="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 4px);animation:flicker 3s infinite"></div>
               <div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px rgba(0,0,0,.6)"></div>
@@ -571,7 +571,7 @@ body{overflow-x:clip}
       <div data-mcar="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px">
       <sc-for list="{{ instVideos }}" as="iv" hint-placeholder-count="4">
         <button data-reveal="" onClick="{{ iv.open }}" aria-label="Assistir vídeo institucional" style="all:unset;cursor:pointer;transition-delay:{{ iv.delay }};display:block;position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0a1a33;box-shadow:0 0 0 1px rgba(255,255,255,.1)" style-hover="box-shadow:0 0 0 2px #0496ff">
-          <img src="{{ iv.thumb }}" alt="{{ iv.alt }}" loading="lazy" decoding="async" width="480" height="360" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s" style-hover="transform:scale(1.06)"></img>
+          <img sc-camel-src="{{ iv.thumb }}" alt="{{ iv.alt }}" loading="lazy" decoding="async" width="480" height="360" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s" style-hover="transform:scale(1.06)"></img>
           <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(2,19,45,.8))"></div>
           <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:rgba(4,150,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.35)">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><polygon points="7 4 20 12 7 20"></polygon></svg>
@@ -750,7 +750,7 @@ body{overflow-x:clip}
     <div style="width:min(1100px,100%);display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;justify-content:flex-end"><button onClick="{{ close }}" aria-label="Fechar" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:4px;padding:6px 14px;cursor:pointer;font-family:inherit;font-size:13px" style-hover="background:#fff;color:#02132d">Fechar ✕</button></div>
       <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #0496ff,0 0 80px rgba(4,150,255,.4)">
-        <iframe src="{{ modalSrc }}" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+        <iframe sc-camel-src="{{ modalSrc }}" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
       </div>
     </div>
   </div>

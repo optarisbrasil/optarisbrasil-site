@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /teste/
+Disallow: /dados-abertos/
+Disallow: /regime-geral
 
 User-agent: GPTBot
 Allow: /
