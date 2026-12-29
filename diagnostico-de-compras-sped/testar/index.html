@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ferramentas-de-compras/assets/ferramentas.css">
 <link rel="stylesheet" href="/diagnostico-de-compras-sped/relatorio.css?v=7">
-<style>#seu-arquivo,#relatorio{scroll-margin-top:16px}.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:16px 0}.dois span{display:block;font-size:15px;font-weight:400;color:#26384f;margin-bottom:12px}.dois .btn{margin:0}</style>
+<style>#seu-arquivo,#relatorio{scroll-margin-top:16px}#seu-arquivo .arq{margin-top:16px}#seu-arquivo .arq span{display:block;font-size:15px;font-weight:400;color:#26384f;margin-bottom:8px}</style>
 <!-- Meta Pixel (Deyel_Brasil) -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'915285856819493');fbq('set','autoConfig',false,'897747875326962');fbq('init','915285856819493');fbq('init','897747875326962');fbq('track','PageView');</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=915285856819493&ev=PageView&noscript=1"></noscript>
@@ -38,18 +38,14 @@
   <span class="kicker">Diagnóstico dos gastos pelo SPED</span>
   <h1>Gere o diagnóstico dos seus gastos a partir do SPED</h1>
   <p>Nós temos a solução. Ela lê o SPED Fiscal da indústria e mostra quais preços subiram, onde o estoque parece alto e quanto vão custar as próximas compras. Veja como fica em uma simulação pronta, com uma indústria fictícia.</p>
-  <div class="acts"><button class="btn" type="button" id="btnExemplo" onclick="document.getElementById('relatorio').scrollIntoView({behavior:'smooth'})">Clique aqui para ver uma simulação</button><a class="btn sec" href="#seu-arquivo">Suba um arquivo seu para testar</a></div>
+  <div class="acts"><button class="btn" type="button" id="btnExemplo" onclick="document.getElementById('relatorio').scrollIntoView({behavior:'smooth'})">Clique aqui para ver uma simulação</button><a class="btn sec" href="#seu-arquivo">Suba um SPED seu para testar</a></div>
 </div></section>
 
 <main class="page">
   <section class="card" id="seu-arquivo">
-    <h2>Suba um arquivo seu para testar</h2>
-    <div class="dois">
-      <label class="arq" for="arquivos"><strong>SPED Fiscal (.txt)</strong><span>Um ou vários meses. O relatório aparece nesta página.</span>
-        <input type="file" id="arquivos" data-clarity-mask="true" accept=".txt,text/plain" multiple></label>
-      <div class="arq"><strong>Planilha de compras (Excel ou CSV)</strong><span>Com item, fornecedor e valor. Mostra a curva ABC de fornecedores e o gasto por categoria.</span>
-        <a class="btn sec inline" href="/ferramentas-de-compras/spend-analysis/">Usar uma planilha</a></div>
-    </div>
+    <h2>Suba um SPED seu para testar</h2>
+    <label class="arq" for="arquivos"><strong>Escolha o arquivo do SPED Fiscal (.txt), um ou vários meses</strong><span>O relatório da sua empresa aparece nesta página.</span>
+      <input type="file" id="arquivos" data-clarity-mask="true" accept=".txt,text/plain" multiple></label>
     <p class="info">O SPED é lido no seu computador. O conteúdo dele não é enviado nem guardado. Só se você clicar para levar as compras a outra ferramenta nossa é que valem as regras escritas nela.</p>
   </section>
 
