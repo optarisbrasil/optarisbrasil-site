@@ -8,7 +8,7 @@
   </url>
   <url>
     <loc>https://www.optarisbrasil.com/plataforma-deyel/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://www.optarisbrasil.com/gestao-de-compras-e-fornecedores/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -164,6 +164,42 @@
   </url>
   <url>
     <loc>https://www.optarisbrasil.com/publicacoes/guia-analise-de-sped-para-compras/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.optarisbrasil.com/software-de-homologacao-de-fornecedores/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.optarisbrasil.com/sistema-de-cotacao-de-compras/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.optarisbrasil.com/portal-do-fornecedor/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.optarisbrasil.com/automacao-de-processos/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.optarisbrasil.com/plataforma-low-code/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.optarisbrasil.com/plataforma-no-code/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

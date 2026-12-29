@@ -136,6 +136,14 @@ Página: https://www.optarisbrasil.com/publicacoes/
   - Contraparte nº 2 (15/10/2026), "Quem leu o contrato?": https://www.optarisbrasil.com/publicacoes/contraparte-02-quem-leu-o-contrato/
   - Contraparte nº 1 (02/10/2026), "Dez minutos que custaram US$ 400 milhões": https://www.optarisbrasil.com/publicacoes/contraparte-01-dez-minutos/
 
+## Páginas por assunto
+- [Software de homologação de fornecedores](https://www.optarisbrasil.com/software-de-homologacao-de-fornecedores/): Peça documentos pelo portal, consulte bases públicas, aprove por área e controle o vencimento de cada certidão. Conheça o software de homologação da Deyel.
+- [Sistema de cotação de compras](https://www.optarisbrasil.com/sistema-de-cotacao-de-compras/): Envie a cotação, receba propostas pelo portal e compare preço, prazo e histórico num mapa com os pesos da sua empresa. Conheça o sistema da Deyel.
+- [Portal do fornecedor para a sua empresa](https://www.optarisbrasil.com/portal-do-fornecedor/): Um portal onde o fornecedor envia propostas, documentos e notas e acompanha pedidos e pagamentos. Menos e-mails e ligações para a sua equipe de compras.
+- [Automação de processos para a empresa inteira](https://www.optarisbrasil.com/automacao-de-processos/): Automatize aprovações, contas a pagar, contratos e atendimento ligando ERP, pessoas e agentes de IA num fluxo com dono e prazo. Conheça a Deyel.
+- [Plataforma low-code para sistemas de empresa](https://www.optarisbrasil.com/plataforma-low-code/): Crie aplicativos e automações com IA, modeladores visuais e código quando precisar, integrados ao ERP e com governança da TI. Conheça a Deyel.
+- [Plataforma no-code com o controle da TI](https://www.optarisbrasil.com/plataforma-no-code/): Monte aplicativos e fluxos sem programar: descreva em português, a IA constrói e a TI aprova. Veja o que dá para fazer com a Deyel no-code.
+
 ## Guias
 - [Software de gestão de fornecedores: o que é e como escolher](https://www.optarisbrasil.com/publicacoes/guia-software-de-gestao-de-fornecedores/): O que é um software de gestão de fornecedores, o que ele precisa ter, os três tipos que existem e as perguntas para fazer antes de contratar.
 - [Homologação de fornecedores: documentos, etapas e validade](https://www.optarisbrasil.com/publicacoes/guia-homologacao-de-fornecedores/): Checklist de homologação de fornecedores no Brasil: quais documentos pedir, onde consultar, por quanto tempo valem e como manter a base em dia.
