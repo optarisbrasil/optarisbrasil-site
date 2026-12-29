@@ -85,7 +85,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div class="scroll"><table id="tEst"></table></div>
   <p class="note" id="estNote"></p>
   ${olhar('Quanto há de cada item e por quantos dias ele dura no ritmo das compras.','Do inventário e da quantidade comprada nas notas.','Em geral, o que saiu do estoque, item por item, e os pedidos que ainda vão chegar. Por isso o resultado é uma estimativa.')}
-  ${alem('Mais preciso com<br>outros dados','Com a posição de estoque de cada mês, dá para saber quanto você usa','A conta é simples: o que havia no começo do mês, mais o que você comprou, menos o que sobrou no fim. O resultado é o que saiu do estoque, para a produção ou para a venda. Com esse ritmo, a projeção das próximas compras também melhora. O relatório de vendas ajuda a confirmar. Esta página ainda não faz esse cruzamento: ela usa só as notas de compra e o inventário do SPED.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
+  ${alem('Mais preciso com<br>outros dados','Com a posição de estoque de cada mês, dá para saber quanto você usa','A conta é simples: o que havia no começo do mês, mais o que você comprou, menos o que sobrou no fim. O resultado é o que saiu do estoque, para a produção ou para a venda. Com esse ritmo, a projeção das próximas compras também melhora. O relatório de vendas ajuda a confirmar.</p><p style="margin-top:8px"><strong>E o Bloco K?</strong> É a parte do SPED que traz o saldo de estoque por período. Ele ficou de fora desta página, porque nem toda empresa entrega e muitas entregam incompleto. No Vendor, o sistema pode ser configurado para ler o Bloco K ou receber os dados direto do seu ERP. Assim, a análise parte do que saiu do estoque de verdade, e não de uma estimativa.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
 </section>
 
 <section class="sec" id="projecao">
@@ -128,7 +128,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
 </section>
 <section class="sec">
   <h2>De onde vieram estes números</h2>
-  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como a posição de estoque de cada mês, o relatório de vendas e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, C100, C170, H005 e H010.</p>
+  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como a posição de estoque de cada mês, o relatório de vendas e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, C100, C170, H005 e H010. O Bloco K, de produção e estoque, não é lido.</p>
 </section>`;
 const $=id=>document.getElementById(id);
 const fR=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
