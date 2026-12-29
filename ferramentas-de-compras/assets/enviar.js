@@ -15,7 +15,18 @@ var PIXEL = '897747875326962';
 var DECISOR = {'Coordenador ou gerente de compras':'coordenador_gerente', 'Diretor ou VP de suprimentos':'diretor_vp'};
 function decisor(cargo){ try { var c = DECISOR[cargo]; if (c && window.fbq) window.fbq('trackSingleCustom', PIXEL, 'LeadDecisor', {cargo:c}); } catch(e){} }
 function tel(v){ var d=String(v||'').replace(/\D/g,''); return d ? '+55 '+d.slice(0,2)+' '+d.slice(2) : ''; }
+// 29/12/2026: cada cadastro tem um código (event_id). O Lead do navegador e o que a Diana envia à Meta usam o mesmo, e a
+// Meta descarta a repetição. O mesmo e-mail repete o código nesta página. Só há envio se o HubSpot aceitou o cadastro.
+var CODIGOS = {};
+function codigo(email){
+  var k = String(email||'').trim().toLowerCase();
+  if (!CODIGOS[k]) CODIGOS[k] = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'l-' + Date.now() + '-' + Math.random().toString(36).slice(2,14).padEnd(12,'0');
+  return CODIGOS[k];
+}
+function cookie(n){ var m=document.cookie.match(new RegExp('(?:^|;\\s*)'+n+'=([^;]+)')); return m?decodeURIComponent(m[1]):''; }
+function clique(){ var c=cookie('_fbc'); if (c) return c; var q=new URLSearchParams(location.search).get('fbclid'); return q ? 'fb.1.'+Date.now()+'.'+q : ''; }
 window.LP_ENVIAR = function(d){
+  var id = codigo(d.email), aceito = false; window.__leadId = id;
   var utm = d.utm || {};
   var campos = [
     {name:'email',value:d.email},{name:'firstname',value:d.nome},{name:'company',value:d.empresa},{name:'jobtitle',value:d.cargo},
@@ -28,11 +39,12 @@ window.LP_ENVIAR = function(d){
   var corpo = {fields:campos, context:ctx, legalConsentOptions:{consent:{consentToProcess:true, text:CONSENT,
     communications:[{value:true, subscriptionTypeId:SUB_ONE, text:'Quero receber o acesso às ferramentas.'}]}}};
   var hs = CFG.semHubSpot ? Promise.resolve() :
-    fetch(HS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}).then(function(r){ if (r && r.ok) decisor(d.cargo); }).catch(function(){});
+    fetch(HS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}).then(function(r){ if (r && r.ok) { aceito = true; decisor(d.cargo); } }).catch(function(){});
   return hs.then(function(){
     return fetch(DIANA + '/acesso/pedido', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({
       email:d.email, telefone:d.telefone, nome:d.nome, empresa:d.empresa, cargo:d.cargo,
-      campanha:utm.campaign || 'lp-comprador', base:CFG.base || 'site'})});
+      campanha:utm.campaign || 'lp-comprador', base:CFG.base || 'site',
+      meta: aceito ? {event_id:id, fbp:cookie('_fbp'), fbc:clique()} : undefined})});
   }).then(function(r){ if (!r.ok) throw new Error('acesso'); });
 };
 })();
