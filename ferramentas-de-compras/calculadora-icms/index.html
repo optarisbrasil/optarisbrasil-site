@@ -11,6 +11,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,follow">
 <script src="/ferramentas-de-compras/assets/acesso.js" data-exigir></script>
+<script src="/ferramentas-de-compras/assets/trava.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de ICMS com IBS e CBS na base | Optaris do Brasil</title>
 <meta name="description" content="Calcule o ICMS com IBS e CBS na base, por dentro, passo a passo. Compare com a regra sem inclusão e veja o impacto no custo da compra a partir de 2027.">
@@ -155,6 +156,7 @@
     h+='<div class="passo"><h3><i>3</i>Calcule o ICMS</h3><div class="conta">ICMS = Base × alíquota<br>'+n(base,2)+' × '+n(a*100,2).replace(/,00$/,'')+'% =</div><span class="res-icms">'+brl(icms)+'</span></div>';
     h+='<div class="cmp"><div class="box"><small>Sem IBS/CBS na base</small><strong>'+brl(icmsSem)+'</strong></div><div class="box alert"><small>Com IBS/CBS na base</small><strong>'+brl(icmsCom)+'</strong><em>+'+brl(dif)+' ('+n(difP,1)+'%)</em></div></div>';
     h+='<div class="box big" style="margin-top:8px"><small>Total da nota (mercadoria + ICMS + IBS + CBS)</small><strong>'+brl(nota)+'</strong></div>';
+    if(window.Trava&&Trava.ativa('icms_custo')) h+='<div class="box" style="margin-top:8px"><small>Custo real depois dos créditos</small>'+Trava.seloHTML+'</div>'+Trava.html('icms_custo');
     h+='<div class="xl"><b>Dica para o Excel</b> — com a alíquota na célula A1 (ex.: 18%) e o total antes do ICMS em B1:<code>Fator: =1-A1</code><code>Base: =B1/(1-A1)</code><code>ICMS: =ARRED(B1/(1-A1)*A1;2)</code></div>';
     h+='<div class="info warn" style="margin-top:8px"><b>Premissas e índices desta simulação</b><br>Valor da mercadoria '+brl(V)+' · ICMS '+n(a*100,2)+'% · CBS '+n(c*100,2)+'% · IBS '+n(i*100,2)+'% · '+(com?'IBS e CBS na base do ICMS (entendimento da Sefaz-SP e da Sefa-PR)':'sem IBS e CBS na base (regra de 2026)')+'<br>Referências: CBS de referência de 10,5% em 2027, fixada pelo Senado (Resolução nº 61/2026), menos 0,1 ponto; IBS de 0,1% em 2027 e 2028 (LC 214/2025).<br><b>Mera simulação.</b> Não é dado oficial e não deve ser usada como tal: não substitui a apuração dos tributos. É uma ferramenta para a área de compras, não uma ferramenta contábil ou fiscal. Alíquota, base ou valor informados incorretamente levam a um resultado incorreto. Confira sempre os dados e o resultado com um contador ou advogado tributarista antes de decidir.</div>';
     res.innerHTML=h;
@@ -164,6 +166,7 @@
   var contou=false;function contar(e){if(contou||!e.isTrusted)return;contou=true;if(window.Acesso&&Acesso.uso)Acesso.uso('icms');}document.addEventListener('input',contar);$('chips').addEventListener('click',contar);
   ['valor','aliq','cbs','ibs'].forEach(function(id){$(id).addEventListener('input',calc);});
   document.querySelectorAll('input[name=regra]').forEach(function(r){r.addEventListener('change',calc);});
+  window.addEventListener('acesso-nivel',calc);
   $('aliq').addEventListener('input',function(){var v=num(this.value);document.querySelectorAll('#chips button').forEach(function(b){b.classList.toggle('on',Number(b.dataset.v)===v);});});
   document.querySelectorAll('#chips button').forEach(function(b){b.addEventListener('click',function(){$('aliq').value=b.dataset.v;$('aliq').dispatchEvent(new Event('input'));});});
   calc();

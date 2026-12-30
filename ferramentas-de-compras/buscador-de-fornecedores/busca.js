@@ -159,6 +159,8 @@ function dado(dl, rot, val){ var w = el('div'); w.appendChild(el('dt', rot)); w.
 function escolhidos(){ return analisados; }
 function marcados(){ return dados.fornecedores.filter(function(f){ return sel[f.cnpj]; }); }
 
+function trava(i){ return !!(window.Trava && Trava.ativa(i)); } // trava "Só no Vendor": assets/trava.js
+
 function cartao(f){
   var c = el('div', null, 'forn so');
   var m = el('div');
@@ -172,7 +174,8 @@ function cartao(f){
   var vf = verDe(f);
   if (vf) { var pv = el('p', null, 'vsite'); pv.appendChild(selo(vf)); pv.appendChild(document.createTextNode(' ')); pv.appendChild(linhaVerif(vf, 'vtxt')); m.appendChild(pv); }
   if (f.alerta) m.appendChild(el('p', f.alerta + ', conforme o nome empresarial registrado na Receita. Avalie o risco de fornecimento antes de convidar.', 'obs'));
-  var c0 = custoDe(dados, f);
+  var c0 = trava('busca_credito') ? null : custoDe(dados, f);
+  if (trava('busca_credito')) { var ct = el('div', null, 'custo'); ct.appendChild(el('strong', 'Crédito de CBS e IBS com este fornecedor')); ct.appendChild(Trava.selo()); m.appendChild(ct); }
   if (c0) {
     var cu = el('div', null, 'custo' + (c0.creditoPerdido > 0 ? ' perde' : '')); cu.appendChild(el('strong', 'CBS e IBS em 2027, numa compra de ' + F.brl(dados.custo.valor)));
     function par(r, v){ var s = el('span'); s.appendChild(document.createTextNode(r + ': ')); s.appendChild(el('b', v)); cu.appendChild(s); }
@@ -279,6 +282,7 @@ function renderAnalise(){
   efeito(res, d);
   lista.forEach(function(f){ res.appendChild(cartao(f)); });
   res.appendChild(el('p', 'Os itens em cinza ficam dentro do Vendor Management. Os que têm custo, como a CND pela API oficial, protestos, processos e birôs de crédito, são contratados pelo cliente e cobrados na conta de consumo dele.', 'custo'));
+  if (window.Trava) Trava.blocos(res, 'busca_certidoes', 'busca_credito');
   var bar = el('div', null, 'selbar'); bar.appendChild(el('span', 'Próximo passo: Peça'));
   var pedir = el('a', n === 1 ? 'Montar o pedido de cotação com este fornecedor →' : 'Montar o pedido de cotação com estes ' + n + ' →', 'btn inline');
   pedir.href = '/ferramentas-de-compras/gerador-de-rfq/';
@@ -296,7 +300,11 @@ function premissas(){ try{ return F.lerPremissas({cbs:'pcbs',ibsUF:'pibs',ibsMun
 
 // ---- Efeito de CBS e IBS no custo, por regime do fornecedor
 function efeito(res, d){
-  var c = d.custo || {}, b = el('div', null, 'efeito');
+  var c = d.custo || {}, b = el('div', null, 'efeito'), tv = trava('busca_credito');
+  if (tv && c.estado !== 'sugestao') { // com a trava, resta só confirmar o código, que segue para a cotação
+    if (d.ncmConfirmado) { b.id = 'efeito'; b.appendChild(el('div', 'Código ' + d.codigo + ' confirmado. Ele segue com o item para o Comparador de cotações.', 'info ok')); res.appendChild(b); }
+    return;
+  }
   if (c.estado === 'ok') {
     b.id = 'efeito';
     var reg = c.regimes.regular, sim = c.regimes.simples;
@@ -309,7 +317,7 @@ function efeito(res, d){
   } else if (c.estado === 'sugestao') {
     b.id = 'efeito';
     b.appendChild(el('h3', c.sugestoes.length === 1 ? 'Este é o NCM do item?' : 'Qual é o NCM do item?'));
-    b.appendChild(el('p', 'A partir da sua descrição, o agente sugere ' + (c.sugestoes.length === 1 ? 'o código abaixo' : 'os códigos abaixo') + '. Confirme o que corresponde ao item para ver o crédito de CBS e IBS e o custo líquido com cada fornecedor.'));
+    b.appendChild(el('p', 'A partir da sua descrição, o agente sugere ' + (c.sugestoes.length === 1 ? 'o código abaixo' : 'os códigos abaixo') + '. Confirme o que corresponde ao item' + (tv ? '. O código segue para o Comparador de cotações.' : ' para ver o crédito de CBS e IBS e o custo líquido com cada fornecedor.')));
     var acts = el('div', null, 'acts'), aviso = el('div', null, 'info err'); aviso.hidden = true;
     c.sugestoes.forEach(function(sg){
       var bt = el('button', sg.rotulo + ' · ' + sg.descricao, 'btn sec inline ncm'); bt.type = 'button';
@@ -339,7 +347,7 @@ function baixar(){
   var ref = referencia(dados.referencia);
   var b = basesDe(dados);
   var ok = custoOk(dados), cab = ['Razão social', 'Nome fantasia', 'CNPJ', 'Município', 'UF', 'Atividade', 'CNAE principal', 'Abertura', 'Porte', 'Capital social (R$)', 'Regime tributário', 'Situação cadastral', 'Alerta', 'Base da Receita', 'Sanções federais', 'Lista suja', 'Sanções consultadas em', 'Lista suja atualizada em', 'Verificação no site', 'Site', 'O que o site mostra'];
-  if (ok) cab = cab.concat(['Compra de referência (R$)', 'Crédito de CBS e IBS (R$)', 'Custo líquido (R$)', 'Desconto para empatar (%)']);
+  var tv = trava('busca_credito'); if (tv) cab = cab.concat(['Crédito de CBS e IBS']); else if (ok) cab = cab.concat(['Compra de referência (R$)', 'Crédito de CBS e IBS (R$)', 'Custo líquido (R$)', 'Desconto para empatar (%)']);
   F.baixarCSV('fornecedores-para-cotacao.csv', [cab].concat(analisados.map(function(f){
     var h = homDe(f), s = h.sancoes, ls = h.listaSuja;
     var sTxt = s.status === 'nada_consta' ? 'Nada consta' : s.status === 'consta' ? 'Consta: ' + (s.registros || []).map(registro).join('; ') : 'Não consultado';
@@ -347,6 +355,6 @@ function baixar(){
     var l = [f.razaoSocial, f.nomeFantasia, f.cnpj, f.municipio, f.uf, f.papel, f.cnae, f.abertura, f.porte, f.capitalSocial, f.regime, f.situacao, f.alerta || '', ref,
       sTxt, lTxt, s.status !== 'nao_consultado' ? dataBR(b.sancoes) : '', ls.status !== 'nao_consultado' ? dataBR(b.listaSuja) : '',
       verDe(f) ? SELOS[verDe(f).selo][0] : 'Não verificado', verDe(f) ? verDe(f).site : '', verDe(f) ? textoVerif(verDe(f)) : ''], c = custoDe(dados, f);
-    return ok ? l.concat([dados.custo.valor, c.credito, c.custoLiquido, c.descontoEmpate]) : l; })));
+    return tv ? l.concat([Trava.TXT]) : ok ? l.concat([dados.custo.valor, c.credito, c.custoLiquido, c.descontoEmpate]) : l; })));
 }
 })();

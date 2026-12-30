@@ -31,6 +31,7 @@ footer{background:#02132D;border-top:1px solid #12315F;color:#B8C7DD;font-size:1
 [hidden]{display:none!important}
 </style>
 <script src="/ferramentas-de-compras/assets/acesso.js" data-lp="/ferramentas-de-compras/"></script>
+<script src="/ferramentas-de-compras/assets/trava.js"></script>
 </head>
 <body>
 <header class="topo"><div><b>OPTARIS DO BRASIL S.A.</b><span>Fabricante do Deyel Vendor Management</span></div></header>
@@ -64,6 +65,9 @@ var F=[
 ];
 function $(i){return document.getElementById(i);}
 function mostrarHub(fim){
+  var tv=function(i){ return !!(window.Trava&&Trava.ativa(i)); };
+  if(tv('forn_credito')) F.forEach(function(f){ if(f[0]==='Fornecedores na Reforma') f[1]='Suba a sua carteira e veja o total de crédito ganho e perdido na Reforma e o fornecedor que mais pesa.'; });
+  if(tv('custo_2033')) F.forEach(function(f){ if(f[0]==='Custo das compras até 2033') f[1]='O custo total ano a ano e por estado, com relatório para a área tributária.'; });
   var g=$('grade'); F.forEach(function(f,i){ var a=document.createElement('a'); a.className='card'; a.href=f[2];
     var n=document.createElement('i'); n.textContent=String(i+1); var h=document.createElement('h3'); h.textContent=f[0];
     var p=document.createElement('p'); p.textContent=f[1]; var u=document.createElement('u'); u.textContent='Abrir a ferramenta';
@@ -82,7 +86,7 @@ var t=novo||(guardado&&guardado.t);
 if(!t) return negar('Você ainda não tem acesso neste navegador','Peça o acesso com o seu e-mail corporativo. O link chega por e-mail em alguns minutos.');
 function recusar(){ Acesso.sair(); negar('Este link não vale mais','O acesso gratuito vai até 15/01, ou o link chegou incompleto. Peça um novo acesso ou fale com o time comercial.'); }
 Acesso.validar(t,true).then(function(j){
-  if(j&&j.ok){ Acesso.guardar(t,j.ate); mostrarHub(j.ate); return; }
+  if(j&&j.ok){ Acesso.guardar(t,j.ate,j.completo); mostrarHub(j.ate); return; }
   if(novo&&guardado&&guardado.t!==novo) return Acesso.validar(guardado.t,true).then(function(k){ if(k&&k.ok) mostrarHub(k.ate); else recusar(); }, mostrarHub);
   recusar();
 }, function(){ if(novo) Acesso.guardar(novo,''); mostrarHub(); /* validador fora do ar: não barra quem tem link */ });

@@ -11,6 +11,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,follow">
 <script src="/ferramentas-de-compras/assets/acesso.js" data-exigir></script>
+<script src="/ferramentas-de-compras/assets/trava.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de CBS e IBS para compras | Optaris do Brasil</title>
 <meta name="description" content="Simule CBS e IBS de um item de compra com o motor de cálculo de código aberto publicado pela Receita Federal. Memória de cálculo e base legal em cada resultado.">
@@ -452,6 +453,12 @@ function render(j,valor,data){
   [['CBS',g.gCBS],['IBS estadual',g.gIBSUF],['IBS municipal',g.gIBSMun]].forEach(function(p){ if(p[1]&&p[1].memoriaCalculo){ var pp=el('p'); pp.appendChild(el('b',p[0]+': ')); pp.appendChild(document.createTextNode(fmtMemoria(p[1].memoriaCalculo))); dt.appendChild(pp); } });
   out.appendChild(dt);
   out.appendChild(el('div','Em regra, empresas no regime regular recuperam como crédito a CBS e o IBS pagos nas compras. Confirme o seu caso com o contador.','info'));
+  if(window.Trava&&Trava.ativa('cbs_credito')){ // 30/12/2026: trava "Só no Vendor" (assets/trava.js)
+    var hc=el('h3','Quanto volta para a sua empresa'); hc.style.marginTop='21px'; out.appendChild(hc);
+    var tc=el('table'), r0=el('tr'); r0.appendChild(el('th','Se você comprar de')); r0.appendChild(el('th','Crédito que você recupera')); tc.appendChild(r0);
+    ['Fornecedor do regime regular','Fornecedor do Simples Nacional'].forEach(function(x){ var tr=el('tr'), td=el('td'); td.appendChild(Trava.selo()); tr.appendChild(el('td',x)); tr.appendChild(td); tc.appendChild(tr); });
+    out.appendChild(tc); Trava.blocos(out,'cbs_credito');
+  }
   if(data<'2027-01-01') out.appendChild(el('div','Data em 2026 (fase de testes): o motor aplica as alíquotas de referência do período.','info'));
   // 05/12/2026: premissas e aviso de simulação em todo resultado
   var pq=el('div',null,'info warn'); pq.appendChild(el('b','Premissas e índices desta simulação'));

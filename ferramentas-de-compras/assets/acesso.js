@@ -10,7 +10,8 @@ var CHAVE = 'ob_acesso';
 var eu = document.currentScript;
 A.LP = (eu && eu.getAttribute('data-lp')) || '/ferramentas-de-compras/';
 A.ler = function(){ try{ var v=JSON.parse(localStorage.getItem(CHAVE)||'null'); return v && v.t ? v : null; }catch(e){ return null; } };
-A.guardar = function(t, ate){ try{ localStorage.setItem(CHAVE, JSON.stringify({t:t, ate:ate||''})); }catch(e){} };
+// completo (30/12/2026): true para o grupo selecionado, que fica fora da trava "Só no Vendor" (assets/trava.js)
+A.guardar = function(t, ate, completo){ try{ localStorage.setItem(CHAVE, JSON.stringify({t:t, ate:ate||'', c:completo})); }catch(e){} };
 A.sair = function(){ try{ localStorage.removeItem(CHAVE); }catch(e){} };
 A.codigo = function(){ var v=A.ler(); return v ? v.t : ''; };
 A.vencido = function(v){ return !!(v && v.ate && Date.now() > Date.parse(v.ate)); };
@@ -29,7 +30,7 @@ if (eu && eu.hasAttribute('data-exigir')) {
   // 29/12/2026: quem decide se o código ainda vale é a Diana; a data guardada no navegador pode estar velha.
   else A.validar(v.t).then(function(j){
     if (j && j.ok === false) { A.sair(); A.irParaCadastro(); }
-    else if (j && j.ok) A.guardar(v.t, j.ate);
+    else if (j && j.ok) { A.guardar(v.t, j.ate, j.completo); if (j.completo !== v.c) window.dispatchEvent(new Event('acesso-nivel')); }
   }).catch(function(){ /* validador fora: segue */ });
 }
 })();

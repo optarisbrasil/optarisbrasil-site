@@ -241,6 +241,8 @@ function conferidos(res, best){
 
 function kpi(c,r,v,s,cls){ var b=el('div',null,'box'+(cls?' '+cls:'')); b.appendChild(el('small',r)); b.appendChild(el('strong',v)); if(s) b.appendChild(el('em',s)); c.appendChild(b); }
 
+function trava(i){ return !!(window.Trava && Trava.ativa(i)); } // trava "Só no Vendor": assets/trava.js
+
 function render(a){
   var res=$('res'), r=a.resumo, fs=a.fornecedores; res.hidden=false; res.textContent='';
   res.appendChild(el('h2','Resultado da comparação'));
@@ -262,43 +264,47 @@ function render(a){
   if(face&&best) kpi(k,'Menor valor a pagar',F.brl0(face.totalPago),face.nome+(r.inverteu?' (perde no custo real)':''), r.inverteu?'alert':'');
   var seg = a.rankingCustoReal.length>1 ? fs[a.rankingCustoReal[1]] : null;
   if(seg&&best) kpi(k,'Vantagem sobre a 2ª',F.brl0(seg.custoLiquido-best.custoLiquido),seg.nome);
-  if(r.compraDividida!=null && r.economiaCompraDividida>0.005) kpi(k,'Dividindo a compra',F.brl0(r.economiaCompraDividida),'a menos, entre '+r.fornecedoresNaDivisao+' fornecedores','alert');
+  var tvDiv=trava('comp_divisao'), tvPrazo=trava('comp_prazo');
+  if(!tvDiv && r.compraDividida!=null && r.economiaCompraDividida>0.005) kpi(k,'Dividindo a compra',F.brl0(r.economiaCompraDividida),'a menos, entre '+r.fornecedoresNaDivisao+' fornecedores','alert');
   res.appendChild(k);
 
   // Ranking
   var w=el('div',null,'tbl'), t=el('table'), h=el('tr');
-  ['Posição','Proposta','Regime','Preço cotado','Total pago com tributos','Crédito','Custo real','Desconto para empatar'].forEach(function(x,i){ var th=el('th',x); if(i>=3) th.className='n'; h.appendChild(th); }); t.appendChild(h);
+  ['Posição','Proposta','Regime','Preço cotado','Total pago com tributos','Crédito','Custo real','Desconto para empatar'].concat(tvPrazo?['Entrega no prazo']:[]).forEach(function(x,i){ var th=el('th',x); if(i>=3) th.className='n'; h.appendChild(th); }); t.appendChild(h);
   var ordem = a.rankingCustoReal.concat(fs.map(function(f){ return f.indice; }).filter(function(i){ return a.rankingCustoReal.indexOf(i)<0; }));
   ordem.forEach(function(i){
     var f=fs[i], pos=a.rankingCustoReal.indexOf(i), tr=el('tr'); if(pos===0) tr.className='win';
     var c1=el('td'); if(pos===0) c1.appendChild(el('span','1º','tag w')); else c1.textContent = pos>0 ? (pos+1)+'º' : (f.cotados? 'incompleta ('+f.cotados+'/'+r.itensValidos+')' : 'sem preços');
     tr.appendChild(c1); tr.appendChild(el('td',f.nome)); var tdr=el('td'); tdr.appendChild(F.tagRegime(f.regime)); tr.appendChild(tdr);
     [F.brl(f.totalCotado),F.brl(f.totalPago),F.brl(f.credito),F.brl(f.custoLiquido), f.descontoEmpate? F.pct(f.descontoEmpate,1) : (pos===0?'—':'')].forEach(function(x){ var td=el('td',x,'n'); tr.appendChild(td); });
+    if(tvPrazo){ var tp=el('td'); tp.appendChild(Trava.selo()); tr.appendChild(tp); }
     t.appendChild(tr);
   });
   w.appendChild(t); res.appendChild(w);
   res.appendChild(el('p','"Preço cotado" é o total das propostas como vieram. "Total pago" soma CBS e IBS quando o preço veio sem tributos: é o que sai do caixa. "Custo real" é o total pago menos o crédito que sua empresa recupera. "Desconto para empatar" é quanto a proposta precisaria baixar para igualar a 1ª colocada.','muted'));
 
   // Item a item
-  var h3=el('h3','Item a item: custo real de cada proposta'); h3.style.marginTop='22px'; res.appendChild(h3);
+  var h3=el('h3',tvDiv?'Item a item':'Item a item: custo real de cada proposta'); h3.style.marginTop='22px'; res.appendChild(h3);
   var w2=el('div',null,'tbl'), t2=el('table'), h2=el('tr'); h2.appendChild(el('th','Item'));
-  fs.forEach(function(f){ var th=el('th',f.nome,'n'); h2.appendChild(th); }); t2.appendChild(h2);
+  if(tvDiv) h2.appendChild(el('th','Quem tem o melhor custo real')); else fs.forEach(function(f){ var th=el('th',f.nome,'n'); h2.appendChild(th); }); t2.appendChild(h2);
   a.itens.forEach(function(it,i){
     var tr=el('tr'); var nome=(it.descricao||'Item '+it.numero)+' · '+it.codigo; var td=el('td',nome);
     if(it.estado!=='ok'){ td.appendChild(el('div',it.erro,'muted')); }
     else if(it.possivelReducao){ td.appendChild(el('div','Pode ter redução: '+it.possivelReducao[0].descricao,'muted')); }
     tr.appendChild(td);
     var win=a.porItem[i];
-    fs.forEach(function(f){ var c=f.celulas[i]; var td2=el('td', c? F.brl(c.liquido) : '—','n'); if(win&&c&&win.fornecedor===f.indice){ td2.style.fontWeight='700'; td2.style.background='#effaf3'; } tr.appendChild(td2); });
+    if(tvDiv){ var ts=el('td'); ts.appendChild(Trava.selo()); tr.appendChild(ts); }
+    else fs.forEach(function(f){ var c=f.celulas[i]; var td2=el('td', c? F.brl(c.liquido) : '—','n'); if(win&&c&&win.fornecedor===f.indice){ td2.style.fontWeight='700'; td2.style.background='#effaf3'; } tr.appendChild(td2); });
     t2.appendChild(tr);
   });
   w2.appendChild(t2); res.appendChild(w2);
-  if(r.compraDividida!=null && r.economiaCompraDividida>0.005) res.appendChild(el('div','Comprando cada item da proposta com melhor custo real (em verde), o total cai para '+F.brl(r.compraDividida)+', '+F.brl(r.economiaCompraDividida)+' a menos que a melhor proposta inteira. Vale considerar o frete e o pedido mínimo de cada fornecedor.','info ok'));
+  if(!tvDiv && r.compraDividida!=null && r.economiaCompraDividida>0.005) res.appendChild(el('div','Comprando cada item da proposta com melhor custo real (em verde), o total cai para '+F.brl(r.compraDividida)+', '+F.brl(r.economiaCompraDividida)+' a menos que a melhor proposta inteira. Vale considerar o frete e o pedido mínimo de cada fornecedor.','info ok'));
+  if(window.Trava) Trava.blocos(res,'comp_divisao','comp_prazo');
   F.blocoPremissas(res, F.linhasPremissas(a.premissas, [['Destino', a.uf], ['Comprador toma crédito', a.compradorTomaCredito===false?'Não':'Sim'], F.linhaMotor(a.motor)]));
   var pr=el('button','Imprimir ou salvar em PDF','btn sec noprint'); pr.type='button'; pr.style.maxWidth='280px'; pr.addEventListener('click',function(){ window.print(); }); res.appendChild(pr);
 
   F.captura(res,{ ferramenta:FERRAMENTA, titulo:'Baixe o mapa comparativo', botao:'Baixar o mapa (Excel)',
-    texto:'O mapa completo, item a item, com preço cotado, tributos, crédito e custo real de cada proposta, pronto para anexar ao processo de compra.',
+    texto:(tvDiv?'O mapa das propostas':'O mapa completo, item a item')+', com preço cotado, tributos, crédito e custo real de cada proposta, pronto para anexar ao processo de compra.',
     resumo:function(){ return FERRAMENTA+': '+r.itens+' itens, '+r.fornecedores+' propostas; melhor custo real '+(best?best.nome+' ('+F.brl0(best.custoLiquido)+')':'—')+(r.inverteu?'; a de menor valor a pagar ('+face.nome+') perde por '+F.brl0(r.diferencaInversao):'')+(r.economiaCompraDividida>0?'; compra dividida economiza '+F.brl0(r.economiaCompraDividida):'')+'.'; },
     depois:baixar });
   F.cta(res,'Esse mapa, automático, em cada cotação','No Vendor Management, os fornecedores respondem pelo portal e o mapa de propostas já chega ranqueado, com critérios qualitativos com peso, várias rodadas e compra dividida.', FERRAMENTA);
@@ -307,12 +313,12 @@ function render(a){
 
 function baixar(){
   var a=analise; if(!a) return;
-  var fs=a.fornecedores, cab=['Item','NCM/NBS','Quantidade','Alíquota CBS+IBS (%)'];
-  fs.forEach(function(f){ cab.push(f.nome+' — total pago (R$)', f.nome+' — crédito (R$)', f.nome+' — custo real (R$)'); });
+  var tvDiv=trava('comp_divisao'), fs=a.fornecedores, cab=['Item','NCM/NBS','Quantidade','Alíquota CBS+IBS (%)'];
+  fs.forEach(function(f){ if(tvDiv) cab.push(f.nome+' — total pago (R$)'); else cab.push(f.nome+' — total pago (R$)', f.nome+' — crédito (R$)', f.nome+' — custo real (R$)'); });
   cab.push('Melhor custo real');
   var linhas=[cab];
-  a.itens.forEach(function(it,i){ var l=[it.descricao||('Item '+it.numero), it.codigo, it.quantidade, it.aliquotaEfetiva==null?'':it.aliquotaEfetiva]; fs.forEach(function(f){ var c=f.celulas[i]; l.push(c?c.pago:'', c?c.credito:'', c?c.liquido:''); }); var w=a.porItem[i]; l.push(w? fs[w.fornecedor].nome : ''); linhas.push(l); });
-  var tot=['Total','','','']; fs.forEach(function(f){ tot.push(f.totalPago,f.credito,f.custoLiquido); }); tot.push(a.resumo.vencedorCustoReal!=null? fs[a.resumo.vencedorCustoReal].nome : ''); linhas.push(tot);
+  a.itens.forEach(function(it,i){ var l=[it.descricao||('Item '+it.numero), it.codigo, it.quantidade, it.aliquotaEfetiva==null?'':it.aliquotaEfetiva]; fs.forEach(function(f){ var c=f.celulas[i]; if(tvDiv) l.push(c?c.pago:''); else l.push(c?c.pago:'', c?c.credito:'', c?c.liquido:''); }); var w=a.porItem[i]; l.push(!w? '' : tvDiv? Trava.TXT : fs[w.fornecedor].nome); linhas.push(l); });
+  var tot=['Total','','','']; fs.forEach(function(f){ if(tvDiv) tot.push(f.totalPago); else tot.push(f.totalPago,f.credito,f.custoLiquido); }); tot.push(a.resumo.vencedorCustoReal!=null? fs[a.resumo.vencedorCustoReal].nome : ''); linhas.push(tot);
   linhas.push([]); linhas.push(['Proposta','CNPJ','Receita','Sanções federais','Lista suja','Regime','Preço cotado (R$)','Total pago (R$)','Crédito (R$)','Custo real (R$)','Desconto para empatar (%)','Itens cotados']);
   fs.forEach(function(f){ var p=g.props[f.indice]||{}, i=p.info, hc=(i&&i.homologacao)||{}; linhas.push([f.nome, p.cnpj||'', String(p.cnpj||'').trim()? rotuloReceita(i) : '', hc.sancoes? (hc.sancoes.status==='consta'?'Consta':hc.sancoes.status==='nada_consta'?'Nada consta':'Não consultado') : '', hc.listaSuja? (hc.listaSuja.status==='consta'?'Consta':hc.listaSuja.status==='nao_consta'?'Não consta':'Não consultado') : '', F.REGIMES[f.regime]||f.regime, f.totalCotado, f.totalPago, f.credito, f.custoLiquido, f.descontoEmpate, f.cotados]); });
   F.baixarCSV('mapa-de-cotacoes-'+new Date().toISOString().slice(0,10)+'.csv', linhas);

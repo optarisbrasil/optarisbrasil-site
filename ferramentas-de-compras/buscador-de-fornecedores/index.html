@@ -11,6 +11,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,follow">
 <script src="/ferramentas-de-compras/assets/acesso.js" data-exigir></script>
+<script src="/ferramentas-de-compras/assets/trava.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buscador de fornecedores: ache fornecedores para cotar | Optaris do Brasil</title>
 <meta name="description" content="Diga o que precisa comprar e o agente de IA encontra empresas ativas da atividade certa na sua região, com o cadastro da Receita Federal. Simulação gratuita do sourcing do Vendor.">
@@ -56,7 +57,7 @@
 <section class="hero"><div class="in">
   <span class="kicker">Agente de IA · Simule a busca de fornecedores do Vendor</span>
   <h1>Ache 5 fornecedores para cotar, já conferidos na Receita</h1>
-  <p>Diga o que você precisa comprar, pelo código NCM ou NBS ou com as suas palavras. O agente encontra empresas ativas da atividade certa na sua região e traz o cadastro da Receita Federal e o efeito de CBS e IBS no custo com cada um. Cada empresa passa pelo quadro de homologação: sanções federais e lista suja do trabalho escravo, nas bases oficiais. Você escolhe até 5 entre os nomes encontrados, o agente analisa só esses e o resultado segue para o pedido de cotação.</p>
+  <p data-trava="busca_credito" data-trava-texto="Diga o que você precisa comprar, pelo código NCM ou NBS ou com as suas palavras. O agente encontra empresas ativas da atividade certa na sua região e traz o cadastro da Receita Federal. Cada empresa passa pelo quadro de homologação: sanções federais e lista suja do trabalho escravo, nas bases oficiais. Você escolhe até 5 entre os nomes encontrados, o agente analisa só esses e o resultado segue para o pedido de cotação.">Diga o que você precisa comprar, pelo código NCM ou NBS ou com as suas palavras. O agente encontra empresas ativas da atividade certa na sua região e traz o cadastro da Receita Federal e o efeito de CBS e IBS no custo com cada um. Cada empresa passa pelo quadro de homologação: sanções federais e lista suja do trabalho escravo, nas bases oficiais. Você escolhe até 5 entre os nomes encontrados, o agente analisa só esses e o resultado segue para o pedido de cotação.</p>
 </div></section>
 
 <main class="page">
@@ -71,7 +72,7 @@
     </div>
     <label for="valor">Valor da compra de referência (opcional)</label>
     <input id="valor" inputmode="decimal" maxlength="20" placeholder="Ex.: 10.000,00">
-    <p class="hint">Mostramos o crédito de CBS e IBS e o custo líquido com cada fornecedor em 2027. Se você não informar o NCM, o agente sugere e você confirma. Sem valor, o cálculo usa R$ 10.000.</p>
+    <p class="hint" data-trava="busca_credito" data-trava-texto="Se você não informar o NCM, o agente sugere e você confirma.">Mostramos o crédito de CBS e IBS e o custo líquido com cada fornecedor em 2027. Se você não informar o NCM, o agente sugere e você confirma. Sem valor, o cálculo usa R$ 10.000.</p>
     <span class="lbl" id="tipo-l">Quem pode fornecer</span>
     <div class="seg" role="group" aria-labelledby="tipo-l">
       <label><input type="checkbox" id="t-fab" checked> Fabricantes</label>
@@ -105,7 +106,7 @@
 <footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="/gestao-de-compras-e-fornecedores/#ferramentas">Ferramentas gratuitas</a></footer>
 <script src="/ferramentas-de-compras/assets/config.js"></script>
 <script src="/ferramentas-de-compras/assets/comum.js?v=20261223"></script>
-<script src="busca.js?v=20261218" defer></script>
+<script src="busca.js?v=20261230" defer></script>
 <script src="/linkedin-insight.js"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://px.ads.linkedin.com/collect/?pid=11434825&fmt=gif"></noscript>
 </body>

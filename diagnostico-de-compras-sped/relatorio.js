@@ -4,6 +4,7 @@
 const VER=document.getElementById('arquivos')?'../#quero-ver':'#quero-ver', IA=' <span class="ia" title="Usa inteligência artificial">IA</span>';
 const olhar=(a,b,c,acao)=>'<div class="olhar"><p><b>O que olhamos</b>'+a+'</p><p><b>De onde veio</b>'+b+'</p><p><b>O que o SPED não traz</b>'+c+'</p>'+(acao?'<div class="acao">'+acao+'</div>':'')+'</div>';
 // Faixas: conclusão (tirada do SPED) e além do SPED (outra fonte, IA ou o Vendor).
+const trava=i=>!!(window.Trava&&Trava.ativa(i)), blocoTrava=(...i)=>window.Trava?Trava.html(...i):''; // trava "Só no Vendor": /ferramentas-de-compras/assets/trava.js
 const faixa=id=>'<div class="faixa" id="fx-'+id+'"></div>';
 const alem=(selo,titulo,texto,acao)=>'<div class="alem"><span class="selo">'+selo+'</span><div><b>'+titulo+'</b><p>'+texto+'</p></div><div class="acao">'+acao+'</div></div>';
 const LEVA=' <small>É grátis, só pede um cadastro. A ferramenta abre já preenchida, e os dados só são enviados quando você pedir a análise.</small>';
@@ -39,6 +40,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   ${faixa('precos')}
   ${alem('Em desenvolvimento<br>no Vendor','Compare os seus preços com os do mercado','O SPED mostra que o preço subiu, mas não se subiu para todo mundo. Estamos desenvolvendo no Vendor a comparação com o mercado. Este relatório ainda não faz essa conta.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
   <div class="scroll"><table id="tPrecos"></table></div>
+  ${blocoTrava('sped_economia')}
   <p class="note">Como ler: "Pago por causa do preço" compara o preço de cada mês com o do primeiro mês e multiplica a diferença pela quantidade comprada. Em vermelho, você pagou a mais. Em verde, pagou a menos. Os compradores chamam essa conta de PPV. "Economia possível" é quanto você pouparia comprando tudo do fornecedor mais barato daquele item. Antes de trocar, confira prazo, qualidade e capacidade de entrega.</p>
   ${olhar('O preço médio de cada item, mês a mês e por fornecedor.','Da quantidade e do valor de cada item nas notas de compra.','O preço que você combinou em contrato ou previu no orçamento. Por isso comparamos com o primeiro mês de compra.','<a href="/ferramentas-de-compras/calculadora-ppv/" data-leva="ppv">Comparar com o preço do seu contrato ou orçamento, na nossa calculadora</a>')}
 </section>
@@ -71,7 +73,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <header><h2>Quanto você compra de cada fornecedor</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tForn">Copiar tabela</button></div></header>
   ${faixa('fornecedores')}
-  ${alem('Só no Vendor','Saiba quanto de imposto você recupera em cada fornecedor','Um fornecedor do Simples Nacional e um do regime regular geram créditos diferentes. O Vendor guarda o regime de cada um e compara as propostas pelo custo que sobra depois do crédito.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
+  ${trava('sped_credito')?blocoTrava('sped_credito'):alem('Só no Vendor','Saiba quanto de imposto você recupera em cada fornecedor','Um fornecedor do Simples Nacional e um do regime regular geram créditos diferentes. O Vendor guarda o regime de cada um e compara as propostas pelo custo que sobra depois do crédito.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
   <div class="scroll"><table id="tForn"></table></div>
   <p class="note">Os impostos desta tabela são os que aparecem nas notas de cada fornecedor. Isso não quer dizer que a sua empresa recupera tudo: o crédito depende do regime tributário dela e do fornecedor, e do uso que ela dá ao material. Um contador deve conferir.</p>
   ${olhar('Quanto foi comprado de cada fornecedor, em quantas notas e com quanto de imposto.','Do cadastro de fornecedores e das notas de compra.','O regime tributário do fornecedor. Ele muda o crédito da sua empresa e o custo real da compra. Esta demonstração não confere o regime.')}
@@ -124,6 +126,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <ul class="achados" id="achados"></ul>
   <p class="note">Não some os valores: o mesmo item pode aparecer em mais de um ponto. Confira cada ponto antes de decidir. Se você mudar os filtros ou corrigir o risco de um item, este relatório muda junto.</p>
   ${olhar('Todos os quadros desta página juntos. Por exemplo: um item que ficou mais caro e também tem estoque alto.','Só do seu arquivo. As conclusões seguem regras fixas, iguais para todas as empresas. Aqui não usamos inteligência artificial.','Preço de mercado, contratos e pedidos em aberto.')}
+  ${blocoTrava('sped_orcamento')}
   ${alem('Só no Vendor','Acompanhe os gastos todo dia, sem esperar o SPED do mês','No Vendor, cada pedido de compra já entra na categoria certa. Você vê o gasto por categoria e por fornecedor sempre atualizado.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
 </section>
 <section class="sec">
@@ -175,8 +178,9 @@ function desenhar(){
 
   // Preço e PPV
   const pr=[...an.itens].sort((a,b)=>Math.abs(b.ppv)+b.pot-(Math.abs(a.ppv)+a.pot)).slice(0,40);
+  const tvE=trava('sped_economia'), exE=pr.filter(x=>x.nForn>1&&x.pot>0).sort((a,b)=>b.pot-a.pot)[0], soV=x=>tvE&&x!==exE&&x.nForn>1; // com a trava, um item fica completo
   $('tPrecos').innerHTML='<thead><tr><th>Item</th><th>Un</th><th class="num">Gasto</th><th class="num">Preço inicial</th><th class="num">Preço final</th><th class="num">Variação</th><th>Preço por mês</th><th class="num">Pago por causa do preço</th><th class="num">Fornec.</th><th>Mais barato</th><th class="num">Economia possível</th></tr></thead><tbody>'+
-    pr.map(x=>'<tr><td class="t">'+esc(x.descr)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+fP(x.base)+'</td><td class="num">'+fP(x.ult)+'</td>'+subiuCaiu(x.varp,true)+'<td>'+spark(x.serie)+'</td>'+maisMenos(x.ppv)+'<td class="num">'+x.nForn+'</td><td class="t">'+(x.nForn>1?esc((dados.parts[x.melhor]||{}).nome||x.melhor):'<span class="muted">Um só fornecedor</span>')+'</td><td class="num">'+(x.pot?fN(x.pot):'')+'</td></tr>').join('')+'</tbody>';
+    pr.map(x=>'<tr><td class="t">'+esc(x.descr)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+fP(x.base)+'</td><td class="num">'+fP(x.ult)+'</td>'+subiuCaiu(x.varp,true)+'<td>'+spark(x.serie)+'</td>'+maisMenos(x.ppv)+'<td class="num">'+x.nForn+'</td><td class="t">'+(soV(x)?Trava.seloHTML:x.nForn>1?esc((dados.parts[x.melhor]||{}).nome||x.melhor):'<span class="muted">Um só fornecedor</span>')+'</td><td class="num">'+(soV(x)?Trava.seloHTML:x.pot?fN(x.pot):'')+'</td></tr>').join('')+'</tbody>';
 
   // ABC
   const cls={A:{n:0,v:0},B:{n:0,v:0},C:{n:0,v:0}}; for(const x of an.itens){cls[x.classe].n++;cls[x.classe].v+=x.v;}
@@ -300,7 +304,7 @@ function leitura(d,an,K){
   // 3. Diferença entre fornecedores do mesmo item
   const dif=an.itens.filter(x=>x.nForn>1&&x.pot>0).sort((a,b)=>b.pot-a.pot).slice(0,3);
   if(dif.length&&an.pot>an.total*.001) add('agir','precos','Mesmo item, preços diferentes',
-    'Comprar tudo do fornecedor de menor preço médio economizaria até '+fR(an.pot)+' no período. '+(dif.length===1?'O item é ':'Os maiores são ')+lista(dif.map(x=>x.descr+' ('+fR(x.pot)+', mais barato em '+nomeF(x.melhor)+')'))+'.',
+    'Comprar tudo do fornecedor de menor preço médio economizaria até '+fR(an.pot)+' no período. '+(dif.length===1||trava('sped_economia')?'O '+(dif.length===1?'':'maior ')+'item é ':'Os maiores são ')+lista((trava('sped_economia')?dif.slice(0,1):dif).map(x=>x.descr+' ('+fR(x.pot)+', mais barato em '+nomeF(x.melhor)+')'))+'.',
     'Leve essa diferença para a próxima cotação. Antes, confira prazo, qualidade e se o fornecedor mais barato tem capacidade.',an.pot,'de diferença no período');
   // 4. Fornecedor único com peso no gasto
   const unA=K.filter(x=>x.quad==='estrategico'&&x.nForn===1), vUn=unA.reduce((s,x)=>s+x.v,0);

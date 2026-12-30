@@ -120,6 +120,8 @@ function tabela(cab, linhas, nums){
 }
 var OPORT = { consolidar:['Consolidar','s'], fornecedor_unico:['Fornecedor único','s'], cauda:['Cauda longa','q'] };
 
+function trava(i){ return !!(window.Trava && Trava.ativa(i)); } // trava "Só no Vendor": assets/trava.js
+
 function render(a){
   var res=$('res'), r=a.resumo; res.hidden=false; res.textContent='';
   res.appendChild(el('h2','Raio-x do seu gasto'));
@@ -149,11 +151,19 @@ function render(a){
   res.appendChild(barras);
   res.appendChild(el('p','Em laranja, categorias com oportunidade de consolidação, dependência de um fornecedor ou cauda longa.','muted'));
 
-  // Oportunidades
-  if(a.oportunidades.length){
+  // Oportunidades. Com a trava, uma categoria para juntar compras fica completa e as outras mostram só o tamanho.
+  var juntar=a.categorias.filter(function(c){ return c.oportunidade==='consolidar'; }), ops=a.oportunidades;
+  if(trava('raiox_juntar') && juntar.length){
+    var con=ops.filter(function(o){ return /consolid/i.test(o.tipo); }); ops=ops.filter(function(o){ return con.indexOf(o)<0; });
+    var hj=el('h3','Onde juntar compras em menos fornecedores'); hj.style.marginTop='22px'; res.appendChild(hj);
+    res.appendChild(el('p',juntar.length+' de '+r.categorias+(juntar.length===1?' categorias tem':' categorias têm')+' chance de juntar compras para pedir desconto por volume.','muted'));
+    var ex=juntar.findIndex(function(c){ return con.some(function(o){ return o.texto.indexOf(c.categoria)>-1; }); });
+    res.appendChild(tabela(['Categoria','Fornecedores hoje','O que fazer'], juntar.map(function(c,i){ return [c.categoria, String(c.fornecedores), i===ex? con.find(function(o){ return o.texto.indexOf(c.categoria)>-1; }).texto : Trava.selo()]; }), [1]));
+  }
+  if(ops.length){
     var h4=el('h3','Oportunidades'); h4.style.marginTop='22px'; res.appendChild(h4);
     var ul=el('ul'); ul.style.cssText='margin:8px 0 0;padding-left:20px';
-    a.oportunidades.forEach(function(o){ var li=el('li'); li.style.margin='6px 0'; li.appendChild(el('b',o.tipo+': ')); li.appendChild(document.createTextNode(o.texto)); ul.appendChild(li); });
+    ops.forEach(function(o){ var li=el('li'); li.style.margin='6px 0'; li.appendChild(el('b',o.tipo+': ')); li.appendChild(document.createTextNode(o.texto)); ul.appendChild(li); });
     res.appendChild(ul);
   }
 
@@ -178,6 +188,7 @@ function render(a){
   res.appendChild(tabela(['Classe','Fornecedores','Gasto','% do gasto'], ['A','B','C'].map(function(x){ var c=r.abc[x]; return ['Classe '+x, c.fornecedores.toLocaleString('pt-BR'), F.brl(c.gasto), F.pct(c.participacao,1)]; }), [1,2,3]));
   res.appendChild(tabela(['#','Fornecedor','Categoria principal','Gasto','%','Acumulado','Classe'], a.fornecedores.slice(0,15).map(function(f){ return [String(f.posicao), f.nome, f.categoriaPrincipal, F.brl(f.gasto), F.pct(f.participacao,1), F.pct(f.acumulado,1), f.classe]; }), [3,4,5]));
   if(a.fornecedores.length>15) res.appendChild(el('p','Mostrando 15 de '+a.fornecedores.length.toLocaleString('pt-BR')+' fornecedores. O relatório completo traz todos, com a categoria de cada linha.','muted'));
+  if(window.Trava) Trava.blocos(res,'raiox_juntar','raiox_contrato');
   F.blocoPremissas(res, [['Linhas analisadas', String(r.linhas)], ['Descrições classificadas', r.descricoesClassificadas+' de '+r.descricoesUnicas], ['Gasto total', F.brl(r.gastoTotal)], ['Classificação de categorias', 'feita por IA (Vertex AI) a partir da descrição de cada linha'], ['Curva ABC', 'por gasto acumulado: A até 80%, B até 95%, C o restante']],
     'Totais, curva ABC e concentração são calculados sem IA, a partir do arquivo enviado. As categorias são sugestões do agente de IA e podem conter erros.',
     'Resultado de simulação para estudo do gasto. Não é dado oficial nem auditoria: confira as categorias antes de usar em decisões.');

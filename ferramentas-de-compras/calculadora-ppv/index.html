@@ -11,6 +11,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,follow">
 <script src="/ferramentas-de-compras/assets/acesso.js" data-exigir></script>
+<script src="/ferramentas-de-compras/assets/trava.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de PPV: variação do preço de compra | Optaris do Brasil</title>
 <meta name="description" content="Calcule o PPV (Purchase Price Variance) item a item: quanto você pagou a mais ou a menos que o preço de referência e o efeito no CMV e na margem.">
@@ -193,6 +194,7 @@
       if(cmv>0){ if(cmv-imp>0){ prem.push(['CMV do período',brl(cmv)]); R.appendChild(el('p','No preço de referência, o CMV seria '+brl(cmv-imp)+'. A variação mudou o CMV em '+pctS(imp/(cmv-imp)*100,2)+'.','muted')); } else R.appendChild(el('div','O CMV informado é menor que o efeito do preço. Confira o período e a parcela vendida.','info err')); }
       if(rec>0){ prem.push(['Receita líquida',brl(rec)]); var pp=-imp/rec*100; R.appendChild(el('p','Efeito na margem bruta: '+(pp>0?'+':pp<0?'−':'')+Math.abs(pp).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ponto percentual.','muted')); }
     }
+    if(window.Trava&&Trava.ativa('ppv_nota')){ var hn=el('h3','Preço da nota igual ao do pedido?'); hn.style.cssText='font-size:16px;margin:21px 0 8px'; R.appendChild(hn); R.appendChild(Trava.selo()); Trava.blocos(R,'ppv_nota'); }
     F.blocoPremissas(R,prem,'Fórmula: (preço pago − preço de referência) × quantidade. Positivo é custo a mais; negativo é economia.',AVISO);
     ult={d:d,tot:tot,ref:ref,pago:pago,ef:ef};
     var b=el('button','Baixar para o Excel','btn noprint'); b.type='button'; b.onclick=baixar; R.appendChild(b);
@@ -214,6 +216,7 @@
   }
   var contou=false; function contar(){ if(contou) return; contou=true; try{ if(window.gtag) gtag('event','calculadora_ppv',{page_path:location.pathname}); }catch(e){} if(window.Acesso&&Acesso.uso) Acesso.uso('ppv'); }
   $('entrada').addEventListener('input',function(e){ if(e.target.id==='texto'||e.target.id==='arq') return; calc(); if(e.isTrusted) contar(); });
+  window.addEventListener('acesso-nivel',calc);
   $('add').onclick=function(){ linha().querySelector('input').focus(); };
   $('limpar').onclick=function(){ tb.textContent=''; $('cmv').value=$('rec').value=''; $('vend').value='100'; linha().querySelector('input').focus(); calc(); };
   $('importar').onclick=function(){ importar(F.lerTexto($('texto').value)); };

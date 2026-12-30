@@ -127,6 +127,10 @@ function tabela(cab, linhas, numCols, classe){
   w.appendChild(t); return w;
 }
 
+function trava(i){ return !!(window.Trava && Trava.ativa(i)); } // trava "Só no Vendor": assets/trava.js
+// Com a trava, só o fornecedor que mais pesa mostra o crédito; os totais continuam abertos.
+function maisPesa(a){ var fs=a.fornecedores.filter(function(f){ return f.creditoPerdido>0 || f.perdidoSeSimples>0; }); return (fs.length? fs : a.fornecedores)[0]; }
+
 function render(a){
   var res=$('res'), r=a.resumo, toma=a.compradorTomaCredito; res.hidden=false; res.textContent='';
   res.appendChild(el('h2','Resultado da análise'));
@@ -156,11 +160,14 @@ function render(a){
   var fs=a.fornecedores.filter(function(f){ return f.creditoPerdido>0 || f.perdidoSeSimples>0; });
   var lista = (fs.length? fs : a.fornecedores).slice(0,15);
   var h3=el('h3', fs.length? 'Fornecedores que mais pesam no custo':'Maiores fornecedores'); h3.style.marginTop='22px'; res.appendChild(h3);
+  var tvC=toma && trava('forn_credito'), tvD=toma && trava('forn_desconto'), pesa=maisPesa(a);
   if(toma && fs.length) res.appendChild(el('p','"Crédito perdido" é quanto sua empresa recuperaria a mais se pagasse o mesmo valor a um fornecedor do regime regular. "Desconto para empatar" é a redução de preço que deixaria o custo líquido igual.','muted'));
   res.appendChild(tabela(['Fornecedor','Regime','Valor pago','Crédito recuperável','Crédito perdido','Desconto para empatar'],
-    lista.map(function(f){ return {f:f, cel:[f.nome, F.tagRegime(f.regime), F.brl(f.gasto), F.brl(f.credito), f.creditoPerdido? F.brl(f.creditoPerdido) : (f.perdidoSeSimples? 'até '+F.brl(f.perdidoSeSimples)+' se for do Simples':'—'), f.descontoEmpate? F.pct(f.descontoEmpate,1):'—']}; }),
+    lista.map(function(f){ return {f:f, cel:[f.nome, F.tagRegime(f.regime), F.brl(f.gasto), tvC&&f!==pesa? Trava.selo() : F.brl(f.credito), tvC&&f!==pesa? Trava.selo() : f.creditoPerdido? F.brl(f.creditoPerdido) : (f.perdidoSeSimples? 'até '+F.brl(f.perdidoSeSimples)+' se for do Simples':'—'), tvD? Trava.selo() : f.descontoEmpate? F.pct(f.descontoEmpate,1):'—']}; }),
     [2,3,4,5], function(l){ return l.f.creditoPerdido>0?'lose':''; }));
   if(a.fornecedores.length>lista.length) res.appendChild(el('p','Mostrando '+lista.length+' de '+a.fornecedores.length+' fornecedores. O relatório completo traz todos.','muted'));
+
+  if(toma && window.Trava) Trava.blocos(res,'forn_credito','forn_desconto');
 
   // Possível redução
   var red=a.itens.filter(function(i){ return i.possivelReducao; });
@@ -185,7 +192,7 @@ function render(a){
 
   if(estado.total>LIMITE) res.appendChild(el('div','Analisamos as '+LIMITE+' primeiras de '+estado.total.toLocaleString('pt-BR')+' linhas. Para analisar o arquivo inteiro, deixe seu e-mail abaixo e mande o arquivo para comercial@optarisbrasil.com: nossa equipe processa e devolve o resultado.','info warn'));
   F.captura(res, { ferramenta:FERRAMENTA, titulo:'Baixe o relatório completo', botao:'Baixar o relatório (Excel)',
-    texto:'Todos os fornecedores e todas as linhas, com crédito recuperável, crédito perdido e desconto para empatar, e a projeção do custo líquido de 2026 a 2033 no cenário escolhido, prontos para abrir no Excel. O e-mail também libera o relatório da projeção para a área tributária, em PDF.',
+    texto:(tvC?'Todos os fornecedores e todas as linhas, com o regime, o valor pago e os tributos, o crédito do fornecedor que mais pesa':'Todos os fornecedores e todas as linhas, com crédito recuperável, crédito perdido e desconto para empatar')+', e a projeção do custo líquido de 2026 a 2033 no cenário escolhido, prontos para abrir no Excel. O e-mail também libera o relatório da projeção para a área tributária, em PDF.',
     resumo:function(){ return FERRAMENTA+': '+r.itens+' linhas'+(estado.total>LIMITE?' (arquivo com '+estado.total+')':'')+', '+r.fornecedores+' fornecedores, '+F.brl0(r.gastoCalculado)+' analisados; crédito recuperável '+F.brl0(r.creditoRecuperavel)+'; crédito perdido com Simples/MEI '+F.brl0(r.creditoPerdido)+' ('+F.pct(r.participacaoSimplesOuMei,1)+' do valor). Destino '+a.uf+'.'; },
     depois:baixar });
   F.cta(res,'O regime de cada fornecedor no cadastro, o custo real em cada cotação','No Vendor Management, a homologação guarda o regime tributário do fornecedor e o mapa de propostas compara cotações pelo custo depois do crédito, com critérios de peso, rodadas e compra dividida.', FERRAMENTA);
@@ -195,12 +202,14 @@ function render(a){
 function baixar(){
   estado.liberado=true;
   var a=estado.analise; if(!a) return;
-  var d=new Date().toISOString().slice(0,10);
+  var d=new Date().toISOString().slice(0,10), toma=a.compradorTomaCredito, tvC=toma&&trava('forn_credito'), tvD=toma&&trava('forn_desconto'), pesa=maisPesa(a);
+  function cr(nome,v){ return tvC && !(pesa && nome===pesa.nome) ? Trava.TXT : v; }
+  function de(v){ return tvD ? Trava.TXT : v; }
   F.baixarCSV('fornecedores-na-reforma-'+d+'-fornecedores.csv', [['Fornecedor','CNPJ','Regime','Valor pago (R$)','Crédito recuperável (R$)','Crédito perdido (R$)','Desconto para empatar (%)','Crédito perdido se for do Simples (R$)','Linhas']].concat(
-    a.fornecedores.map(function(f){ return [f.nome,f.cnpj,F.REGIMES[f.regime]||f.regime,f.gasto,f.credito,f.creditoPerdido,f.descontoEmpate,f.perdidoSeSimples,f.itens]; })));
+    a.fornecedores.map(function(f){ return [f.nome,f.cnpj,F.REGIMES[f.regime]||f.regime,f.gasto,cr(f.nome,f.credito),cr(f.nome,f.creditoPerdido),de(f.descontoEmpate),cr(f.nome,f.perdidoSeSimples),f.itens]; })));
   setTimeout(function(){
     F.baixarCSV('fornecedores-na-reforma-'+d+'-itens.csv', [['Linha','Fornecedor','CNPJ','Regime','NCM/NBS','Descrição','Valor pago (R$)','Alíquota efetiva CBS+IBS (%)','Tributos (R$)','Crédito (R$)','Crédito perdido (R$)','Custo líquido (R$)','Desconto para empatar (%)','Possível redução','Situação']].concat(
-      a.itens.map(function(i){ var p=i.possivelReducao&&i.possivelReducao[0]; return [i.linha,i.fornecedor,i.cnpj,F.REGIMES[i.regime]||i.regime,i.codigo,i.descricao,i.valor,i.aliquotaEfetiva,i.tributos,i.credito,i.creditoPerdido,i.custoLiquido,i.descontoEmpate,p? p.descricao+' (cClassTrib '+p.cClassTrib+', -'+p.reducaoCbs+'%)':'', i.estado==='ok'?'Calculado':i.erro]; })));
+      a.itens.map(function(i){ var p=i.possivelReducao&&i.possivelReducao[0]; return [i.linha,i.fornecedor,i.cnpj,F.REGIMES[i.regime]||i.regime,i.codigo,i.descricao,i.valor,i.aliquotaEfetiva,i.tributos,cr(i.fornecedor,i.credito),cr(i.fornecedor,i.creditoPerdido),cr(i.fornecedor,i.custoLiquido),de(i.descontoEmpate),p? p.descricao+' (cClassTrib '+p.cClassTrib+', -'+p.reducaoCbs+'%)':'', i.estado==='ok'?'Calculado':i.erro]; })));
   }, 400);
   var pj=estado.projecao; if(!pj) return;
   setTimeout(function(){
@@ -214,8 +223,10 @@ function baixar(){
     linhas.push(['ICMS e ISS (% do atual)'].concat(pj.cfg.anos.map(function(x){ return x.fracao; })));
     linhas.push(['CBS (%)'].concat(pj.cfg.anos.map(function(x){ return x.cbs; })));
     linhas.push(['IBS (%)'].concat(pj.cfg.anos.map(function(x){ return x.ibs; })));
-    linhas.push([]); linhas.push(['Custo líquido por fornecedor (R$)','Regime','UF'].concat(anos).concat(['Variação 2026-2033 (%)']));
-    pj.r.fornecedores.forEach(function(f){ linhas.push([f.nome, F.REGIMES[f.regime]||f.regime, f.uf].concat(f.liquido).concat([f.variacao])); });
+    linhas.push([]);
+    if(trava('custo_2033')){ linhas.push(['Custo líquido por fornecedor, ano a ano', Trava.TXT]); }
+    else { linhas.push(['Custo líquido por fornecedor (R$)','Regime','UF'].concat(anos).concat(['Variação 2026-2033 (%)']));
+    pj.r.fornecedores.forEach(function(f){ linhas.push([f.nome, F.REGIMES[f.regime]||f.regime, f.uf].concat(f.liquido).concat([f.variacao])); }); }
     F.baixarCSV('fornecedores-na-reforma-'+d+'-projecao-2026-2033.csv', linhas);
   }, 800);
 }
@@ -494,8 +505,12 @@ function desenhar(out, r, cfg, cen, nomeCen){
     out.appendChild(wc);
   }
 
-  var fs=r.fornecedores.filter(function(f){ return Math.abs(f.delta)>=1; }).slice(0,12);
-  if(fs.length){
+  var fs=r.fornecedores.filter(function(f){ return Math.abs(f.delta)>=1; }).slice(0,12), tvF=trava('custo_2033');
+  if(tvF){ // em ordem de custo hoje, para não apontar quem mais muda
+    var hv=el('h3','Por fornecedor'); hv.style.marginTop='21px'; out.appendChild(hv);
+    out.appendChild(tabela(['Fornecedor','Regime','Custo até 2033'], r.fornecedores.slice().sort(function(x,y){ return y.liquido[0]-x.liquido[0]; }).slice(0,12).map(function(f){ return {cel:[f.nome, F.tagRegime(f.regime), Trava.selo()]}; }), []));
+  }
+  if(fs.length && !tvF){
     var h=el('h3','Fornecedores que mais mudam até 2033'); h.style.marginTop='21px'; out.appendChild(h);
     out.appendChild(tabela(['Fornecedor','Regime','UF','Custo líquido 2026','2027','2033','Variação'],
       fs.map(function(f){ return {f:f, cel:[f.nome, F.tagRegime(f.regime), f.uf, F.brl0(f.liquido[0]), F.brl0(f.liquido[1]), F.brl0(f.liquido[f.liquido.length-1]), (f.variacao>0?'+':'')+F.pct(f.variacao,1)]}; }),
@@ -506,6 +521,7 @@ function desenhar(out, r, cfg, cen, nomeCen){
     out.appendChild(tabela(['UF','Custo líquido 2026','2029','2032','2033','Variação 2026–2033'],
       r.ufs.map(function(u){ return {cel:[u.uf+(u.uf===cfg.ufDestino?' (seu estado)':''), F.brl0(u.liquido[0]), F.brl0(u.liquido[3]), F.brl0(u.liquido[6]), F.brl0(u.liquido[7]), (u.variacao>0?'+':'')+F.pct(u.variacao,1)]}; }), [1,2,3,4,5]));
   }
+  if(tvF) Trava.blocos(out,'custo_2033');
   // Premissas e aviso: as da análise e as da projeção vão juntas para os arquivos exportados
   var pp=premissasProjecao(r, cfg, cen, nomeCen);
   F.blocoPremissas(out, pp.lp, pp.fonte);
@@ -564,7 +580,8 @@ function imprimirRelatorio(nomeProjeto){
     r.anos.map(function(x,i){ var y=cfg.anos[i]; return [String(x.ano), y.fracao+'%', x.ano===2026?'—':F.pct(y.cbs,2), x.ano===2026?'—':F.pct(y.ibs,2), F.brl0(x.pago), F.brl0(x.credito), F.brl0(x.liquido), x.ano===2026?'—':pctS(x.variacao)]; }), [1,2,3,4,5,6,7]));
 
   var fs=r.fornecedores.slice(0,25);
-  if(fs.length){
+  if(trava('custo_2033')){ div.appendChild(el('h2','Por fornecedor')); Trava.blocos(div,'custo_2033'); }
+  else if(fs.length){
     div.appendChild(el('h2','Fornecedores (maiores mudanças até 2033)'));
     div.appendChild(tabelaSimples(['Fornecedor','Regime','UF','2026','2027','2029','2033','Variação'],
       fs.map(function(f){ return [f.nome, F.REGIMES[f.regime]||f.regime, f.uf, F.brl0(f.liquido[0]), F.brl0(f.liquido[1]), F.brl0(f.liquido[3]), F.brl0(f.liquido[7]), pctS(f.variacao)]; }), [3,4,5,6,7]));

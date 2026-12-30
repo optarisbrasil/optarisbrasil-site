@@ -55,7 +55,9 @@ function sec(cont, titulo){ var h=el('h3',titulo); h.style.margin='20px 0 8px'; 
 function lista(cont, itens, ordenada){ var u=el(ordenada?'ol':'ul'); u.style.cssText='margin:0;padding-left:22px'; (itens||[]).forEach(function(x){ var li=el('li',x); li.style.margin='4px 0'; u.appendChild(li); }); cont.appendChild(u); }
 function tabela(cont, cab, linhas, nums){ var w=el('div',null,'tbl'), t=el('table'), h=el('tr'); cab.forEach(function(x,i){ var th=el('th',x); if((nums||[]).indexOf(i)>-1) th.className='n'; h.appendChild(th); }); t.appendChild(h); linhas.forEach(function(l){ var tr=el('tr'); l.forEach(function(x,i){ var td=el('td',x); if((nums||[]).indexOf(i)>-1) td.className='n'; tr.appendChild(td); }); t.appendChild(tr); }); w.appendChild(t); cont.appendChild(w); }
 
-function documento(r){
+function trava(i){ return !!(window.Trava && Trava.ativa(i)); } // trava "Só no Vendor": assets/trava.js
+// naTela: com a trava, a coluna do peso aparece na tela e some do Word e da impressão, que vão para o fornecedor.
+function documento(r, naTela){
   var d=el('div'); d.id='doc';
   var t=el('h2',r.titulo); t.style.fontSize='24px'; d.appendChild(t);
   var o=el('p'); o.appendChild(el('b','Objeto: ')); o.appendChild(document.createTextNode(r.objeto)); o.style.margin='10px 0 4px'; d.appendChild(o);
@@ -65,7 +67,11 @@ function documento(r){
   var cc=r.condicoesComerciais||{};
   sec(d,'3. Condições comerciais'); tabela(d,['Condição','Proposta do comprador'],[['Prazo de entrega ou início',cc.prazoEntrega],['Local',cc.localEntrega],['Pagamento',cc.condicaoPagamento],['Validade da proposta',cc.validadeProposta],['Frete',cc.frete],['Garantia',cc.garantia],['Reajuste',cc.reajuste]].filter(function(x){ return x[1]; }));
   sec(d,'4. Preços e tributos'); d.appendChild(el('p',r.condicoesTributarias));
-  sec(d,'5. Critérios de avaliação'); tabela(d,['Critério','Peso','Como será avaliado'],(r.criterios||[]).map(function(c){ return [c.criterio,c.peso+'%',c.comoAvaliar]; }),[1]);
+  sec(d,'5. Critérios de avaliação'); 
+  if(trava('rfq_pesos')){
+    tabela(d,['Critério','Como será avaliado'],(r.criterios||[]).map(function(c){ return [c.criterio,c.comoAvaliar]; }));
+    if(naTela) d.lastChild.querySelectorAll('tr').forEach(function(tr,i){ var c=el(i?'td':'th',i?null:'Peso','noprint'); if(i) c.appendChild(Trava.selo()); tr.appendChild(c); });
+  } else tabela(d,['Critério','Peso','Como será avaliado'],(r.criterios||[]).map(function(c){ return [c.criterio,c.peso+'%',c.comoAvaliar]; }),[1]);
   sec(d,'6. Perguntas para o fornecedor'); lista(d,r.perguntas,true);
   sec(d,'7. Documentos para homologação'); lista(d,r.documentos);
   if(convidados.length){ sec(d,'Fornecedores convidados (simulação, nada foi enviado)'); tabela(d,['Empresa','CNPJ'],convidados.map(function(f){ return [f.nome,f.cnpj]; })); }
@@ -80,7 +86,7 @@ function texto(r){
   L.push('','2. REQUISITOS TÉCNICOS'); (r.requisitosTecnicos||[]).forEach(function(x){ L.push('- '+x); });
   L.push('','3. CONDIÇÕES COMERCIAIS','- Prazo: '+cc.prazoEntrega,'- Local: '+cc.localEntrega,'- Pagamento: '+cc.condicaoPagamento,'- Validade da proposta: '+cc.validadeProposta,'- Frete: '+cc.frete,'- Garantia: '+cc.garantia,'- Reajuste: '+cc.reajuste);
   L.push('','4. PREÇOS E TRIBUTOS',r.condicoesTributarias);
-  L.push('','5. CRITÉRIOS DE AVALIAÇÃO'); (r.criterios||[]).forEach(function(c){ L.push('- '+c.criterio+' ('+c.peso+'%): '+c.comoAvaliar); });
+  L.push('','5. CRITÉRIOS DE AVALIAÇÃO'); (r.criterios||[]).forEach(function(c){ L.push('- '+c.criterio+(trava('rfq_pesos')?'':' ('+c.peso+'%)')+': '+c.comoAvaliar); });
   L.push('','6. PERGUNTAS PARA O FORNECEDOR'); (r.perguntas||[]).forEach(function(x,n){ L.push((n+1)+'. '+x); });
   L.push('','7. DOCUMENTOS PARA HOMOLOGAÇÃO'); (r.documentos||[]).forEach(function(x){ L.push('- '+x); });
   if(convidados.length){ L.push('','FORNECEDORES CONVIDADOS (simulação, nada foi enviado)'); convidados.forEach(function(f){ L.push('- '+f.nome+' · CNPJ '+f.cnpj); }); }
@@ -92,8 +98,9 @@ function render(r){
   var res=$('res'); res.hidden=false; res.textContent='';
   var top=el('div',null,'noprint'); top.appendChild(el('div','Cotação pronta para revisão. Confira especificações, quantidades e prazos antes de enviar aos fornecedores.','info ok')); res.appendChild(top);
   if((r.pontosDeAtencao||[]).length){ var pa=el('div',null,'info warn noprint'); pa.appendChild(el('b','Pontos de atenção do agente: ')); pa.appendChild(document.createTextNode(r.pontosDeAtencao.join(' · '))); res.appendChild(pa); }
-  var doc=documento(r); doc.style.marginTop='16px'; res.appendChild(doc);
+  var doc=documento(r,true); doc.style.marginTop='16px'; res.appendChild(doc);
   var avr=el('div',null,'info warn noprint'); avr.appendChild(el('b','Mera simulação. ')); avr.appendChild(document.createTextNode('Rascunho de cotação gerado por um agente de IA a partir do que você descreveu. Não é documento oficial: especificações, quantidades, prazos e condições são sugestões e precisam ser revisados antes de qualquer envio.')); avr.style.marginTop='12px'; res.appendChild(avr);
+  if(window.Trava){ var tv=el('div',null,'noprint'); Trava.blocos(tv,'rfq_pesos','rfq_portal'); res.appendChild(tv); }
   var acts=el('div',null,'acts noprint');
   var cp=el('button','Copiar o texto','btn sec inline'); cp.type='button'; cp.addEventListener('click',function(){ var t=texto(r); (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ cp.textContent='Texto copiado'; setTimeout(function(){ cp.textContent='Copiar o texto'; },2000); }).catch(function(){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); cp.textContent='Texto copiado'; }catch(e){} ta.remove(); }); F.evento('ferramenta_copiar',{ferramenta:FERRAMENTA}); });
   var pr=el('button','Imprimir ou salvar em PDF','btn sec inline'); pr.type='button'; pr.addEventListener('click',function(){ window.print(); });
