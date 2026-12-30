@@ -13,7 +13,7 @@
 <!-- A visita é medida, mas o conteúdo do arquivo não pode sair daqui: o relatório leva data-clarity-mask (a gravação do Clarity
      não vê o texto), a coleta automática da Meta fica desligada (autoConfig) e nenhum evento leva dado do arquivo. Manter assim. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teste o diagnóstico dos seus gastos com um SPED fictício | Optaris do Brasil</title>
+<title>Faça o diagnóstico dos seus gastos a partir do SPED | Optaris do Brasil</title>
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://www.optarisbrasil.com/diagnostico-de-compras-sped/testar/">
 <link rel="icon" href="https://www.optaris.com/wp-content/uploads/2025/07/favicon-25-25.png">
@@ -22,6 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ferramentas-de-compras/assets/ferramentas.css">
 <link rel="stylesheet" href="/diagnostico-de-compras-sped/relatorio.css?v=7">
+<style>#seu-arquivo,#relatorio{scroll-margin-top:16px}#seu-arquivo .arq{margin-top:16px}#seu-arquivo .arq span{display:block;font-size:15px;font-weight:400;color:#26384f;margin-bottom:8px}</style>
 <!-- Meta Pixel (Deyel_Brasil) -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'915285856819493');fbq('set','autoConfig',false,'897747875326962');fbq('init','915285856819493');fbq('init','897747875326962');fbq('track','PageView');</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=915285856819493&ev=PageView&noscript=1"></noscript>
@@ -35,17 +36,17 @@
 
 <section class="hero"><div class="in">
   <span class="kicker">Diagnóstico dos gastos pelo SPED</span>
-  <h1>Teste o diagnóstico dos seus gastos com um SPED fictício</h1>
-  <p>Baixe o nosso arquivo de exemplo, abra no Bloco de Notas, troque nomes, preços e quantidades e salve. Depois escolha o arquivo aqui embaixo. Na hora, você vê quais preços subiram, onde o estoque parece alto e quanto vão custar as próximas compras. Se preferir, use o SPED da sua empresa.</p>
-  <p class="sem-sped">Empresas do Simples e as que só prestam serviços em geral não têm esse arquivo. Se for o seu caso, teste com o fictício, use o <a href="/ferramentas-de-compras/spend-analysis/">Raio-x do gasto</a>, que lê uma planilha, ou veja <a href="/ferramentas-de-compras/">todas as ferramentas grátis</a>.</p>
+  <h1>Faça o diagnóstico dos seus gastos a partir do SPED</h1>
+  <p>A nossa solução lê o SPED Fiscal da indústria e mostra quais preços subiram, onde o estoque parece alto e quanto vão custar as próximas compras.</p>
+  <div class="acts"><button class="btn" type="button" id="btnExemplo" onclick="document.getElementById('relatorio').scrollIntoView({behavior:'smooth'})">Clique aqui para ver uma simulação</button><a class="btn sec" href="#seu-arquivo">Suba um SPED seu para testar</a></div>
 </div></section>
 
 <main class="page">
-  <section class="card">
-    <label class="arq" for="arquivos"><strong>Escolha o arquivo do SPED Fiscal (.txt), um ou vários meses</strong>
+  <section class="card" id="seu-arquivo">
+    <h2>Suba um SPED seu para testar</h2>
+    <label class="arq" for="arquivos"><strong>Escolha o arquivo do SPED Fiscal (.txt), um ou vários meses</strong><span>O relatório da sua empresa aparece nesta página.</span>
       <input type="file" id="arquivos" data-clarity-mask="true" accept=".txt,text/plain" multiple></label>
-    <div class="acts"><a class="btn sec inline" href="../sped-exemplo-ficticio.txt" download>Baixar o SPED de exemplo</a><button class="btn sec inline" type="button" id="btnExemplo">Voltar ao exemplo</button></div>
-    <p class="info">O arquivo é lido no seu computador. O conteúdo dele não é enviado nem guardado, e nós não ficamos com nenhum dado do arquivo. Quer conferir? Desligue a internet depois que a página abrir: o relatório continua funcionando. Só se você clicar para levar as compras a outra ferramenta nossa é que valem as regras escritas nela.</p>
+    <p class="info">O SPED é lido no seu computador. O conteúdo dele não é enviado nem guardado. Só se você clicar para levar as compras a outra ferramenta nossa é que valem as regras escritas nela.</p>
   </section>
 
   <div class="rel" id="relatorio" data-clarity-mask="true"></div>
