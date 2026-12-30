@@ -128,7 +128,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
 </section>
 <section class="sec">
   <h2>De onde vieram estes números</h2>
-  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como a posição de estoque de cada mês, o relatório de vendas e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, C100, C170, H005 e H010. O Bloco K, de produção e estoque, não é lido.</p>
+  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens e o inventário. Não consultamos nenhuma outra fonte. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como a posição de estoque de cada mês, o relatório de vendas e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, 0220, C100, C170, H005 e H010. O Bloco K, de produção e estoque, não é lido.</p>
 </section>`;
 const $=id=>document.getElementById(id);
 const fR=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -187,14 +187,14 @@ function desenhar(){
   desenharKraljic(an);
 
   // Fornecedores
-  $('tForn').innerHTML='<thead><tr><th>Fornecedor</th><th>CNPJ ou CPF</th><th>UF</th><th class="num">Gasto</th><th class="num">% do gasto</th><th class="num">ICMS</th><th class="num">PIS e COFINS</th><th class="num">IPI</th><th class="num">Impostos</th><th class="num">% da compra</th><th class="num">Itens</th><th class="num">Notas</th><th>Regime e<br>retorno tributário</th></tr></thead><tbody>'+
+  $('tForn').innerHTML='<thead><tr><th>Fornecedor</th><th>CNPJ ou CPF</th><th>UF</th><th class="num">Gasto</th><th class="num">% do gasto</th><th class="num">ICMS</th><th class="num">PIS e COFINS</th><th class="num">IPI</th><th class="num">Impostos</th><th class="num">% da compra</th><th class="num">Itens</th><th class="num">Notas</th><th>Crédito de<br>CBS e IBS</th></tr></thead><tbody>'+
     an.forn.slice(0,40).map(x=>'<tr><td class="t">'+esc(x.nome)+'</td><td class="num">'+esc(docBR(x.doc))+'</td><td>'+esc(x.uf)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+(x.part*100).toFixed(1).replace('.',',')+'</td><td class="num">'+fN(x.icms)+'</td><td class="num">'+fN(x.pc)+'</td><td class="num">'+fN(x.ipi)+'</td><td class="num"><b>'+fN(x.imp)+'</b></td><td class="num">'+(x.carga*100).toFixed(1).replace('.',',')+'</td><td class="num">'+x.itens+'</td><td class="num">'+x.notas+'</td><td><span class="so">Só no Vendor</span></td></tr>').join('')+
     '<tr class="tot"><td>Total</td><td></td><td></td><td class="num">'+fN(an.total)+'</td><td class="num">100</td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.icms,0))+'</td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.pc,0))+'</td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.ipi,0))+'</td><td class="num">'+fN(an.impostos)+'</td><td class="num">'+(an.bruto?(an.impostos/an.bruto*100).toFixed(1).replace('.',','):'0')+'</td><td></td><td></td><td></td></tr></tbody>';
 
   // Estoque
   if(an.estoque.length){
     $('tEst').innerHTML='<thead><tr><th>Item</th><th class="num">Quantidade</th><th>Un</th><th class="num">Valor</th><th class="num">Dura quantos dias</th><th>Atenção</th></tr></thead><tbody>'+
-      an.estoque.slice(0,40).map(x=>{const c=x.cobertura;return '<tr><td class="t">'+esc(x.descr)+'</td><td class="num">'+fN(x.qtd)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.vl)+'</td><td class="num">'+(c==null?'':fN(c))+'</td><td>'+(c==null?'<span class="muted">Sem compra no período</span>':c>90?'<span class="flag">Acima de 90 dias</span>':'')+'</td></tr>';}).join('')+'</tbody>';
+      an.estoque.slice(0,40).map(x=>{const c=x.cobertura;return '<tr><td class="t">'+esc(x.descr)+'</td><td class="num">'+fN(x.qtd)+'</td><td>'+esc(x.un)+'</td><td class="num">'+fN(x.vl)+'</td><td class="num">'+(c==null?'':fN(c))+'</td><td>'+(x.semUn?'<span class="muted">Conferir unidade</span>':c==null?'<span class="muted">Sem compra no período</span>':c>90?'<span class="flag">Acima de 90 dias</span>':'')+'</td></tr>';}).join('')+'</tbody>';
     $('estNote').textContent='O inventário é a foto de um só dia: '+dataBR(an.dtInv)+'. O que entrou ou saiu depois não aparece aqui.';
     const e=parado(an)[0]||an.estoque.find(x=>x.cobertura!=null);
     $('estComo').innerHTML='<b>Como estimamos.</b> Este relatório não lê o que saiu do estoque. Usamos o ritmo das compras no lugar do consumo: dividimos a quantidade no inventário pela média comprada por dia.'+
@@ -331,6 +331,8 @@ function leitura(d,an,K){
   // 9. Dados a conferir antes de usar
   const est2=an.itens.filter(x=>x.serie.length>1&&(Math.max(...x.serie.map(q=>q.p))/Math.min(...x.serie.map(q=>q.p))>3));
   if(est2.length) add('conferir','precos','Preço que varia mais de três vezes',listaMax(est2.map(x=>x.descr),3)+(est2.length===1?' tem':' têm')+' preço mensal com diferença grande demais para ser só mercado.','Confira se o item foi comprado em unidades diferentes, como caixa e quilo.');
+  const nomeI=c=>(d.itens[c]||{}).descr||c;
+  if(an.semConv.length) add('conferir','estoque','Unidade da compra diferente da do estoque',listaMax(an.semConv.map(nomeI),3)+(an.semConv.length===1?' foi comprado':' foram comprados')+' numa unidade e '+(an.semConv.length===1?'está':'estão')+' no cadastro em outra, sem a conversão no arquivo. Por isso, não calculamos os dias de estoque.','Peça ao responsável pelo cadastro quantas unidades de estoque vêm em cada unidade de compra, como quantos quilos tem a caixa.');
   if(!an.estoque.length) add('conferir','estoque','Sem inventário nestes arquivos','O relatório não estima sobra de estoque nem risco de falta, porque o arquivo não traz o inventário.','Inclua o arquivo de fevereiro, que costuma trazer a posição de 31 de dezembro.');
   if(an.meses.length<6) add('conferir','precos','Período curto',(an.meses.length===1?'Há só 1 mês':'Há só '+an.meses.length+' meses')+' de compras. Com tão pouco tempo, a variação de preço e os dias de estoque ficam pouco confiáveis.','Carregue 12 meses para uma leitura mais segura.');
   const ord={agir:0,acompanhar:1,conferir:2};
