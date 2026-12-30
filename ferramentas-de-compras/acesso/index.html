@@ -31,7 +31,6 @@ footer{background:#02132D;border-top:1px solid #12315F;color:#B8C7DD;font-size:1
 [hidden]{display:none!important}
 </style>
 <script src="/ferramentas-de-compras/assets/acesso.js" data-lp="/ferramentas-de-compras/"></script>
-<script src="/ferramentas-de-compras/assets/perguntas.js?v=3012"></script>
 </head>
 <body>
 <header class="topo"><div><b>OPTARIS DO BRASIL S.A.</b><span>Fabricante do Deyel Vendor Management</span></div></header>
@@ -46,7 +45,6 @@ footer{background:#02132D;border-top:1px solid #12315F;color:#B8C7DD;font-size:1
 <p style="margin:21px 0 0;font-size:14px;line-height:1.5;color:#4B5563">Registramos quais ferramentas você usa, para apoiar o seu atendimento. Os dados e as planilhas que você envia não ficam guardados nesse registro.</p>
 </div>
 <div class="vendor" id="vendor" hidden><span>Gostou de uma etapa? Veja a compra inteira num fluxo só, do pedido ao pagamento.</span><a class="botao" href="https://www.optarisbrasil.com/gestao-de-compras-e-fornecedores/" target="_blank" rel="noopener">Conhecer o Vendor Management</a><a href="https://wa.me/5511955700002" target="_blank" rel="noopener" style="color:#fff;font-size:16px;font-weight:700">Ou falar com o time comercial</a></div>
-<div class="aviso" id="perguntas" style="max-width:none" hidden></div>
 <div class="aviso" id="aviso" hidden><h2 id="aviso-t"></h2><p id="aviso-p"></p><a class="botao" id="aviso-b" href="/ferramentas-de-compras/">Pedir o acesso</a></div>
 </main>
 <footer><div><span>Optaris do Brasil Serviços de Tecnologia S.A. · CNPJ 60.815.759/0001-54</span><span>Optaris do Brasil S.A. · 56 anos · 3 continentes · 10 países</span></div></footer>
@@ -84,9 +82,6 @@ var t=novo||(guardado&&guardado.t);
 if(!t) return negar('Você ainda não tem acesso neste navegador','Peça o acesso com o seu e-mail corporativo. O link chega por e-mail em alguns minutos.');
 function recusar(){ Acesso.sair(); negar('Este link não vale mais','O acesso gratuito vai até 15/01, ou o link chegou incompleto. Peça um novo acesso ou fale com o time comercial.'); }
 Acesso.validar(t,true).then(function(j){
-  if(j&&j.ok&&j.perguntas&&window.Perguntas){ /* 30/12/2026: cadastrou-se e ainda não respondeu às 3 perguntas */
-    $('titulo').textContent='Suas 10 ferramentas do Deyel Vendor Management'; $('sub').textContent='Falta só responder para entrar.'; $('perguntas').hidden=false;
-    Perguntas.montar($('perguntas'),{t:t,aoLiberar:function(){ $('perguntas').hidden=true; Acesso.guardar(t,j.ate); mostrarHub(j.ate); }}); return; }
   if(j&&j.ok){ Acesso.guardar(t,j.ate); mostrarHub(j.ate); return; }
   if(novo&&guardado&&guardado.t!==novo) return Acesso.validar(guardado.t,true).then(function(k){ if(k&&k.ok) mostrarHub(k.ate); else recusar(); }, mostrarHub);
   recusar();

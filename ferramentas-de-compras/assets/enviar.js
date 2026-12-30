@@ -43,10 +43,8 @@ window.LP_ENVIAR = function(d){
   return hs.then(function(){
     return fetch(DIANA + '/acesso/pedido', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({
       email:d.email, telefone:d.telefone, nome:d.nome, empresa:d.empresa, cargo:d.cargo,
-      campanha:utm.campaign || 'lp-comprador', base:CFG.base || 'site', perguntas:true,
+      campanha:utm.campaign || 'lp-comprador', base:CFG.base || 'site',
       meta: aceito ? {event_id:id, fbp:cookie('_fbp'), fbc:clique()} : undefined})});
-  }).then(function(r){ if (!r.ok) throw new Error('acesso');
-    // 30/12/2026: {perguntas:true} = ainda não respondeu às 3 perguntas; a tela de confirmação mostra antes de liberar o link
-    return r.status === 204 ? {} : r.json().catch(function(){ return {}; }); });
+  }).then(function(r){ if (!r.ok) throw new Error('acesso'); });
 };
 })();

@@ -34,6 +34,7 @@ form.addEventListener('submit',function(ev){
     var ok=document.createElement('div'); ok.setAttribute('role','status'); ok.tabIndex=-1;
     ok.innerHTML='<h2>Pedido recebido</h2><p>Nosso time entra em contato para marcar a primeira conversa.</p>';
     form.replaceWith(ok); ok.focus();
+    if(window.Perguntas){ var pg=document.createElement('div'); ok.appendChild(pg); Perguntas.montar(pg,{email:v.email,texto:'Se quiser, responda a 2 perguntas. Assim a conversa já trata do que interessa a você.',fim:'Obrigado. Quem falar com você já vai ter as suas respostas.'}); }
   }).catch(function(){ btn.disabled=false; btn.textContent='Pedir a conversa'; falha('Não conseguimos enviar agora. Tente de novo em instantes ou escreva para comercial@optarisbrasil.com.'); });
 });
 })();
