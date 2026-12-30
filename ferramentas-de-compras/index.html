@@ -22,7 +22,8 @@
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','915285856819493');fbq('init','897747875326962');fbq('track','PageView');</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=915285856819493&ev=PageView&noscript=1"></noscript>
 <script>window.LP_CFG={base:'site'};</script>
-<script src="/ferramentas-de-compras/assets/enviar.js?v=2912"></script>
+<script src="/ferramentas-de-compras/assets/enviar.js?v=3012"></script>
+<script src="/ferramentas-de-compras/assets/perguntas.js?v=3012"></script>
 <script src="/whatsapp-ref.js" defer></script>
 </head>
 <body>
@@ -209,7 +210,7 @@ html{scroll-behavior:smooth}
 <!-- Cadastro -->
 <section style="background:#02132D">
 <div style="max-width:1200px;margin:0 auto;padding:34px 21px;display:flex;flex-wrap:wrap;gap:21px 55px;align-items:flex-start;box-sizing:border-box">
-<div style="flex:618 1 460px;min-width:0;display:flex;flex-direction:column;gap:21px">
+<div style="flex:618 1 460px;min-width:0;display:{{ textoCadastro }};flex-direction:column;gap:21px">
 <h2 style="font-weight:900;font-size:clamp(30px,4vw,42px);line-height:1.15;color:#FFFFFF">Preencha para ter acesso a todas as 10 ferramentas</h2>
 <p style="margin:0;font-size:18px;line-height:1.4;color:#D5E0EF">Um só cadastro vale para Compras e Financeiro e leva menos de um minuto. O link de acesso chega no seu e-mail corporativo e vale até 15/01.</p>
 </div>
@@ -264,6 +265,9 @@ html{scroll-behavior:smooth}
 <button type="submit" disabled="{{ sending }}" style="min-height:55px;border:0;border-radius:4px;background:{{accent}};color:#02132D;font-size:16px;font-weight:700;cursor:pointer">{{ btnLabel }}</button>
 <p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">Use o e-mail da empresa: endereços pessoais (Gmail, Hotmail, Outlook, Yahoo e similares) não são aceitos. {{ consent }} <a href="https://www.optarisbrasil.com/politica-de-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
 </form>
+</sc-if>
+<sc-if value="{{ comPerguntas }}" hint-placeholder-val="{{ false }}">
+<div id="perguntas"></div>
 </sc-if>
 <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:21px">
@@ -441,7 +445,7 @@ html{scroll-behavior:smooth}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { name: '', email: '', company: '', role: '', cel: '', sending: false, error: '', submitted: false, open: -1, sped: false, jornada: 'compras', utm: { source: '', medium: '', campaign: '', content: '' } };
+this.state = { name: '', email: '', company: '', role: '', cel: '', sending: false, error: '', submitted: false, perguntas: false, open: -1, sped: false, jornada: 'compras', utm: { source: '', medium: '', campaign: '', content: '' } };
 }
 componentDidMount() {
 try {
@@ -487,8 +491,19 @@ const dados = { email: email, nome: s.name.trim(), empresa: s.company.trim(), ca
 // No site, window.LP_ENVIAR grava no HubSpot, pede o acesso e dispara o evento Lead, só depois desta validação.
 if (typeof window.LP_ENVIAR !== 'function') { this.setState({ error: '', submitted: true }); return; }
 this.setState({ error: '', sending: true });
-window.LP_ENVIAR(dados).then(() => this.setState({ sending: false, submitted: true }))
+window.LP_ENVIAR(dados).then((r) => {
+const p = !!(r && r.perguntas && window.Perguntas);
+this.setState({ sending: false, submitted: true, perguntas: p });
+if (p) this.perguntar(dados, 20);
+})
 .catch(() => this.setState({ sending: false, error: 'Não conseguimos enviar agora. Tente de novo em instantes ou fale com o time comercial pelo WhatsApp.' }));
+}
+// 30/12/2026: as 3 perguntas entram na tela de confirmação; o botão das ferramentas acende quando as 3 têm resposta.
+perguntar(d, vezes) {
+const el = document.getElementById('perguntas');
+if (!el) { if (vezes > 0) setTimeout(() => this.perguntar(d, vezes - 1), 50); return; }
+window.Perguntas.montar(el, { nome: d.nome.split(' ')[0], email: d.email, aoLiberar: (link) => { if (link) window.location.href = link; else this.setState({ perguntas: false }); } });
+document.getElementById('lead').scrollIntoView({ block: 'start' });
 }
 renderVals() {
 const s = this.state;
@@ -499,7 +514,9 @@ accent: this.props.accent ?? '#0496FF',
 titulo: s.sped ? 'Faça o diagnóstico dos seus gastos a partir do SPED' : 'Comprador, a sua rotina sem planilha e sem correr atrás de status',
 apoio: s.sped ? 'Veja quais preços subiram, onde o estoque parece alto e quanto vão custar as próximas compras. Rode uma simulação ou suba um SPED seu para testar. O mesmo cadastro libera as 10 ferramentas do Deyel Vendor Management, grátis até 15/01.' : '10 ferramentas do Deyel Vendor Management para Compras e Financeiro, grátis até 15/01. Um só cadastro libera todas.',
 notSubmitted: !s.submitted,
-submitted: s.submitted,
+submitted: s.submitted && !s.perguntas,
+comPerguntas: s.submitted && s.perguntas,
+textoCadastro: s.submitted && s.perguntas ? 'none' : 'flex', // as perguntas usam a largura toda
 hasError: !!s.error,
 emailPessoal: dominio.includes('.') && this.pessoal(dominio),
 error: s.error,
