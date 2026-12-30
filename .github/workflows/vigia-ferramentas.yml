@@ -93,7 +93,7 @@ jobs:
               ("k", "/ferramentas-de-compras/calculadora-ppv/", "Calculadora de PPV",
                ["Calculadora de PPV: variação do preço de compra", TRAVA]),
               ("l", "/diagnostico-de-compras-sped/testar/", "Diagnóstico dos gastos pelo SPED (teste)",
-               ["Teste o diagnóstico dos seus gastos com um SPED fictício", TRAVA]),
+               ["Faça o diagnóstico dos seus gastos a partir do SPED", TRAVA]),
               ("i", LP, "LP de cadastro das ferramentas (destino dos anúncios)",
                ["Preencha para ter acesso a todas as 10 ferramentas", "/ferramentas-de-compras/assets/enviar.js"]),
               ("j", "/ferramentas-de-compras/acesso/", "Página de entrada das ferramentas (link do e-mail)",
