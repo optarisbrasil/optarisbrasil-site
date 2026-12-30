@@ -33,11 +33,11 @@
     ['Investimento', [
       ['mens', 'Mensalidade do Vendor Management', 2880, 'R$/mês', 'Tier 1: até 5 compradores e 500 fornecedores', 10],
       ['setup', 'Setup de implantação, em 10x', 16000, 'R$', 'A partir de; definido após a análise de necessidades', 500],
-      ['apis', 'Integrações por API (R$ 400/mês cada)', 1, 'APIs', 'Uma por sistema integrado, como o ERP', 1]
+      ['apis', 'Integrações por API (R$ 450/mês cada)', 1, 'APIs', 'Uma por sistema integrado, como o ERP', 1]
     ]]
   ];
   var CENARIOS = [[10, 'Conservador'], [20, 'Moderado'], [33, 'Um terço']];
-  var API_MES = 400;
+  var API_MES = 450;
 
   var BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
   var NUM = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
