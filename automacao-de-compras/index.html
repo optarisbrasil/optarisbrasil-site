@@ -61,7 +61,7 @@ ol li i{grid-column:2;margin-bottom:6px}ol li::before{grid-row:span 3}
 .v{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 55px;margin-top:30px}.v p{margin-top:6px}.erp h3{color:var(--gold)}.q p{color:var(--mut)}
 @media(max-width:860px){.z{grid-template-columns:minmax(0,1fr);padding:26px 21px;gap:21px}.pl{grid-template-columns:minmax(0,1fr)}.pl>div{grid-template-columns:100px 1fr}.pl .lg{max-width:100px}.v{grid-template-columns:minmax(0,1fr)}.hero{padding:28px 0 34px}.ag .w{grid-template-columns:minmax(0,1fr)}.card{padding:21px}ol{grid-template-columns:minmax(0,1fr)}li{padding-bottom:18px}.g{grid-template-columns:minmax(0,1fr)}section{padding:42px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style><script src="/automacao-de-compras/enviar.js?v=2"></script>
+</style><script src="/perguntas.js"></script><script src="/automacao-de-compras/enviar.js?v=2"></script>
 <script src="/whatsapp-ref.js" defer></script>
 </head><body>
 <header><div class="w"><b>OPTARIS DO BRASIL S.A.</b><span>Fabricante do Deyel Vendor Management</span></div></header>
@@ -86,7 +86,7 @@ ol li i{grid-column:2;margin-bottom:6px}ol li::before{grid-row:span 3}
 <div class="err" id="err" role="alert" hidden></div>
 <button class="b">Agendar a demonstração</button>
 <p class="fine">Use o e-mail da empresa. Ao enviar, você concorda que a Optaris do Brasil armazene e processe seus dados para agendar a demonstração e entrar em contato por WhatsApp e e-mail sobre as soluções da Deyel (para parar, responda SAIR), conforme a LGPD e a <a href="https://www.optarisbrasil.com/politica-de-privacidade/">Política de Privacidade</a>.</p></form>
-<div id="ok" tabindex="-1" hidden><h2>Pedido recebido, <span id="nm"></span>.</h2><p>O time comercial vai falar com você para combinar o dia e o horário da demonstração.</p><p>Prefere adiantar? Fale com o Comercial pelo WhatsApp (11) 95570-0002.</p><a class="b" href="https://wa.me/5511955700002?text=Ol%C3%A1!%20Pedi%20a%20demonstra%C3%A7%C3%A3o%20do%20Deyel%20Vendor%20Management%20e%20quero%20combinar%20o%20hor%C3%A1rio.">Falar no WhatsApp</a></div>
+<div id="ok" tabindex="-1" hidden><h2>Pedido recebido, <span id="nm"></span>.</h2><p>O time comercial vai falar com você para combinar o dia e o horário da demonstração.</p><div id="pg"></div><p style="margin-top:21px">Prefere adiantar? Fale com o Comercial pelo WhatsApp (11) 95570-0002.</p><a class="b" href="https://wa.me/5511955700002?text=Ol%C3%A1!%20Pedi%20a%20demonstra%C3%A7%C3%A3o%20do%20Deyel%20Vendor%20Management%20e%20quero%20combinar%20o%20hor%C3%A1rio.">Falar no WhatsApp</a></div>
 </div>
 </div></section>
 <section class="telas"><div class="w"><h2>A IA trabalhando dentro do sistema</h2><div class="g"><figure><img src="/automacao-de-compras/img/mapa.webp" width="1200" height="499" alt="Tela do Deyel Vendor Management: A IA lê a proposta e o mapa sai pronto" loading="lazy"><figcaption><h3>A IA lê a proposta e o mapa sai pronto</h3><p>Preço, prazo e histórico de entrega lado a lado, com nota ponderada.</p></figcaption></figure><figure><img src="/automacao-de-compras/img/homologacao.webp" width="1200" height="495" alt="Tela do Deyel Vendor Management: Sinais de fraude apontados na homologação" loading="lazy"><figcaption><h3>Sinais de fraude apontados na homologação</h3><p>Sócio em comum, endereço repetido, mesma conta bancária em dois cadastros.</p></figcaption></figure><figure><img src="/automacao-de-compras/img/contratos.webp" width="1200" height="592" alt="Tela do Deyel Vendor Management: O pedido fora da cláusula aparece antes de sair" loading="lazy"><figcaption><h3>O pedido fora da cláusula aparece antes de sair</h3><p>O agente avisa antes da emissão, e não na auditoria.</p></figcaption></figure></div><p class="fine" style="margin-top:26px">Telas da demonstração, com dados de uma empresa fictícia.</p></div></section>
@@ -106,7 +106,8 @@ const r=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)?['Informe um e-mail válido.','
 $('err').hidden=!r;if(r){$('err').textContent=r[0];$(r[1]).focus();return}
 const bt=$('f').querySelector('button'),tx=bt.textContent;bt.disabled=true;bt.textContent='Enviando…';
 window.LP_DEMO_ENVIAR({email:m,nome:n,empresa:$('f-company').value.trim(),cargo:$('f-role').value,celular:cel()}).then(()=>{
-$('nm').textContent=n.split(' ')[0];$('f').reset();$('f').hidden=true;$('ok').hidden=false;$('ok').focus();
+$('nm').textContent=n.split(' ')[0];$('f').reset();$('f').hidden=true;
+if(window.Perguntas)Perguntas.montar($('pg'),{email:m,texto:'Se quiser, responda a 2 perguntas. Assim a demonstração já trata do que interessa a você.',fim:'Obrigado. Quem fizer a demonstração já vai ter as suas respostas.'});$('ok').hidden=false;$('ok').focus();
 },()=>{$('err').textContent='Não conseguimos enviar agora. Tente de novo em instantes ou fale com o time comercial pelo WhatsApp (11) 95570-0002.';$('err').hidden=false}).then(()=>{bt.disabled=false;bt.textContent=tx});
 });
 }</script>
