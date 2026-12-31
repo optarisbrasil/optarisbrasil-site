@@ -71,10 +71,11 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <header><h2>Quanto você compra de cada fornecedor</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tForn">Copiar tabela</button></div></header>
   ${faixa('fornecedores')}
-  ${alem('Só no Vendor','Saiba quanto de imposto você recupera em cada fornecedor','Um fornecedor do Simples Nacional e um do regime regular geram créditos diferentes. O Vendor guarda o regime de cada um e compara as propostas pelo custo que sobra depois do crédito.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
+  ${alem('Além do SPED','Quanto de CBS e IBS você recupera em 2027, se continuar com os mesmos fornecedores','<span id="crTxt" aria-live="polite"></span>','<button type="button" class="btn" id="crBusca" hidden>Buscar o regime dos fornecedores</button><small id="crAviso">A busca envia só o CNPJ dos fornecedores.</small>')}
   <div class="scroll"><table id="tForn"></table></div>
   <p class="note">Os impostos desta tabela são os que aparecem nas notas de cada fornecedor. Isso não quer dizer que a sua empresa recupera tudo: o crédito depende do regime tributário dela e do fornecedor, e do uso que ela dá ao material. Um contador deve conferir.</p>
-  ${olhar('Quanto foi comprado de cada fornecedor, em quantas notas e com quanto de imposto.','Do cadastro de fornecedores e das notas de compra.','O regime tributário do fornecedor. Ele muda o crédito da sua empresa e o custo real da compra. Esta demonstração não confere o regime.')}
+  <p class="note"><b>Como estimamos o crédito de CBS e IBS.</b> Tiramos do valor comprado o ICMS, o PIS e a COFINS que estão nas notas e aplicamos 10,5% (CBS de 10,4% e IBS de 0,1%, regras de 2027) quando o fornecedor é do regime regular. Para o fornecedor do Simples Nacional, usamos 0,62% do valor da nota, uma média para produtos. O MEI entra sem crédito. A conta supõe que a sua empresa toma crédito e não considera produtos com alíquota reduzida ou zero, como parte dos alimentos: neles, o crédito é menor. Se a nota não informa PIS e COFINS, a estimativa sai um pouco maior.</p>
+  ${olhar('Quanto foi comprado de cada fornecedor, em quantas notas e com quanto de imposto.','Do cadastro de fornecedores e das notas de compra.','O regime tributário do fornecedor, que muda o crédito da sua empresa. O regime vem da base da Receita Federal, consultada pelo CNPJ.','<a href="/ferramentas-de-compras/fornecedores-na-reforma/">Ver o custo de cada fornecedor até 2033, em outra ferramenta nossa</a>')}
 </section>
 
 <section class="sec" id="consumo">
@@ -135,11 +136,11 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <ul class="achados" id="achados"></ul>
   <p class="note">Não some os valores: o mesmo item pode aparecer em mais de um ponto. Confira cada ponto antes de decidir. Se você mudar os filtros ou corrigir o risco de um item, este relatório muda junto.</p>
   ${olhar('Todos os quadros desta página juntos. Por exemplo: um item que ficou mais caro e também tem estoque alto.','Só do seu arquivo. As conclusões seguem regras fixas, iguais para todas as empresas. Aqui não usamos inteligência artificial.','Preço de mercado, contratos e pedidos em aberto.')}
-  ${alem('Só no Vendor','Acompanhe os gastos todo dia, sem esperar o SPED do mês','No Vendor, cada pedido de compra já entra na categoria certa. Você vê o gasto por categoria e por fornecedor sempre atualizado.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
+  ${alem('No Vendor','Acompanhe os gastos todo dia, sem esperar o SPED do mês','No Vendor, cada pedido de compra já entra na categoria certa. Você vê o gasto por categoria e por fornecedor sempre atualizado.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
 </section>
 <section class="sec">
   <h2>De onde vieram estes números</h2>
-  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens, o inventário e o estoque mensal, quando informado. Não consultamos nenhuma outra fonte. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como o plano de produção, o relatório de vendas e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, 0220, C100, C170, H005 e H010 e, do Bloco K, K200 e K280. Os registros de produção do Bloco K não são lidos.</p>
+  <p class="note">Tudo o que está nesta página foi calculado só com o arquivo do SPED Fiscal: as notas de compra, o cadastro de fornecedores e itens, o inventário e o estoque mensal, quando informado. A exceção é o crédito de CBS e IBS, que usa o regime de cada fornecedor. O relatório fica mais preciso quando o SPED é cruzado com outros dados da empresa, como o plano de produção, o relatório de vendas e os pedidos em aberto. Prazo e pontualidade de entrega não aparecem, porque dependem do pedido de compra, que não está no SPED. Notas canceladas e complementares ficam de fora, e o IPI não entra no valor dos itens. Para a sua equipe fiscal: usamos os registros 0000, 0150, 0200, 0220, C100, C170, H005 e H010. O Bloco K, de produção e estoque, não é lido.</p>
 </section>`;
 const $=id=>document.getElementById(id);
 const fR=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -154,6 +155,66 @@ const mesBR=m=>m.slice(5)+'/'+m.slice(2,4);
 const dataBR=d=>d?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):'';
 const docBR=c=>c.length===14?c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):c.length===11?c.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4'):c;
 let dados=null, exemplo=true;
+
+// ---- Crédito de CBS e IBS por fornecedor, com as regras de 2027 e supondo que a empresa continue com ele ----
+// Mesmas premissas da ferramenta Fornecedores na Reforma. Antes da busca, a conta supõe o regime regular e a tela diz "até".
+const ALIQ={regular:.105,simples:.0062,mei:0}, NOME_REG={regular:'Regime regular',simples:'Simples Nacional',mei:'MEI'};
+const EX_REG={F04:'simples',F09:'simples',F12:'simples'}; // regimes do exemplo fictício
+const MAX_BUSCA=40, LOTE=5; // a tabela mostra 40 fornecedores; o serviço recebe 5 CNPJs por vez
+let regimes={}, buscando=false, avisoBusca='';
+const cnpjDe=x=>{const c=String(x.doc||'').toUpperCase().replace(/[^0-9A-Z]/g,'');return /^[0-9A-Z]{12}\d{2}$/.test(c)?c:'';};
+function credito(x){
+  const temNota=exemplo||cnpjDe(x); if(!temNota) return {tipo:'fora'}; // pessoa física, estrangeiro ou cadastro sem CNPJ
+  const r=exemplo?EX_REG[x.cod]||'regular':regimes[cnpjDe(x)], certo=r in ALIQ, k=certo?r:'regular';
+  const base=k==='regular'?Math.max(0,x.bruto-x.icms-x.pc):x.bruto;
+  return {tipo:certo?r:'sem',v:base*ALIQ[k],procurado:!!r};
+}
+function celCredito(x){
+  const c=credito(x);
+  if(c.tipo==='fora') return '<td><span class="muted">Sem CNPJ</span></td><td class="num"><span class="muted">Não calculado</span></td>';
+  if(c.tipo==='sem') return '<td><span class="muted">'+(c.procurado?'Não encontrado':'A buscar')+'</span></td><td class="num">até '+fN(c.v)+'</td>';
+  return '<td>'+(c.tipo==='regular'?NOME_REG.regular:'<span class="flag">'+NOME_REG[c.tipo]+'</span>')+'</td><td class="num"><b>'+fN(c.v)+'</b></td>';
+}
+function somaCredito(an){
+  const s={v:0,sem:0,fora:0,peq:[]};
+  for(const x of an.forn){ const c=credito(x); if(c.tipo==='fora'){ s.fora++; continue; } s.v+=c.v; if(c.tipo==='sem') s.sem++; else if(c.tipo!=='regular') s.peq.push({x,v:c.v}); }
+  return s;
+}
+const totCredito=an=>{const s=somaCredito(an);return (s.sem?'até ':'')+fN(s.v);};
+const aBuscar=an=>[...new Set(an.forn.slice(0,MAX_BUSCA).map(cnpjDe).filter(c=>c&&!regimes[c]))];
+function textoCredito(an){
+  const s=somaCredito(an), n=s.peq.length, falta=exemplo?0:aBuscar(an).length;
+  // Capítulos 01 a 21 (alimentos e agropecuários) e 30 (medicamentos): parte deles tem alíquota reduzida ou zero.
+  const red=an.linhas.reduce((v,l)=>{const c=+((dados.itens[l.item]||{}).ncm||'').slice(0,2);return v+(c>=1&&c<=21||c===30?l.v:0);},0);
+  let t='Nas compras deste relatório, a sua empresa recupera '+(s.sem||red>0?'até ':'cerca de ')+'<b>'+fR(s.v)+'</b>.';
+  if(n){ const g=s.peq.reduce((a,p)=>a+p.x.v,0), a=s.peq.reduce((a,p)=>a+Math.max(0,Math.max(0,p.x.bruto-p.x.icms-p.x.pc)*ALIQ.regular-p.v),0);
+    t+=' '+(n===1?'Um fornecedor do Simples Nacional ou MEI recebe':n+' fornecedores do Simples Nacional ou MEI recebem')+' '+(an.total?fPct(g/an.total).replace('+',''):'0%')+' do gasto e '+(n===1?'gera':'geram')+' <b>'+fR(a)+' a menos</b> de crédito do que fornecedores do regime regular.'; }
+  if(red>0) t+=' Atenção: '+fPct(red/an.total).replace('+','')+' do gasto é com alimentos, produtos agropecuários ou medicamentos. Parte deles tem alíquota reduzida ou zero e gera menos crédito do que está aqui.';
+  if(falta) t+=' Busque o regime de cada fornecedor para trocar o "até" pelo valor estimado de cada um.';
+  else if(s.sem) t+=' O "até" vale para os fornecedores cujo regime não foi encontrado ou que estão depois dos '+MAX_BUSCA+' maiores.';
+  if(avisoBusca) t+=' <span class="flag">'+avisoBusca+'</span>';
+  $('crTxt').innerHTML=an.forn.length?t:'';
+  const b=$('crBusca'); b.hidden=!falta; b.disabled=buscando; b.textContent=buscando?'Buscando…':avisoBusca?'Buscar de novo':'Buscar o regime dos fornecedores';
+  $('crAviso').textContent=exemplo?'Neste exemplo, os regimes são fictícios.':falta?'A busca envia só o CNPJ dos fornecedores.':'';
+}
+async function buscarRegimes(){
+  if(buscando||exemplo||!krAn) return;
+  const de=dados, fila=aBuscar(krAn), cod=window.Acesso&&Acesso.codigo?Acesso.codigo():''; let achou=0;
+  buscando=true; avisoBusca=''; textoCredito(krAn);
+  try{
+    for(let i=0;i<fila.length&&dados===de;i+=LOTE){
+      const lote=fila.slice(i,i+LOTE);
+      const r=await fetch(window.FERRAMENTAS_API+'/cnpj',{method:'POST',headers:{'Content-Type':'application/json','X-Acesso':cod},body:JSON.stringify({cnpjs:lote})});
+      if(!r.ok) throw r.status;
+      const j=await r.json();
+      for(const c of j.cnpjs||[]){ const d=cnpjDe({doc:c&&c.cnpj}); if(!lote.includes(d)) continue;
+        if(c.estado==='ativa'&&c.regime in ALIQ){ regimes[d]=c.regime; achou++; } else if(c.estado!=='nao_consultado') regimes[d]='nao'; }
+    }
+    if(dados===de&&fila.some(c=>!regimes[c])) avisoBusca='A consulta não respondeu para alguns fornecedores.';
+  }catch(e){ if(dados===de) avisoBusca=e===401?'O seu acesso não foi reconhecido. Abra de novo o link que chegou no seu e-mail.':e===429?'Muitas consultas seguidas. Espere um minuto e continue.':'A consulta não respondeu agora. Tente de novo em alguns minutos.'; }
+  buscando=false; desenhar();
+  if(achou) document.dispatchEvent(new Event('sped-regimes'));
+}
 
 function spark(serie){
   if(serie.length<2) return '';
@@ -198,9 +259,10 @@ function desenhar(){
   desenharKraljic(an);
 
   // Fornecedores
-  $('tForn').innerHTML='<thead><tr><th>Fornecedor</th><th>CNPJ ou CPF</th><th>UF</th><th class="num">Gasto</th><th class="num">% do gasto</th><th class="num">ICMS</th><th class="num">PIS e COFINS</th><th class="num">IPI</th><th class="num">Impostos</th><th class="num">% da compra</th><th class="num">Itens</th><th class="num">Notas</th><th>Crédito de<br>CBS e IBS</th></tr></thead><tbody>'+
-    an.forn.slice(0,40).map(x=>'<tr><td class="t">'+esc(x.nome)+'</td><td class="num">'+esc(docBR(x.doc))+'</td><td>'+esc(x.uf)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+(x.part*100).toFixed(1).replace('.',',')+'</td><td class="num">'+fN(x.icms)+'</td><td class="num">'+fN(x.pc)+'</td><td class="num">'+fN(x.ipi)+'</td><td class="num"><b>'+fN(x.imp)+'</b></td><td class="num">'+(x.carga*100).toFixed(1).replace('.',',')+'</td><td class="num">'+x.itens+'</td><td class="num">'+x.notas+'</td><td><span class="so">Só no Vendor</span></td></tr>').join('')+
-    '<tr class="tot"><td>Total</td><td></td><td></td><td class="num">'+fN(an.total)+'</td><td class="num">100</td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.icms,0))+'</td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.pc,0))+'</td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.ipi,0))+'</td><td class="num">'+fN(an.impostos)+'</td><td class="num">'+(an.bruto?(an.impostos/an.bruto*100).toFixed(1).replace('.',','):'0')+'</td><td></td><td></td><td></td></tr></tbody>';
+  $('tForn').innerHTML='<thead><tr><th>Fornecedor</th><th>CNPJ ou CPF</th><th>UF</th><th class="num">Gasto</th><th class="num">% do gasto</th><th>Regime</th><th class="num">Crédito de CBS<br>e IBS em 2027</th><th class="num">ICMS</th><th class="num">PIS e COFINS</th><th class="num">IPI</th><th class="num">Impostos</th><th class="num">% da compra</th><th class="num">Itens</th><th class="num">Notas</th></tr></thead><tbody>'+
+    an.forn.slice(0,40).map(x=>'<tr><td class="t">'+esc(x.nome)+'</td><td class="num">'+esc(docBR(x.doc))+'</td><td>'+esc(x.uf)+'</td><td class="num">'+fN(x.v)+'</td><td class="num">'+(x.part*100).toFixed(1).replace('.',',')+'</td>'+celCredito(x)+'<td class="num">'+fN(x.icms)+'</td><td class="num">'+fN(x.pc)+'</td><td class="num">'+fN(x.ipi)+'</td><td class="num"><b>'+fN(x.imp)+'</b></td><td class="num">'+(x.carga*100).toFixed(1).replace('.',',')+'</td><td class="num">'+x.itens+'</td><td class="num">'+x.notas+'</td></tr>').join('')+
+    '<tr class="tot"><td>Total</td><td></td><td></td><td class="num">'+fN(an.total)+'</td><td class="num">100</td><td></td><td class="num"><b>'+totCredito(an)+'</b></td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.icms,0))+'</td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.pc,0))+'</td><td class="num">'+fN(an.forn.reduce((s,x)=>s+x.ipi,0))+'</td><td class="num">'+fN(an.impostos)+'</td><td class="num">'+(an.bruto?(an.impostos/an.bruto*100).toFixed(1).replace('.',','):'0')+'</td><td></td><td></td></tr></tbody>';
+  textoCredito(an);
 
   // Estoque
   desenharConsumo(an);
@@ -470,7 +532,7 @@ function desenharLeitura(an,K){
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#"]'),t=a&&$(a.getAttribute('href').slice(1)); if(t){ev.preventDefault();t.scrollIntoView({block:'start'});}});
 $('btnLeitura').addEventListener('click',()=>{
   if(!lt) return; const b=$('btnLeitura');
-  const txt=['Diagnóstico dos gastos e das compras'+(exemplo?' (exemplo fictício)':''),(dados.empresa||{}).nome||'',$('base').textContent,'',lt.resumo,''].concat(lt.achados.map((x,i)=>(i+1)+'. ['+TIPOA[x.tipo][0]+'] '+x.titulo+'\n'+x.texto+'\nO que fazer: '+x.acao+'\n'),['Fonte: SPED Fiscal da empresa (notas de entrada, cadastros e inventário). Conclusões por regras fixas, sem IA. O regime tributário dos fornecedores não foi conferido.','Os valores não se somam: o mesmo item pode aparecer em mais de um ponto. Simulação para apoiar compras, não é apuração fiscal. Confira os valores com um contador.']).join('\n');
+  const txt=['Diagnóstico dos gastos e das compras'+(exemplo?' (exemplo fictício)':''),(dados.empresa||{}).nome||'',$('base').textContent,'',lt.resumo,''].concat(lt.achados.map((x,i)=>(i+1)+'. ['+TIPOA[x.tipo][0]+'] '+x.titulo+'\n'+x.texto+'\nO que fazer: '+x.acao+'\n'),['Fonte: SPED Fiscal da empresa (notas de entrada, cadastros e inventário). Conclusões por regras fixas, sem IA. '+(Object.keys(regimes).length&&!exemplo?'O regime tributário dos fornecedores foi consultado pelo CNPJ.':'O regime tributário dos fornecedores não foi conferido.'),'Os valores não se somam: o mesmo item pode aparecer em mais de um ponto. Simulação para apoiar compras, não é apuração fiscal. Confira os valores com um contador.']).join('\n');
   navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copiado';},()=>{b.textContent='Não foi possível copiar';}).finally(()=>setTimeout(()=>b.textContent='Copiar relatório',1600));
 });
 // Leva as compras para outra ferramenta do site, pelo sessionStorage da aba nova. Nada é enviado aqui.
@@ -497,7 +559,7 @@ async function lerArquivo(f){
   try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch(e){ return new TextDecoder('windows-1252').decode(buf); }
 }
 function limparMeta(orc){ metaModo='total'; $('orc').value=orc; $('reduz').value='5'; $('divisao').value='peso'; $('orcItens').value=''; $('receita').value=''; }
-function usarExemplo(){ exemplo=true; limparMeta(ORC_EXEMPLO); krAjuste={}; krFiltro=''; krSel=''; $('erro').textContent=''; dados=juntar([parseSped(gerarExemplo())]); desenhar(); }
+function usarExemplo(){ exemplo=true; regimes={}; avisoBusca=''; limparMeta(ORC_EXEMPLO); krAjuste={}; krFiltro=''; krSel=''; $('erro').textContent=''; dados=juntar([parseSped(gerarExemplo())]); desenhar(); }
 
 // A página de teste (testar/) tem o campo de arquivo; a página principal mostra só o exemplo.
 if($('arquivos')){
@@ -508,10 +570,11 @@ $('arquivos').addEventListener('change',async ev=>{
     const partes=[]; for(const f of fs) partes.push(parseSped(await lerArquivo(f)));
     const j=juntar(partes);
     if(!j.empresa){ $('erro').textContent='Não reconheci estes arquivos como SPED. Eles precisam ser o .txt da EFD ICMS/IPI (o SPED Fiscal; EFD-Contribuições e ECD não servem), com linhas que começam por |0000|, |C100| e |C170|.'; return; }
-    dados=j; exemplo=false; limparMeta(''); document.dispatchEvent(new Event('sped-lido')); krAjuste={}; krFiltro=''; krSel=''; desenhar();
+    dados=j; exemplo=false; regimes={}; avisoBusca=''; limparMeta(''); document.dispatchEvent(new Event('sped-lido')); krAjuste={}; krFiltro=''; krSel=''; desenhar();
   }catch(e){ $('erro').textContent='Não consegui ler os arquivos: '+e.message; }
 });
 $('btnExemplo').addEventListener('click',usarExemplo);
+$('crBusca').addEventListener('click',buscarRegimes);
 }
 $('reaj').addEventListener('input',()=>krAn&&desenharDestaques(krAn,kraljic(krAn,krAjuste)));
 for(const id of ['liquido','socompra','dim']) $(id).addEventListener('change',()=>dados&&desenhar());

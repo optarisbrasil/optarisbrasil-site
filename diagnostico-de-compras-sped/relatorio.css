@@ -112,9 +112,9 @@ svg.sp{display:block}
 .alem .acao{max-width:330px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .alem .acao small{font-size:12.5px;color:var(--muted)}
 .rel .alem .btn{background:#02132d;color:#fff;font-weight:500;text-decoration:none;display:inline-block}
+.rel .alem .btn[hidden]{display:none}
 .alem .btn:disabled{opacity:.5;cursor:default}
 .ia{font:600 11px var(--body);border:1px solid currentColor;border-radius:4px;padding:0 4px}
-.so{font-size:12.5px;font-weight:600;color:var(--warn);background:#fff7ec;border-radius:4px;padding:2px 8px;white-space:nowrap}
 .achado .val{font-size:14px;color:#02132d}.achado .val strong{font:900 21px/1.2 var(--display);margin-right:4px}
 @media(max-width:760px){.alem{grid-template-columns:1fr}.faixa strong,.topo strong{font-size:24px}}
 #reaj{width:80px;font:14px var(--body);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
