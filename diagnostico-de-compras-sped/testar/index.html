@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ferramentas-de-compras/assets/ferramentas.css">
-<link rel="stylesheet" href="/diagnostico-de-compras-sped/relatorio.css?v=7">
+<link rel="stylesheet" href="/diagnostico-de-compras-sped/relatorio.css?v=8">
 <style>#seu-arquivo,#relatorio{scroll-margin-top:16px}#seu-arquivo .arq{margin-top:16px}#seu-arquivo .arq span{display:block;font-size:15px;font-weight:400;color:#26384f;margin-bottom:8px}</style>
 <!-- Meta Pixel (Deyel_Brasil) -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'915285856819493');fbq('set','autoConfig',false,'897747875326962');fbq('init','915285856819493');fbq('init','897747875326962');fbq('track','PageView');</script>
@@ -46,7 +46,7 @@
     <h2>Suba um SPED seu para testar</h2>
     <label class="arq" for="arquivos"><strong>Escolha o arquivo do SPED Fiscal (.txt), um ou vários meses</strong><span>O relatório da sua empresa aparece nesta página.</span>
       <input type="file" id="arquivos" data-clarity-mask="true" accept=".txt,text/plain" multiple></label>
-    <p class="info">O SPED é lido no seu computador. O conteúdo dele não é enviado nem guardado. Só se você clicar para levar as compras a outra ferramenta nossa é que valem as regras escritas nela.</p>
+    <p class="info">O SPED é lido no seu computador. O conteúdo dele não é enviado nem guardado. Se você clicar em "Buscar o regime dos fornecedores", enviamos só os CNPJs deles para a consulta. E só se você clicar para levar as compras a outra ferramenta nossa é que valem as regras escritas nela.</p>
   </section>
 
   <div class="rel" id="relatorio" data-clarity-mask="true"></div>
@@ -58,9 +58,10 @@
 
 <div class="legal"><b>Aviso.</b> Este diagnóstico é uma simulação para apoiar as áreas de compras e financeira, não uma apuração fiscal. Os impostos mostrados são os que aparecem nas notas do arquivo. Esta versão ainda não usa o motor de cálculo publicado pela Receita Federal. Confira todos os valores com um contador antes de usá-los em uma decisão. <a href="/codigo-de-etica/">Código de Ética</a>|<a href="/politica-de-privacidade/">Política de Privacidade</a>.</div>
 <footer class="foot">© Optaris do Brasil · <a href="/gestao-de-compras-e-fornecedores/">Gestão de compras e fornecedores</a> · <a href="/ferramentas-de-compras/">Ferramentas de compras</a></footer>
+<script src="/ferramentas-de-compras/assets/config.js"></script>
 <script src="../nucleo.js?v=3"></script>
-<script src="../relatorio.js?v=13"></script>
-<script src="../eventos.js?v=3"></script>
+<script src="../relatorio.js?v=14"></script>
+<script src="../eventos.js?v=4"></script>
 <script src="/linkedin-insight.js"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://px.ads.linkedin.com/collect/?pid=11434825&fmt=gif"></noscript>
 </body>
