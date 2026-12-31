@@ -8,8 +8,11 @@ const unid=u=>String(u||'').trim().toUpperCase();
 // CFOPs de entrada que representam compra: industrialização, comercialização, com ST, ativo, uso e consumo, combustíveis.
 const ehCompra=c=>/^[123](1(0[1-9]|1[0-8]|2[0-8])|40[1367]|55[16]|65[123])$/.test(c);
 
+// Estoque por data. A correção fica separada, porque chega num arquivo de mês posterior.
+function somaEst(est,dt,item,q,cor){ const a=est[dt]||(est[dt]={q:{},cor:{}}), o=cor?a.cor:a.q; o[item]=(o[item]||0)+q; }
+
 function parseSped(text){
-  const d={empresa:null,parts:{},itens:{},linhas:[],notas:0,inv:[],dtInv:''};
+  const d={empresa:null,parts:{},itens:{},linhas:[],notas:0,inv:[],dtInv:'',est:{}};
   let nota=null, item=null;
   for(const raw of text.split(/\r?\n/)){
     if(raw.charCodeAt(0)!==124) continue;
@@ -29,13 +32,16 @@ function parseSped(text){
     }
     else if(/^C[3-8]00$/.test(r)) nota=null;
     else if(r==='H005') d.dtInv=f[2];
-    else if(r==='H010') d.inv.push({item:f[2],un:f[3],qtd:num(f[4]),vlUnit:num(f[5]),vl:num(f[6])});
+    else if(r==='H010') d.inv.push({item:f[2],un:f[3],qtd:num(f[4]),vlUnit:num(f[5]),vl:num(f[6]),terceiro:f[7]==='2'});
+    // K200: estoque no fim do período, já na unidade do 0200. K280: correção de um K200 anterior. O tipo 2 é estoque de outra empresa.
+    else if(r==='K200'&&f[5]!=='2') somaEst(d.est,f[2],f[3],num(f[4]));
+    else if(r==='K280'&&f[6]!=='2') somaEst(d.est,f[2],f[3],num(f[4])-num(f[5]),true);
   }
   return d;
 }
 
 function juntar(lista){
-  const d={empresa:null,parts:{},itens:{},linhas:[],notas:0,inv:[],dtInv:'',arquivos:lista.length};
+  const d={empresa:null,parts:{},itens:{},linhas:[],notas:0,inv:[],dtInv:'',est:{},arquivos:lista.length};
   let ini='',fin='';
   const ord=x=>x?x.slice(4)+x.slice(2,4)+x.slice(0,2):'';
   for(const p of lista){
@@ -46,6 +52,7 @@ function juntar(lista){
     for(const c in p.itens){ const a=d.itens[c], b=p.itens[c]; d.itens[c]=a&&unid(a.un)===unid(b.un)?{...b,conv:{...a.conv,...b.conv}}:b; }
     for(const l of p.linhas) d.linhas.push(l);
     d.notas+=p.notas;
+    for(const dt in p.est||{}){ const a=d.est[dt]||(d.est[dt]={q:{},cor:{}}); if(Object.keys(p.est[dt].q).length) a.q=p.est[dt].q; Object.assign(a.cor,p.est[dt].cor); }
     if(p.inv.length&&ord(p.dtInv)>=ord(d.dtInv)){ d.inv=p.inv; d.dtInv=p.dtInv; }
   }
   if(d.empresa){ d.empresa.dtIni=ini; d.empresa.dtFin=fin; }
@@ -57,6 +64,53 @@ function fatorUn(cad,un){
   const a=unid(un), b=unid(cad&&cad.un);
   return !a||!b||a===b?1:(cad.conv||{})[a]||null;
 }
+
+// Consumo de cada item, mês a mês: estoque no fim do mês anterior + o que entrou - estoque no fim do mês.
+//   Só com o estoque do último dia de cada mês (Bloco K). Num mês sem Bloco K, vale o inventário (H010) dessa data.
+//   Item que falta na lista de um mês tem estoque zero: é a regra do K200. Entram compras e transferências recebidas, sem filtro da tela.
+//   O resultado é tudo o que saiu: produção, venda e perda. Mês com resultado negativo quer dizer dado incompleto, e o item fica sem consumo.
+//   O ritmo usa os 3 últimos meses medidos. Com menos de 3 meses seguidos, não há consumo.
+const MESES_RITMO=3;
+const entraEstoque=c=>(ehCompra(c)&&!/^[123]12[45]$/.test(c))||/^[123](15[12]|40[89]|65[89])$/.test(c);
+const diasMes=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+const mesAntes=m=>{ const a=+m.slice(0,4), n=+m.slice(5); return n===1?(a-1)+'-12':a+'-'+String(n-1).padStart(2,'0'); };
+function consumo(d){
+  const pos={}, noK=new Set(), itens={}, erro=[], igual=[];
+  const fim=dt=>{ const m=mesDe(dt); return m&&+dt.slice(0,2)===diasMes(m)?m:''; };
+  for(const dt in d.est||{}){
+    const m=fim(dt), e=d.est[dt]; if(!m||!Object.keys(e.q).length) continue;
+    const p=pos[m]={...e.q}; for(const c in e.cor) p[c]=(p[c]||0)+e.cor[c];
+    for(const c in p) noK.add(c);
+  }
+  const mInv=fim(d.dtInv);
+  if(noK.size&&mInv&&!pos[mInv]){ const p=pos[mInv]={};
+    for(const e of d.inv){ const k=fatorUn(d.itens[e.item],e.un); if(!e.terceiro) p[e.item]=k==null?NaN:(p[e.item]||0)+e.qtd*k; } }
+  // último trecho sem buraco: do mês mais recente para trás
+  const ult=Object.keys(pos).sort().pop(), meses=[];
+  for(let m=ult;m&&pos[m]&&pos[mesAntes(m)];m=mesAntes(m)) meses.unshift(m);
+  const vazio={itens,meses:[],mes:'',erro,igual,temK:noK.size>0};
+  if(meses.length<MESES_RITMO) return vazio;
+  const ent={}, sem=new Set();
+  for(const l of d.linhas){
+    if(l.qtd<=0||!entraEstoque(l.cfop)) continue;
+    const k=fatorUn(d.itens[l.item],l.un); if(k==null){ sem.add(l.item); continue; }
+    const a=ent[l.item]||(ent[l.item]={}); a[l.mes]=(a[l.mes]||0)+l.qtd*k;
+  }
+  for(const c of noK){
+    if(!ent[c]||sem.has(c)) continue; // só o que a empresa compra
+    const serie=meses.map(m=>{ const i=pos[mesAntes(m)][c]||0, f=pos[m][c]||0, e=ent[c][m]||0; return {mes:m,ini:i,ent:e,fim:f,q:i+e-f}; });
+    const maior=Math.max(...serie.map(s=>Math.max(s.ini+s.ent,s.fim)));
+    if(serie.some(s=>!(s.q>=-.005*maior))){ erro.push(c); continue; }
+    for(const s of serie) s.q=Math.max(0,s.q);
+    if(serie[0].ini>0&&serie.every(s=>s.fim===serie[0].ini)) igual.push(c);
+    const rec=serie.slice(-MESES_RITMO), ant=serie.slice(-2*MESES_RITMO,-MESES_RITMO), dia=a=>a.reduce((s,x)=>s+x.q,0)/a.reduce((s,x)=>s+diasMes(x.mes),0);
+    const usou=serie.reduce((s,x)=>s+x.q,0), entrou=serie.reduce((s,x)=>s+x.ent,0), diario=dia(rec), estoque=serie[serie.length-1].fim;
+    itens[c]={cod:c,serie,usou,entrou,diario,estoque,dias:diario>0?estoque/diario:null,varia:ant.length===MESES_RITMO&&dia(ant)>0?diario/dia(ant)-1:null};
+  }
+  return {itens,meses,mes:ult,erro,igual,temK:true};
+}
+// Data em que o estoque acaba: dias contados a partir do fim do mês do estoque.
+function acabaEm(mes,dias){ return new Date(+mes.slice(0,4),+mes.slice(5)-1,diasMes(mes)+Math.round(dias)); }
 
 function analisar(d,op){
   const liq=!!op.liquido, so=!!op.soCompra;
@@ -102,12 +156,20 @@ function analisar(d,op){
   const forn=Object.values(fo).map(a=>({cod:a.cod,nome:(d.parts[a.cod]||{}).nome||a.cod,uf:(d.parts[a.cod]||{}).uf||'',doc:(d.parts[a.cod]||{}).doc||'',v:a.v,bruto:a.bruto,icms:a.icms,ipi:a.ipi,pc:a.pc,imp:a.icms+a.ipi+a.pc,carga:a.bruto?(a.icms+a.ipi+a.pc)/a.bruto:0,itens:a.itens.size,notas:a.notas.size,part:total?a.v/total:0})).sort((x,y)=>y.v-x.v);
   // estoque
   const dias=Math.max(meses.length,1)*30;
+  // Com consumo medido, os dias saem do consumo e do estoque do Bloco K. Sem ele, saem do ritmo das compras e do inventário.
+  const uso=consumo(d), kNovo=uso.mes&&uso.mes>=(mesDe(d.dtInv)||''), naLista=new Set();
   const estoque=d.inv.map(e=>{
-    const a=it[e.item], cad=d.itens[e.item]||{};
+    const a=it[e.item], cad=d.itens[e.item]||{}, u=uso.itens[e.item];
     const diario=a?a.q/dias:0, k=fatorUn(cad,e.un), semUn=!!a&&(k==null||e.item in semConv);
-    return {cod:e.item,descr:cad.descr||e.item,un:e.un||cad.un||'',qtd:e.qtd,vl:e.vl,semUn,cobertura:diario>0&&!semUn?e.qtd*k/diario:null};
-  }).sort((x,y)=>y.vl-x.vl);
-  return {meses,total,linhas:L,itens,forn,estoque,dtInv:d.dtInv,convertidos:[...convertidos],semConv:Object.keys(semConv),
+    if(u&&kNovo&&k!=null&&naLista.has(e.item)) return null; // o Bloco K já soma as linhas repetidas do inventário
+    naLista.add(e.item);
+    if(u&&kNovo&&k!=null) return {cod:e.item,descr:cad.descr||e.item,un:cad.un||'',qtd:u.estoque,vl:e.qtd?e.vl/(e.qtd*k)*u.estoque:0,semUn:false,medido:true,cobertura:u.dias};
+    const m=!!u&&!semUn&&u.diario>0;
+    return {cod:e.item,descr:cad.descr||e.item,un:e.un||cad.un||'',qtd:e.qtd,vl:e.vl,semUn,medido:m,cobertura:m?e.qtd*k/u.diario:diario>0&&!semUn?e.qtd*k/diario:null};
+  }).filter(Boolean);
+  if(kNovo) for(const x of itens){ const u=uso.itens[x.cod]; if(u&&u.estoque>0&&!naLista.has(x.cod)) estoque.push({cod:x.cod,descr:x.descr,un:x.un,qtd:u.estoque,vl:u.estoque*x.ult,semUn:false,medido:true,cobertura:u.dias}); }
+  estoque.sort((x,y)=>y.vl-x.vl);
+  return {meses,total,linhas:L,itens,forn,estoque,uso,kNovo:!!kNovo,dtInv:d.dtInv,convertidos:[...convertidos],semConv:Object.keys(semConv),
     ppv:itens.reduce((s,x)=>s+x.ppv,0),pot:itens.reduce((s,x)=>s+x.pot,0),impostos:forn.reduce((s,x)=>s+x.imp,0),bruto:forn.reduce((s,x)=>s+x.bruto,0),
     notas:new Set(L.map(l=>l.nota)).size,vlEstoque:d.inv.reduce((s,e)=>s+e.vl,0)};
 }
@@ -233,7 +295,7 @@ function gerarExemplo(){
   for(const i of itens) out.push('|0200|'+i[0]+'|'+i[1]+'||'+'|'+i[2]+'|'+i[3]+'|'+i[4]+'|||'+'|18,00||');
   out.push('|0990|'+(forn.length+itens.length+3)+'|','|C001|0|');
   const saz=[.92,.9,.98,1,1.02,1.05,1.04,1.03,1.06,1.1,1.14,1.08];
-  let nNota=1000; const consumo={};
+  let nNota=1000; const consumo={}, compras={};
   for(let m=0;m<12;m++){
     const mm=String(m+1).padStart(2,'0'); const porForn={};
     for(const i of itens){
@@ -248,7 +310,7 @@ function gerarExemplo(){
           const q=Math.max(1,Math.round(qMes*fatia/entregas));
           const p=pMes*(1+f[1])*(1+(rnd()-.5)*.02);
           (porForn[f[0]]||(porForn[f[0]]=[])).push({cod,un,q,v:q*p,dia:1+Math.floor(rnd()*27)});
-          consumo[cod]=(consumo[cod]||0)+q;
+          consumo[cod]=(consumo[cod]||0)+q; const cm=compras[cod]||(compras[cod]={}); cm[m]=(cm[m]||0)+q;
         }
       });
     }
@@ -271,6 +333,21 @@ function gerarExemplo(){
   const inv=itens.map(i=>{const dias=cobertura[i[0]]||(12+rnd()*28); const q=consumo[i[0]]/360*dias; const p=i[5]*(1+i[7]); return {cod:i[0],un:i[2],q,p,v:q*p};});
   out.push('|H005|31122026|'+br(inv.reduce((s,x)=>s+x.v,0))+'|01|');
   for(const x of inv) out.push('|H010|'+x.cod+'|'+x.un+'|'+br(x.q,3)+'|'+br(x.p,6)+'|'+br(x.v)+'|0||||'+br(x.v)+'|');
-  out.push('|H990|0|','|9999|'+(out.length+1)+'|');
+  out.push('|H990|0|');
+  // Bloco K: estoque no fim de cada mês. Sorteio próprio, para não mudar as notas. Uso e consumo (07) não entra no K200.
+  let z=77; const rk=()=>(z=(z*1103515245+12345)%2147483648)/2147483648;
+  const pos=itens.filter(i=>i[3]!=='07').map(i=>{
+    const cod=i[0], q=[...Array(12).keys()].map(m=>(compras[cod]||{})[m]||0), fim=+inv.find(x=>x.cod===cod).q.toFixed(3), tot=q.reduce((a,b)=>a+b,0);
+    const peso=saz.map((v,m)=>v*(.96+rk()*.08)*(cod==='EM004'?1+m*.025:1)), sp=peso.reduce((a,b)=>a+b,0);
+    let ini=tot/360*(cobertura[cod]?22:26), e;
+    for(;;){ let x=ini; e=q.map((c,m)=>x=x+c-(ini+tot-fim)*peso[m]/sp); if(Math.min(...e)>tot/360*3) break; ini+=tot/360*2; }
+    e[11]=fim; return {cod,e};
+  });
+  out.push('|K001|0|');
+  for(let m=0;m<12;m++){
+    const mm=String(m+1).padStart(2,'0'), dt=diasMes('2026-'+mm)+mm+'2026';
+    out.push('|K100|01'+mm+'2026|'+dt+'|'); for(const p of pos) out.push('|K200|'+dt+'|'+p.cod+'|'+br(p.e[m],3)+'|0||');
+  }
+  out.push('|K990|0|','|9999|'+(out.length+1)+'|');
   return out.join('\r\n');
 }
