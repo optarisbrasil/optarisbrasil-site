@@ -21,4 +21,5 @@ document.addEventListener('click',function(ev){
 });
 // relatorio.js avisa quando um arquivo escolhido pela pessoa virou relatório.
 document.addEventListener('sped-lido',function(){ mede('sped_arquivo_aberto','SpedArquivoAberto'); uso(); });
+document.addEventListener('sped-regimes',function(){ mede('sped_regimes','SpedRegimes'); });
 })();

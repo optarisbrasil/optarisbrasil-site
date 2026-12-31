@@ -582,7 +582,7 @@ function imprimirRelatorio(nomeProjeto){
   div.appendChild(tabelaSimples(['Premissa','Valor'], lista.map(function(x){ return [x[0], x[1]]; }), []));
   div.appendChild(el('p',pp.fonte));
   var av=el('div',null,'aviso'); av.appendChild(el('b','Mera simulação. ')); av.appendChild(document.createTextNode(F.AVISO)); div.appendChild(av);
-  div.appendChild(el('div','Gerado na ferramenta gratuita "Seus fornecedores na Reforma" (optarisbrasil.com/ferramentas-de-compras). '+F.ROTULO_MOTOR+': '+F.textoMotor(a.motor)+'. Optaris do Brasil S.A. · 56 anos · 3 continentes · 10 países.','rod'));
+  div.appendChild(el('div','Gerado na ferramenta "Seus fornecedores na Reforma" (optarisbrasil.com/ferramentas-de-compras). '+F.ROTULO_MOTOR+': '+F.textoMotor(a.motor)+'. Optaris do Brasil S.A. · 56 anos · 3 continentes · 10 países.','rod'));
 
   document.body.classList.add('imprimir-relatorio');
   var limpar=function(){ document.body.classList.remove('imprimir-relatorio'); window.removeEventListener('afterprint', limpar); };
