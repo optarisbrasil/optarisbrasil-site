@@ -445,18 +445,37 @@ body{overflow-x:clip}
     .oq-n{margin:21px 0 0;font-size:14px;color:#4a5568}
     .oq-v .ax,.oq-v .ay,.oq-v .ap{transform-box:fill-box}
     .oq-v .ax{transform-origin:left center}.oq-v .ay{transform-origin:center bottom}.oq-v .ap{transform-origin:center}
-    .oq-card[data-in] .ax,.oqp .ax{animation:oqx .7s cubic-bezier(.2,.7,.2,1) both}
-    .oq-card[data-in] .ay,.oqp .ay{animation:oqy .7s cubic-bezier(.2,.7,.2,1) both}
-    .oq-card[data-in] .ap,.oqp .ap{animation:oqpp .5s cubic-bezier(.3,1.4,.5,1) both}
-    .oq-card[data-in] .af,.oqp .af{animation:oqf .5s ease-out both}
-    .oq-card[data-in] .al,.oqp .al{stroke-dasharray:1;animation:oql .9s ease-out both}
+    .oq-card[data-in] .ax,.oqp .ax,.oq-exp .ax{animation:oqx .7s cubic-bezier(.2,.7,.2,1) both}
+    .oq-card[data-in] .ay,.oqp .ay,.oq-exp .ay{animation:oqy .7s cubic-bezier(.2,.7,.2,1) both}
+    .oq-card[data-in] .ap,.oqp .ap,.oq-exp .ap{animation:oqpp .5s cubic-bezier(.3,1.4,.5,1) both}
+    .oq-card[data-in] .af,.oqp .af,.oq-exp .af{animation:oqf .5s ease-out both}
+    .oq-card[data-in] .al,.oqp .al,.oq-exp .al{stroke-dasharray:1;animation:oql .9s ease-out both}
     @keyframes oqx{from{transform:scaleX(0)}}
     @keyframes oqy{from{transform:scaleY(0)}}
     @keyframes oqpp{from{transform:scale(0);opacity:0}}
     @keyframes oqf{from{opacity:0}}
     @keyframes oql{from{stroke-dashoffset:1;opacity:0}20%{opacity:1}to{stroke-dashoffset:0}}
     @media(max-width:1080px){.oq-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:600px){.oq-cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -24px;padding:2px 24px 13px;scroll-padding-left:24px}.oq-cards::-webkit-scrollbar{display:none}.oq-card{scroll-snap-align:start}.oq-card[data-reveal]{transform:none}.oq-g{margin:21px 0 8px}}
+    .oq-exp{background:#fff;border:1px solid #0496ff;border-top:0;border-radius:0 0 13px 13px;padding:4px 16px 16px;margin-top:-9px;color:#02132d;animation:oqf .25s ease-out}
+    .oq-exp h4{margin:0;font-family:Lato,sans-serif;font-weight:900;font-size:21px;line-height:1.2;text-wrap:balance}
+    .oq-exp p{margin:0;font-size:16px;line-height:1.5;color:#3f4d63}
+    .oq-exp .fig{margin:16px 0;padding:13px;background:#f4f8fd;border-radius:13px}
+    .oq-exp h5{margin:21px 0 10px;font-family:Lato,sans-serif;font-weight:900;font-size:17px}
+    .oq-exp ol{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:13px}
+    .oq-exp li{counter-increment:p;display:grid;grid-template-columns:28px 1fr;gap:13px;font-size:16px;line-height:1.5;color:#3f4d63}
+    .oq-exp li::before{content:counter(p);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#02132d;color:#fff;font:900 14px Lato,sans-serif}
+    .oq-exp .ganho{margin:21px 0 0;padding:13px 16px;border-radius:13px;background:#e4f6ed;color:#02132d;font-weight:500}
+    .oq-exp .bts{display:grid;gap:8px;margin-top:16px}
+    .oq-exp .bts a,.oq-exp .bts button{appearance:none;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;border:1px solid #0068b4;background:#fff;color:#0068b4;font:700 16px Roboto,sans-serif;text-decoration:none;cursor:pointer}
+    .oq-exp .bts a.pr{background:#0068b4;color:#fff}
+    .oq-exp .bts button{border-color:#dfe7f1;background:#f4f8fd;color:#02132d}
+    @media(max-width:600px){.oq-cards{grid-template-columns:minmax(0,1fr);gap:8px}.oq-g{margin:26px 0 8px}
+      .oq-card{display:grid;grid-template-columns:96px minmax(0,1fr) 28px;align-items:center;gap:13px;padding:8px 13px 8px 10px;scroll-margin-top:130px}
+      .oq-card strong{order:2;font-size:16px;line-height:1.25;text-wrap:pretty}.oq-card .oq-v{order:1;margin:0}
+      .oq-m{order:3;border:0;padding:0;font-size:0}.oq-m i{width:28px;height:28px;font-size:18px}
+      .oq-card.ab{border-color:#0496ff;border-bottom-color:transparent;border-radius:13px 13px 0 0;grid-template-columns:minmax(0,1fr) 28px;padding:13px 13px 13px 16px}
+      .oq-card.ab .oq-v{display:none}.oq-card.ab strong{font-size:14px;font-weight:700;color:#0068b4}.oq-card.ab .oq-m i{transform:rotate(45deg);background:#0068b4;color:#fff}}
+    @media(min-width:601px){.oq-exp{display:none}}
     .cr-top{display:grid;grid-template-columns:minmax(0,1fr);column-gap:clamp(32px,4vw,64px);align-items:center;margin-bottom:44px}
     .cr-tv{display:flex;flex-direction:column}
     .tv-bz{position:relative}
@@ -1981,8 +2000,20 @@ class Component extends DCLogic {
     if(!p.open){foco=true;p.showModal();d.body.classList.add('oq-trava');}
     try{gtag('event','ver_funcao',{funcao:k});}catch(e){}
   }
+  /* No celular, a explicação abre logo abaixo do card, na própria lista, com um botão para fechar. */
+  function fecha(volta){
+    var e=d.querySelector('.oq-exp'),c=d.querySelector('.oq-card.ab');if(e)e.remove();
+    if(c){c.classList.remove('ab');c.setAttribute('aria-expanded','false');if(volta){c.scrollIntoView({block:'center'});c.focus({preventScroll:true});}}
+  }
+  function abre(k){
+    var c=$('oq-'+k),x=D[k],era=c.classList.contains('ab');fecha(era);if(era)return;
+    var e=d.createElement('div');e.className='oq-exp';
+    e.innerHTML='<h4>'+x.pt+'</h4><div class="fig">'+c.querySelector('svg').outerHTML+'</div><p>'+x.o+'</p><h5>Como opera</h5><ol>'+x.ps.map(function(t){return '<li><span>'+t+'</span></li>'}).join('')+'</ol><p class="ganho">'+x.m+'</p><div class="bts"><a class="pr" href="#contato">Agendar uma demonstração</a>'+(x.cta?'<a href="'+x.cta[1]+'">'+x.cta[0]+'</a>':'')+'<button type="button" data-oq-fecha="">Fechar</button></div>';
+    c.classList.add('ab');c.setAttribute('aria-expanded','true');c.insertAdjacentElement('afterend',e);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    try{gtag('event','ver_funcao',{funcao:k});}catch(_){}
+  }
   function vai(n){mostra(K[(at+n+K.length)%K.length]);}
-  d.addEventListener('click',function(e){var c=e.target&&e.target.closest?e.target.closest('[data-oq]'):null;if(c)mostra(c.getAttribute('data-oq'));});
+  d.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;if(t.closest('[data-oq-fecha]'))return fecha(true);var c=t.closest('[data-oq]');if(!c)return;var k=c.getAttribute('data-oq');if(matchMedia('(max-width:600px)').matches)abre(k);else mostra(k);});
   $('p-x').addEventListener('click',function(){p.close();});
   $('p-a').addEventListener('click',function(){vai(-1);});$('p-p').addEventListener('click',function(){vai(1);});
   p.addEventListener('click',function(e){if(e.target===p)p.close();});
