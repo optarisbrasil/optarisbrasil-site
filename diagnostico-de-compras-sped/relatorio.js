@@ -84,6 +84,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <p class="como" id="usoComo"></p>
   <div class="scroll"><table id="tUso"></table></div>
   <p class="note" id="usoNote"></p>
+  ${alem('Função sob medida','Preveja o que comprar, quanto e até quando','Este relatório mostra o consumo que já aconteceu, quando o SPED traz o estoque de cada mês. A previsão de compras não é uma função padrão: nossa equipe a configura para cada empresa. Ela usa dados do ERP, como plano de produção, pedidos em aberto e prazo dos fornecedores.','<a class="btn" href="'+VER+'">Quero ver com os meus dados</a>')}
   ${olhar('O que saiu do estoque de cada item, mês a mês.','Do estoque no fim de cada mês, que está no Bloco K, e da quantidade comprada nas notas.','O motivo da saída. O consumo calculado aqui soma o que foi para a produção, o que foi vendido e o que se perdeu.')}
 </section>
 
