@@ -84,7 +84,7 @@ var q=new URLSearchParams(location.search), novo=q.get('t'), guardado=Acesso.ler
 if(novo){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
 var t=novo||(guardado&&guardado.t);
 if(!t) return negar('Você ainda não tem acesso neste navegador','Peça o acesso com o seu e-mail corporativo. O link chega por e-mail em alguns minutos.');
-function recusar(){ Acesso.sair(); negar('Este link não vale mais','O acesso gratuito vai até 15/01, ou o link chegou incompleto. Peça um novo acesso ou fale com o time comercial.'); }
+function recusar(){ Acesso.sair(); negar('Este link não vale mais','O acesso vai até 15/01, ou o link chegou incompleto. Peça um novo acesso ou fale com o time comercial.'); }
 Acesso.validar(t,true).then(function(j){
   if(j&&j.ok){ Acesso.guardar(t,j.ate,j.completo); mostrarHub(j.ate); return; }
   if(novo&&guardado&&guardado.t!==novo) return Acesso.validar(guardado.t,true).then(function(k){ if(k&&k.ok) mostrarHub(k.ate); else recusar(); }, mostrarHub);
