@@ -37,7 +37,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <header><h2>Quais preços subiram e quanto isso custou</h2>
     <div class="ctl"><button class="btn" type="button" data-copy="tPrecos">Copiar tabela</button></div></header>
   ${faixa('precos')}
-  ${alem('Em desenvolvimento<br>no Vendor','Compare os seus preços com os do mercado','O SPED mostra que o preço subiu, mas não se subiu para todo mundo. Estamos desenvolvendo no Vendor a comparação com o mercado. Este relatório ainda não faz essa conta.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
+  ${alem('Função sob medida','Compare os seus preços com os do mercado','O SPED mostra que o preço subiu, mas não se subiu para todo mundo. A comparação com o mercado é uma função customizada: nossa equipe a configura no Vendor para cada cliente. Este relatório não faz essa conta.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
   <div class="scroll"><table id="tPrecos"></table></div>
   <p class="note">Como ler: "Pago por causa do preço" compara o preço de cada mês com o do primeiro mês e multiplica a diferença pela quantidade comprada. Em vermelho, você pagou a mais. Em verde, pagou a menos. Os compradores chamam essa conta de PPV. "Economia possível" é quanto você pouparia comprando tudo do fornecedor mais barato daquele item. Antes de trocar, confira prazo, qualidade e capacidade de entrega.</p>
   ${olhar('O preço médio de cada item, mês a mês e por fornecedor.','Da quantidade e do valor de cada item nas notas de compra.','O preço que você combinou em contrato ou previu no orçamento. Por isso comparamos com o primeiro mês de compra.','<a href="/ferramentas-de-compras/calculadora-ppv/" data-leva="ppv">Comparar com o preço do seu contrato ou orçamento, na nossa calculadora</a>')}
@@ -97,7 +97,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div class="scroll"><table id="tEst"></table></div>
   <p class="note" id="estNote"></p>
   ${olhar('Quanto há de cada item e por quantos dias ele dura.','Do Bloco K, do inventário e das notas de compra.','Os pedidos que ainda vão chegar e o prazo de entrega de cada fornecedor.')}
-  ${alem('Além do SPED','Do consumo à próxima compra','O SPED mostra o que já aconteceu. Com o plano de produção, as vendas previstas, os pedidos em aberto e o prazo de cada fornecedor, dá para calcular quando pedir e quanto pedir. Esses dados vêm do ERP da empresa. Este relatório ainda não faz essa conta.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
+  ${alem('Função sob medida','Do consumo à próxima compra','O SPED mostra o que já aconteceu. Com o plano de produção, as vendas previstas, os pedidos em aberto e o prazo de cada fornecedor, dá para calcular quando pedir e quanto pedir. Esses dados vêm do ERP, e nossa equipe configura a função para cada cliente. Este relatório não faz essa conta.','<a class="btn" href="'+VER+'">Quero conversar sobre isso</a>')}
 </section>
 
 <section class="sec" id="projecao">
