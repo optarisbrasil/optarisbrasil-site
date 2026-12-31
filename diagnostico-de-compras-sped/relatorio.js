@@ -6,7 +6,7 @@ const olhar=(a,b,c,acao)=>'<div class="olhar"><p><b>O que olhamos</b>'+a+'</p><p
 // Faixas: conclusão (tirada do SPED) e além do SPED (outra fonte, IA ou o Vendor).
 const faixa=id=>'<div class="faixa" id="fx-'+id+'"></div>';
 const alem=(selo,titulo,texto,acao)=>'<div class="alem"><span class="selo">'+selo+'</span><div><b>'+titulo+'</b><p>'+texto+'</p></div><div class="acao">'+acao+'</div></div>';
-const LEVA=' <small>É grátis, só pede um cadastro. A ferramenta abre já preenchida, e os dados só são enviados quando você pedir a análise.</small>';
+const LEVA=' <small>Está liberada por tempo limitado e só pede um cadastro. A ferramenta abre já preenchida, e os dados só são enviados quando você pedir a análise.</small>';
 document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div id="origem"></div>
   <div class="filtros">
@@ -113,7 +113,7 @@ document.getElementById('relatorio').innerHTML=`<div class="top3">
   <div class="kpis" id="metaKpis"></div>
   <div class="scroll"><table id="tMeta"></table></div>
   <p class="note" id="metaNote"></p>
-  ${alem('Além do SPED'+IA,'Do item para a negociação','A inteligência artificial busca fornecedores para o item e escreve o pedido de cotação. Use os botões de cada linha da tabela. O seu preço-alvo não é levado para a outra ferramenta nem aparece no pedido.','<small>É grátis, só pede um cadastro. A ferramenta abre já com o nome do item.</small>')}
+  ${alem('Além do SPED'+IA,'Do item para a negociação','A inteligência artificial busca fornecedores para o item e escreve o pedido de cotação. Use os botões de cada linha da tabela. O seu preço-alvo não é levado para a outra ferramenta nem aparece no pedido.','<small>Está liberada por tempo limitado e só pede um cadastro. A ferramenta abre já com o nome do item.</small>')}
   ${olhar('A diferença entre o que as compras vão custar em 12 meses e o que estava no orçamento.','O gasto previsto vem do SPED e é o mesmo da projeção acima. O orçamento é o que você informa aqui, e ele não sai do seu navegador.','O orçamento, os serviços contratados, o frete e o IPI. Use um orçamento só de mercadorias, na mesma base de impostos escolhida no alto da página.')}
 </section>
 
