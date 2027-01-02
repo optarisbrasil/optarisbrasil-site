@@ -221,7 +221,7 @@ html{scroll-behavior:smooth}
 
 <div id="lead" style="flex:382 1 340px;min-width:0;background:#FFFFFF;border-radius:8px;padding:34px;box-sizing:border-box;display:flex;flex-direction:column;gap:21px;scroll-margin-top:21px">
 <sc-if value="{{ notSubmitted }}" hint-placeholder-val="{{ true }}">
-<form onSubmit="{{ onSubmit }}" noValidate style="display:flex;flex-direction:column;gap:21px">
+<form data-hs-do-not-collect="true" onSubmit="{{ onSubmit }}" noValidate style="display:flex;flex-direction:column;gap:21px">
 <div style="display:flex;flex-direction:column;gap:8px">
 <h2 style="font-weight:900;font-size:26px;line-height:1.2;color:#02132D">Libere as 10 ferramentas</h2>
 <p style="margin:0;font-size:16px;line-height:1.5;color:#4B5563">Enviamos o link de acesso para o seu e-mail corporativo.</p>
