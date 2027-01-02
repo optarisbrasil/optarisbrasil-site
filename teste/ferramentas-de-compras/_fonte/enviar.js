@@ -20,6 +20,12 @@ function codigo(email){
 }
 function cookie(n){ var m=document.cookie.match(new RegExp('(?:^|;\\s*)'+n+'=([^;]+)')); return m?decodeURIComponent(m[1]):''; }
 function clique(){ var c=cookie('_fbc'); if (c) return c; var q=new URLSearchParams(location.search).get('fbclid'); return q ? 'fb.1.'+Date.now()+'.'+q : ''; }
+// 02/01/2027: o domínio do e-mail recebe mensagens? Só "false" barra o cadastro; demora ou falha na consulta deixa seguir.
+window.LP_DOMINIO = function(dominio){
+  var consulta = fetch(DIANA + '/acesso/dominio?d=' + encodeURIComponent(dominio)).then(function(r){ return r.ok ? r.json() : {}; })
+    .then(function(j){ return j.recebe !== false; }).catch(function(){ return true; });
+  return Promise.race([consulta, new Promise(function(ok){ setTimeout(function(){ ok(true); }, 3000); })]);
+};
 window.LP_ENVIAR = function(d){
   var id = codigo(d.email), aceito = false; window.__leadId = id;
   var utm = d.utm || {};

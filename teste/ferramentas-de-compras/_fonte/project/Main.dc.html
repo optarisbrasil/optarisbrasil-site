@@ -265,7 +265,12 @@ const dados = { email: email, nome: s.name.trim(), empresa: s.company.trim(), ca
 // No site, window.LP_ENVIAR grava no HubSpot, pede o acesso e dispara o evento Lead, só depois desta validação.
 if (typeof window.LP_ENVIAR !== 'function') { this.setState({ error: '', submitted: true }); return; }
 this.setState({ error: '', sending: true });
-window.LP_ENVIAR(dados).then(() => this.setState({ sending: false, submitted: true }))
+// 02/01/2027: domínio que não recebe e-mail (quase sempre erro de digitação) é avisado aqui, antes de gravar o cadastro.
+const confere = typeof window.LP_DOMINIO === 'function' ? window.LP_DOMINIO(domain) : Promise.resolve(true);
+confere.then((recebe) => {
+if (!recebe) { this.setState({ sending: false, error: 'O domínio ' + domain + ' não recebe e-mails. Confira como está escrita a parte depois do @.' }); return; }
+return window.LP_ENVIAR(dados).then(() => this.setState({ sending: false, submitted: true }));
+})
 .catch(() => this.setState({ sending: false, error: 'Não conseguimos enviar agora. Tente de novo em instantes ou fale com o time comercial pelo WhatsApp.' }));
 }
 renderVals() {
